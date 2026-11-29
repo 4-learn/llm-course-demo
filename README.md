@@ -55,3 +55,5 @@ python demo/first-llm-api/hello_llm.py
 - `hello_llm.py`、`embedding_api.py` 兩條線都實際呼叫過：免費線 `nvidia/nemotron-3.5-lightning-30b-a3b`、`nvidia/nemotron-3.5-embed-1b`；付費線 `gpt-5.4-mini`、`text-embedding-3-small`。
 
 2026-11-28：新增 `demo/attention-weights/demo.py`（只用標準函式庫），Linux、Python 3 離線執行成功。
+
+2026-11-29：新增 `demo/prompt-template/receipt_template.py`（需要 `.env`，尚未實際呼叫模型）與 `demo/prompt-template/check_reply.py`（離線，Linux、Python 3.11 執行成功）。
