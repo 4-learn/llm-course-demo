@@ -1,0 +1,14 @@
+{"messages":[{"role":"user","content":"印表機一直卡紙"},{"role":"assistant","content":"故障回報"}]}
+{"messages":[{"role":"user","content":"請問週六有營業嗎"},{"role":"assistant","content":"一般詢問"}]}
+{"messages":[{"role":"user","content":"耳機左邊沒聲音"},{"role":"assistant","content":"故障回報"}
+{"messages":[{"role":"user","content":"尺寸不合想換大一號"},{"role":"assistant","content":"退換貨"}]}
+["印表機", "故障回報"]
+{"messages":[]}
+{"messages":[{"role":"user","content":42},{"role":"assistant","content":"一般詢問"}]}
+{"messages":[{"role":"user","content":"商品寄錯顏色"}]}
+{"messages":[{"role":"user","content":"印表機一直卡紙"},{"role":"assistant","content":"故障回報"}]}
+{"messages":[{"role":"user","content":"可以開統編發票嗎"},{"role":"assistant","content":"一般詢問"}]}
+{"messages":[{"role":"user","content":"螢幕開機後全黑"},{"role":"assistant","content":"故障回報"}]}
+{"messages":[{"role":"user","content":"收到的杯子有裂痕要退"},{"role":"assistant","content":"退換貨"}]}
+{"messages":[{"role":"user","content":"鍵盤有幾個按鍵失靈"},{"role":"assistant","content":"故障回報"}]}
+{"messages":[{"role":"user","content":"拆封後不喜歡可以退嗎"},{"role":"assistant","content":"退換貨"}]}

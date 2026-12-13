@@ -1,0 +1,146 @@
+[
+ {
+  "image_id": "good_test_002",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 41.6,
+  "vlm": "no",
+  "vlm_ms": 13039.0,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 100, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_test_014",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 30.3,
+  "vlm": "no",
+  "vlm_ms": 8044.1,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_005",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 37.6,
+  "vlm": "no",
+  "vlm_ms": 20659.9,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"根據正常紋理\"}"
+ },
+ {
+  "image_id": "good_train_006",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 32.4,
+  "vlm": "unknown",
+  "vlm_ms": 15101.3,
+  "vlm_raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_009",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 32.8,
+  "vlm": "no",
+  "vlm_ms": 6549.9,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_017",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 46.5,
+  "vlm": "unknown",
+  "vlm_ms": 22953.1,
+  "vlm_raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_022",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 32.4,
+  "vlm": "no",
+  "vlm_ms": 15005.2,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_033",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 48.1,
+  "vlm": "no",
+  "vlm_ms": 6063.9,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 100, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_042",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 53.1,
+  "vlm": "no",
+  "vlm_ms": 11395.2,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_044",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 67.8,
+  "vlm": "no",
+  "vlm_ms": 24295.7,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_052",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 35.0,
+  "vlm": "no",
+  "vlm_ms": 8426.5,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 100, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "good_train_055",
+  "truth": "no",
+  "yolo": "no",
+  "yolo_ms": 36.8,
+  "vlm": "no",
+  "vlm_ms": 27135.6,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "scratch_test_017",
+  "truth": "yes",
+  "yolo": "yes",
+  "yolo_ms": 36.8,
+  "vlm": "yes",
+  "vlm_ms": 9034.9,
+  "vlm_raw": "{\"defect\": \"yes\", \"confidence\": 95, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "scratch_test_020",
+  "truth": "yes",
+  "yolo": "yes",
+  "yolo_ms": 38.2,
+  "vlm": "no",
+  "vlm_ms": 16939.2,
+  "vlm_raw": "{\"defect\": \"no\", \"confidence\": 85, \"evidence\": \"根據描述，白色直線方向與直條紋路一致，屬正常表面紋理，非瑕疵。\"}"
+ },
+ {
+  "image_id": "scratch_test_023",
+  "truth": "yes",
+  "yolo": "yes",
+  "yolo_ms": 35.4,
+  "vlm": "unknown",
+  "vlm_ms": 18965.1,
+  "vlm_raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"根據\"}"
+ },
+ {
+  "image_id": "scratch_test_027",
+  "truth": "yes",
+  "yolo": "yes",
+  "yolo_ms": 76.4,
+  "vlm": "unknown",
+  "vlm_ms": 22379.7,
+  "vlm_raw": "{\"defect\": \"unknown\", \"confidence\": 0, \"evidence\": \"根據\"}"
+ }
+]

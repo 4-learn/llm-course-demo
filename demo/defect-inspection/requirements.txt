@@ -1,0 +1,8 @@
+# 選修 E01–E05（瑕疵檢測）額外需要的套件；2026-12-13 Linux x86_64、Python 3.11.2 實測版本。
+# 只有 CPU 也能跑（E03 用 CPU 訓練小模型，幾分鐘）。
+numpy==2.4.6
+pillow==13.0.0
+scikit-learn==1.9.1
+opencv-python-headless==5.1.0.95
+pydantic==2.14.4
+ultralytics==8.4.236
