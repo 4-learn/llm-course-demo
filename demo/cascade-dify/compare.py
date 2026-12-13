@@ -3,15 +3,17 @@
 Python 版：直接寫 if／return（和 demo/cascade-python 同規則）。
 Dify 版：用「模擬 Dify」引擎跑 workflow.json。
 不一致的列會標 ✗，要找出是哪個節點設定不同。
-【模擬】資料是 five.csv 的合成值。只用標準函式庫。在 repo 根目錄執行：
+沒設 DETECT_URL：【模擬】資料是 five.csv 的合成值。只用標準函式庫。在 repo 根目錄執行：
     python demo/cascade-dify/compare.py
+有影像課的偵測服務（見 detect_service.py）：
+    DETECT_URL=http://localhost:8010/detect python demo/cascade-dify/compare.py
 """
 
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from flow_engine import load_cases, load_flow, run  # noqa: E402
+from flow_engine import load_cases, load_flow, run, source  # noqa: E402
 
 LOW, HIGH = 0.39, 0.68                  # E08 選出的兩條線
 
@@ -28,9 +30,11 @@ def decide(case):
 
 if __name__ == "__main__":             # 被 import 時不跑下面
     flow = load_flow()
+    print(source())                     # conf 從哪來
+    cases = load_cases()                # 有 DETECT_URL 就先問完 5 張
     same = 0
     print("圖片 | conf | Python | Dify  | 一致")
-    for case in load_cases():
+    for case in cases:
         py = decide(case)                   # Python 版
         dify, _ = run(flow, case)           # Dify 版（模擬）
         same += py == dify

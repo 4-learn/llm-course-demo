@@ -1,7 +1,8 @@
 """選修 E11（進階）：同一個流程，llm 節點改成真的問模型（需要 .env）。
 
 【模擬】送出去的是 five.csv 的「合成文字描述」，不是圖片——所以這不是 VLM。
-/detect 的 conf 仍是模擬值；只有走到 llm 節點的圖才會呼叫模型。
+/detect 的 conf：沒設 DETECT_URL 用模擬值，設了就問影像課的 YOLO；
+只有走到 llm 節點的圖才會呼叫模型。
 在 repo 根目錄執行：
     python demo/cascade-dify/run_flow_live.py
 回覆每次可能不同。
