@@ -23,4 +23,5 @@ cases = [
 for word, letter, expected in cases:
     got = count_letter(word, letter)
     mark = "✓" if got == expected else "✗"
-    print(f"{mark} {word!r} 裡有 {got} 個 {letter}（正確答案 {expected}）")
+    print(f"{mark} {word!r} 裡有 {got} 個 {letter}"
+          f"（正確答案 {expected}）")
