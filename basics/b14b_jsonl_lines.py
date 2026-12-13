@@ -1,8 +1,8 @@
-"""basics/b14_jsonl_lines.py：最小範例。
+"""basics/b14b_jsonl_lines.py：最小範例。
 
 新工具：with open(...) 一行一行讀檔、isinstance（檢查型別）、continue（跳過這一輪）
 JSONL = 一行一筆 JSON。在 repo 根目錄執行：
-    python basics/b14_jsonl_lines.py
+    python basics/b14b_jsonl_lines.py
 """
 
 import json

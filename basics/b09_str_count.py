@@ -1,8 +1,8 @@
-"""basics/b01_str_count.py：最小範例。
+"""basics/b09_str_count.py：最小範例。
 
 新工具：字串的 .lower() 和 .count()
 在 repo 根目錄執行：
-    python basics/b01_str_count.py
+    python basics/b09_str_count.py
 """
 
 word = "Strawberry"

@@ -1,9 +1,9 @@
-"""basics/b30_counter_quote.py：最小範例。
+"""basics/b30b_counter_quote.py：最小範例。
 
 新工具：str.startswith（開頭是不是…）、dict.get 拿不到時回 None、
         collections.Counter（自動計數的 dict）
 在 repo 根目錄執行：
-    python basics/b30_counter_quote.py
+    python basics/b30b_counter_quote.py
 """
 
 from collections import Counter

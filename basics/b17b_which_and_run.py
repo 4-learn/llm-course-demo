@@ -1,9 +1,9 @@
-"""basics/b17_which_and_run.py：最小範例。
+"""basics/b17b_which_and_run.py：最小範例。
 
 新工具：shutil.which（找命令在哪）
         subprocess.run（替你跑一個命令）
 在 repo 根目錄執行：
-    python basics/b17_which_and_run.py
+    python basics/b17b_which_and_run.py
 """
 
 import shutil

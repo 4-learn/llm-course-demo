@@ -1,8 +1,8 @@
-"""basics/b11_zip_mix.py：最小範例。
+"""basics/b11b_zip_mix.py：最小範例。
 
 新工具：zip() 把兩個 list 一格一格配對；串列推導式 [ ... for ... ] 一次算完一整串
 在 repo 根目錄執行：
-    python basics/b11_zip_mix.py
+    python basics/b11b_zip_mix.py
 """
 
 a = [1.0, 0.0]
