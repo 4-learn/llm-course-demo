@@ -1,4 +1,4 @@
-"""選修 E06：讀 run_both.py 存的 records.json，算兩個模型的正確率、延遲、unknown（離線）。
+"""選修 E07：讀 run_both.py 存的 records.json，算兩個模型的正確率、延遲、unknown（離線）。
 
 同一組 16 張圖、同一份答案，兩邊公平比。unknown 也算進分母（算答錯），
 不能把「無法判定」的圖偷偷拿掉。VLM 那一半是模擬（文字替身，不是圖片）。

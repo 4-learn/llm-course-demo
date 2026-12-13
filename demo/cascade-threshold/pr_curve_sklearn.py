@@ -1,4 +1,4 @@
-"""選修 E07：用 sklearn.metrics.precision_recall_curve 對答案。
+"""選修 E08：用 sklearn.metrics.precision_recall_curve 對答案。
 
 和 threshold.py 用同一份「模擬」分數 val_scores.csv，
 確認自己寫的 precision／recall 和 sklearn 算的一樣。

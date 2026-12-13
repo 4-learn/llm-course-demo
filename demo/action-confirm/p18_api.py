@@ -1,4 +1,4 @@
-"""選修 E18：把待確認佇列包成 FastAPI，/confirm/{pid} 用路徑參數。
+"""選修 E17：把待確認佇列包成 FastAPI，/confirm/{pid} 用路徑參數。
 
 不開伺服器：TestClient 在同一個 Python 裡假裝送 HTTP 請求。
 LED 是模擬的（沿用 p18_whitelist.py），沒有接 ESP32-CAM。

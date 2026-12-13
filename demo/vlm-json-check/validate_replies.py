@@ -1,4 +1,4 @@
-"""E05：把 6 種 VLM 回覆交給 VLMAnswer 驗證，不合法的一律當 unknown（離線，不需要 .env）。
+"""E06：把 6 種 VLM 回覆交給 VLMAnswer 驗證，不合法的一律當 unknown（離線，不需要 .env）。
 
 回覆是「模擬」的：這台備課機器沒有 GPU，沒有實跑地端 VLM。
 換成真的 VLM 時，只要把 replies 換成模型回傳的文字。

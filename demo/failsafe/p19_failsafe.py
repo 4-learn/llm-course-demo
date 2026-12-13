@@ -1,4 +1,4 @@
-"""選修 E19：心跳與安全狀態——斷線、逾時、亂指令、單張誤判，都要回到安全。
+"""選修 E18：心跳與安全狀態——斷線、逾時、亂指令、單張誤判，都要回到安全。
 
 全部是「模擬」：沒有 ESP32-CAM、沒有真的 VLM。
 - FakeESP32：用 Python 模擬韌體的看門狗（真的韌體用 millis() 計時）
@@ -17,8 +17,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 BEAT_S = 0.5          # 電腦多久送一次心跳
 WATCHDOG_S = 2.0      # 韌體：超過幾秒沒心跳就關燈（學生只調這些秒數）
 VLM_TIMEOUT_S = 1.0   # 問 VLM 最多等幾秒
-ALLOWED = {"led_on", "led_off"}   # E18 的白名單
-N = 3                 # E17 的去抖動：連續 N 張一樣才動作
+ALLOWED = {"led_on", "led_off"}   # E17 的白名單
+N = 3                 # E16 的去抖動：連續 N 張一樣才動作
 
 
 class FakeESP32:

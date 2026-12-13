@@ -1,4 +1,4 @@
-"""選修 E11 Workshop：同 5 張圖，Python 版（E09 的 decide）對照 Dify 版。
+"""選修 E11 Workshop：同 5 張圖，Python 版（E10 的 decide）對照 Dify 版。
 
 Python 版：直接寫 if／return（和 demo/cascade-python 同規則）。
 Dify 版：用「模擬 Dify」引擎跑 workflow.json。
@@ -13,11 +13,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from flow_engine import load_cases, load_flow, run  # noqa: E402
 
-LOW, HIGH = 0.39, 0.68                  # E07 選出的兩條線
+LOW, HIGH = 0.39, 0.68                  # E08 選出的兩條線
 
 
 def decide(case):
-    """Python 版級聯（E09）：conf ≥ HIGH 判瑕疵、< LOW 放行，中間問 VLM。"""
+    """Python 版級聯（E10）：conf ≥ HIGH 判瑕疵、< LOW 放行，中間問 VLM。"""
     conf = float(case["conf"])
     if conf >= HIGH:
         return "yes"

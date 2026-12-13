@@ -19,7 +19,7 @@ from urllib.request import urlopen
 sys.path.insert(0, "demo/capture-latency")
 from fake_cam import start  # noqa: E402
 
-LOW, HIGH = 0.39, 0.68                 # E07 選的兩條線：中間才送 VLM
+LOW, HIGH = 0.39, 0.68                 # E08 選的兩條線：中間才送 VLM
 CONFS = [0.91, 0.12, 0.55, 0.08, 0.77, 0.15, 0.44, 0.83, 0.05, 0.22,
          0.61, 0.10, 0.88, 0.35, 0.48, 0.95, 0.18, 0.72, 0.52, 0.09]
 rng = random.Random(7)                 # 模擬用的亂數，固定種子

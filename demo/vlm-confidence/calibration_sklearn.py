@@ -1,4 +1,4 @@
-"""選修 E08：用 sklearn.calibration.calibration_curve 對答案。
+"""選修 E09：用 sklearn.calibration.calibration_curve 對答案。
 
 和 calibration.py 讀同一份 live_records.json（文字模擬 VLM 的結果），
 把自報信心度 0～100 換成 0～1，答對當 1、答錯當 0，再分 5 箱。

@@ -1,4 +1,4 @@
-"""E05：VLM 回覆的規格（pydantic 模型）＋「不合法就當 unknown」的函式。
+"""E06：VLM 回覆的規格（pydantic 模型）＋「不合法就當 unknown」的函式。
 
 給 validate_replies.py、validate_live.py 匯入用，單獨執行不會印東西。
 需要 pydantic（demo/defect-inspection/requirements.txt）。
