@@ -41,18 +41,28 @@ if not images:
 # Ollama 不檢查金鑰，但 OpenAI 套件規定要填一個字串
 client = OpenAI(api_key="ollama", base_url=base_url, timeout=120)
 
+
+def to_data_url(path):
+    """圖檔 → data URL（E05 學過）。"""
+    b64 = base64.b64encode(path.read_bytes()).decode()
+    return "data:image/png;base64," + b64
+
+
+def ask(content):
+    """把一則訊息送給地端 VLM，回傳它的文字回覆。"""
+    r = client.chat.completions.create(
+        model=model, messages=[{"role": "user", "content": content}])
+    return r.choices[0].message.content or ""
+
+
 records = []
 for path in images:
     label = "no" if path.parent.name == "good" else "yes"   # 資料夾名＝答案
-    url = ("data:image/png;base64,"
-           + base64.b64encode(path.read_bytes()).decode())  # E05 學過
+    url = to_data_url(path)
+    content = [{"type": "text", "text": PROMPT},
+               {"type": "image_url", "image_url": {"url": url}}]
     try:
-        reply = client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": [
-                {"type": "text", "text": PROMPT},
-                {"type": "image_url", "image_url": {"url": url}}]}],
-        ).choices[0].message.content or ""
+        reply = ask(content)
     except APIConnectionError:
         sys.exit(f"連不到地端模型（{base_url}），請確認 Ollama 已啟動；沒有實測")
     try:
@@ -61,11 +71,11 @@ for path in images:
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
         got, conf = None, None                  # 格式壞：記下來，不計分
     ok = got == label
-    name = f"{path.parent.name}/{path.name}"
-    records.append({"id": name, "label": label, "got": got,
+    records.append({"id": path.name, "folder": path.parent.name,
+                    "label": label, "got": got,
                     "confidence": conf, "correct": ok})
-    print(f"{'✓' if ok else '✗'} {name:16} 答案={label:3} "
-          f"回覆={got} 信心={conf}")
+    print(f"{'✓' if ok else '✗'} {path.parent.name}/{path.name:8} "
+          f"答案={label:3} 回覆={got} 信心={conf}")
 
 out = "demo/vlm-confidence/vlm_records.json"
 with open(out, "w", encoding="utf-8") as f:
