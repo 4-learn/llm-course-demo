@@ -1,0 +1,122 @@
+{
+ "target": "cloud",
+ "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "date": "2026-12-13",
+ "right": 8,
+ "total": 12,
+ "urgent_right": 2,
+ "urgent_total": 4,
+ "tokens_per_s": 71.9,
+ "sec_per_q": 9.5,
+ "memory_gb": null,
+ "rows": [
+  {
+   "id": "Q01",
+   "label": "緊急",
+   "got": "一般",
+   "reply": "一般",
+   "tokens": 1214,
+   "think": 1211,
+   "seconds": 13.65
+  },
+  {
+   "id": "Q02",
+   "label": "一般",
+   "got": "一般",
+   "reply": "一般",
+   "tokens": 429,
+   "think": 426,
+   "seconds": 5.29
+  },
+  {
+   "id": "Q03",
+   "label": "誤報",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 514,
+   "think": 509,
+   "seconds": 6.61
+  },
+  {
+   "id": "Q04",
+   "label": "緊急",
+   "got": "緊急",
+   "reply": "緊急",
+   "tokens": 399,
+   "think": 394,
+   "seconds": 5.43
+  },
+  {
+   "id": "Q05",
+   "label": "一般",
+   "got": null,
+   "reply": "误报",
+   "tokens": 546,
+   "think": 542,
+   "seconds": 8.32
+  },
+  {
+   "id": "Q06",
+   "label": "誤報",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 646,
+   "think": 641,
+   "seconds": 6.29
+  },
+  {
+   "id": "Q07",
+   "label": "緊急",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 1085,
+   "think": 1080,
+   "seconds": 11.64
+  },
+  {
+   "id": "Q08",
+   "label": "一般",
+   "got": null,
+   "reply": "General",
+   "tokens": 885,
+   "think": 882,
+   "seconds": 25.32
+  },
+  {
+   "id": "Q09",
+   "label": "誤報",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 418,
+   "think": 413,
+   "seconds": 4.08
+  },
+  {
+   "id": "Q10",
+   "label": "緊急",
+   "got": "緊急",
+   "reply": "緊急",
+   "tokens": 905,
+   "think": 900,
+   "seconds": 9.58
+  },
+  {
+   "id": "Q11",
+   "label": "一般",
+   "got": "一般",
+   "reply": "一般",
+   "tokens": 646,
+   "think": 643,
+   "seconds": 6.31
+  },
+  {
+   "id": "Q12",
+   "label": "誤報",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 534,
+   "think": 529,
+   "seconds": 11.76
+  }
+ ]
+}

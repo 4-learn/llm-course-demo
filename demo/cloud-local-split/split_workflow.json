@@ -1,0 +1,19 @@
+{
+  "_note": "模擬的 Dify 分流工作流（仿 Dify DSL 的 nodes／edges，簡化成 JSON；真的 Dify DSL 是 YAML，本檔沒有匯入 Dify 測試）",
+  "start": "start",
+  "nodes": {
+    "start":    {"type": "start"},
+    "precheck": {"type": "code", "note": "算出 has_image、has_pii、urgent、later 四個 True/False"},
+    "gate":     {"type": "if-else",
+                 "cases": [{"var": "has_image", "to": "llm_local"},
+                           {"var": "has_pii",   "to": "llm_local"},
+                           {"var": "urgent",    "to": "llm_local"},
+                           {"var": "later",     "to": "llm_cloud"}],
+                 "else": "llm_local"},
+    "llm_local": {"type": "llm", "provider": "ollama（地端）", "route": "local"},
+    "llm_cloud": {"type": "llm", "provider": "nvidia（雲端）", "route": "cloud"},
+    "answer":    {"type": "end"}
+  },
+  "edges": [["start", "precheck"], ["precheck", "gate"],
+            ["llm_local", "answer"], ["llm_cloud", "answer"]]
+}
