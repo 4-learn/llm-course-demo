@@ -1,0 +1,8 @@
+{
+ "good_test_003.png": "{\"defect\": \"no\", \"confidence\": 98, \"evidence\": \"灰色金屬表面，直條紋路均勻，無任何缺陷線條。\"}",
+ "good_test_007.png": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"描述中提到亮度有點不均勻，此為典型外觀瑕疵指標；直條紋路可能為刮痕或非預期紋理\"}",
+ "good_test_011.png": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"描述中提到有細小顆粒雜訊\"}",
+ "scratch_test_002.png": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"描述中提到正中央有一條短短的白色斜線，於灰色金屬表面出現，可能為劃痕或異物，屬外觀瑕疵。\"}",
+ "scratch_test_008.png": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"描述顯示：灰色金屬表面中間偏右有一條白色斜線\"}",
+ "scratch_test_015.png": "{\"defect\": \"yes\", \"confidence\": 95, \"evidence\": \"描述中提到灰色金屬表面出現長白線，長白線通常為劃痕或污漬，屬外觀瑕疵。\"}"
+}

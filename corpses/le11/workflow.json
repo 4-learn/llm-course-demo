@@ -1,0 +1,23 @@
+{
+  "_note": "模擬的 Dify 工作流（仿 Dify DSL 的 nodes／edges 結構，簡化成 JSON；真的 Dify DSL 是 YAML，本檔沒有匯入 Dify 測試）",
+  "start": "start",
+  "nodes": {
+    "start":  {"type": "start"},
+    "detect": {"type": "http-request", "url": "/detect"},
+    "parse":  {"type": "code", "note": "body 是字串 → json.loads → conf 數字"},
+    "gate":   {"type": "if-else", "var": "conf",
+               "cases": [{"op": ">", "value": 0.68, "to": "say_yes"},
+                         {"op": "<", "value": 0.39, "to": "say_no"}],
+               "else": "vlm"},
+    "vlm":    {"type": "llm", "vision": true},
+    "check":  {"type": "if-else", "var": "vlm_answer",
+               "cases": [{"op": "=", "value": "unknown", "to": "say_human"}],
+               "else": "say_vlm"},
+    "say_yes":   {"type": "end", "answer": "yes"},
+    "say_no":    {"type": "end", "answer": "no"},
+    "say_vlm":   {"type": "end", "answer": "{vlm_answer}"},
+    "say_human": {"type": "end", "answer": "human"}
+  },
+  "edges": [["start", "detect"], ["detect", "parse"], ["parse", "gate"],
+            ["vlm", "check"]]
+}

@@ -1,0 +1,24 @@
+{
+  "choices": [
+    {
+      "finish_reason": "length",
+      "index": 0,
+      "message": {
+        "content": null,
+        "role": "assistant",
+        "reasoning_content": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - User asks: \"請用一句繁體中…（課程截短）"
+      }
+    }
+  ],
+  "created": 1797144466,
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 256,
+    "prompt_tokens": 29,
+    "total_tokens": 285,
+    "completion_tokens_details": {
+      "reasoning_tokens": 256
+    }
+  }
+}

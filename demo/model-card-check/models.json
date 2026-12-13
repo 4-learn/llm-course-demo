@@ -1,0 +1,94 @@
+[
+ {
+  "id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "license": "apache-2.0",
+  "languages": [
+   "en"
+  ],
+  "params": 494032768,
+  "gated": false,
+  "context": 32768
+ },
+ {
+  "id": "microsoft/Phi-4-mini-instruct",
+  "license": "mit",
+  "languages": [
+   "multilingual",
+   "ar",
+   "zh",
+   "cs",
+   "da",
+   "nl",
+   "en",
+   "fi",
+   "fr",
+   "de",
+   "he",
+   "hu",
+   "it",
+   "ja",
+   "ko",
+   "no",
+   "pl",
+   "pt",
+   "ru",
+   "es",
+   "sv",
+   "th",
+   "tr",
+   "uk"
+  ],
+  "params": 3836021760,
+  "gated": false,
+  "context": 131072
+ },
+ {
+  "id": "meta-llama/Llama-3.2-1B-Instruct",
+  "license": "llama3.2",
+  "languages": [
+   "en",
+   "de",
+   "fr",
+   "it",
+   "pt",
+   "hi",
+   "es",
+   "th"
+  ],
+  "params": 1235814400,
+  "gated": "manual",
+  "context": null
+ },
+ {
+  "id": "CohereLabs/aya-expanse-8b",
+  "license": "cc-by-nc-4.0",
+  "languages": [
+   "en",
+   "fr",
+   "de",
+   "es",
+   "it",
+   "pt",
+   "ja",
+   "ko",
+   "zh",
+   "ar",
+   "el",
+   "fa",
+   "pl",
+   "id",
+   "cs",
+   "he",
+   "hi",
+   "nl",
+   "ro",
+   "ru",
+   "tr",
+   "uk",
+   "vi"
+  ],
+  "params": 8028033024,
+  "gated": "auto",
+  "context": null
+ }
+]

@@ -1,0 +1,8 @@
+{"messages":[{"role":"user","content":"鍵盤有幾個按鍵失靈"},{"role":"assistant","content":"故障回報"}]}
+{"messages":[{"role":"user","content":"充電線插上去沒反應"},{"role":"assistant","content":"故障回報"}]}
+{"messages":[{"role":"user","content":"滑鼠滾輪轉了沒作用"},{"role":"assistant","content":"故障回報"}]}
+{"messages":[{"role":"user","content":"門市幾點關門"},{"role":"assistant","content":"一般詢問"}]}
+{"messages":[{"role":"user","content":"有提供到府安裝嗎"},{"role":"assistant","content":"一般詢問"}]}
+{"messages":[{"role":"user","content":"鞋子太小想換一雙"},{"role":"assistant","content":"退換貨"}]}
+{"messages":[{"role":"user","content":"外盒破損想退貨"},{"role":"assistant","content":"退換貨"}]}
+{"messages":[{"role":"user","content":"買錯型號可以換嗎"},{"role":"assistant","content":"退換貨"}]}
