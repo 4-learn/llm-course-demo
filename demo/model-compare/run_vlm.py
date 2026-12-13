@@ -3,7 +3,7 @@
 這一半要在老師的 Mac（Ollama 或其他 OpenAI 相容端點）上跑，備課機跑不了。
 .env 要有（模型名上 Mac 後再確認，不要自己亂填）：
     LOCAL_BASE_URL=http://localhost:11434/v1
-    VLM_MODEL=<待定：上 Mac 後確認>
+    LOCAL_VLM_MODEL=<待定：上 Mac 後確認>
 圖片轉成 data URL 送出（E05），回覆用 E06 的 to_label 驗證，不合法一律 unknown。
 連不到端點就停下來說清楚，不會編回覆。結果寫到 demo/model-compare/out/vlm.json。
 需要 openai、python-dotenv、pydantic。在 repo 根目錄執行：
@@ -52,9 +52,9 @@ def ask_vlm(client, model, path):
 
 load_dotenv(".env")
 base = os.environ.get("LOCAL_BASE_URL", "http://localhost:11434/v1")
-model = os.environ.get("VLM_MODEL", "")
+model = os.environ.get("LOCAL_VLM_MODEL", "")
 if not model or model.startswith("<"):
-    print("還沒設 VLM_MODEL（<待定：上 Mac 後確認>），先不跑")
+    print("還沒設 LOCAL_VLM_MODEL（<待定：上 Mac 後確認>），先不跑")
     sys.exit(1)
 client = OpenAI(base_url=base, api_key=os.environ.get("LOCAL_API_KEY", "ollama"),
                 timeout=180, max_retries=0)

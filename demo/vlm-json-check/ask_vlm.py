@@ -4,7 +4,7 @@
 不會編造回覆。圖片轉 data URL 的方法同 encode_images.py。
 .env 要多加兩行（模型名上 Mac 後確認，要選「看得懂圖」的模型）：
     LOCAL_BASE_URL=http://localhost:11434/v1
-    LOCAL_MODEL=<待定：上 Mac 後確認>
+    LOCAL_VLM_MODEL=<待定：上 Mac 後確認>
 原始回覆會存成 demo/vlm-json-check/vlm_replies_<模式>.json，之後可離線重檢。
 回覆每次可能不同。在 repo 根目錄執行（模式：loose 或 strict，不寫就是 strict）：
     python demo/vlm-json-check/ask_vlm.py loose
@@ -61,9 +61,9 @@ def check(raw):
 
 load_dotenv(".env")
 base_url = os.environ.get("LOCAL_BASE_URL", "http://localhost:11434/v1")
-model = os.environ.get("LOCAL_MODEL", "")
+model = os.environ.get("LOCAL_VLM_MODEL", "")
 if not model:
-    sys.exit("請在 .env 加上 LOCAL_MODEL=<看圖模型名稱>（上 Mac 後確認）")
+    sys.exit("請在 .env 加上 LOCAL_VLM_MODEL=<看圖模型名稱>（上 Mac 後確認）")
 client = OpenAI(base_url=base_url, api_key="ollama",   # Ollama 不檢查金鑰
                 timeout=180, max_retries=0)
 
@@ -83,7 +83,7 @@ for pick in PICKS:
     except APIConnectionError:
         sys.exit(f"連不到地端模型，請確認 Ollama 已啟動（{base_url}）")
     except APIStatusError as err:
-        sys.exit(f"地端模型回錯誤 {err.status_code}：請確認 LOCAL_MODEL"
+        sys.exit(f"地端模型回錯誤 {err.status_code}：請確認 LOCAL_VLM_MODEL"
                  f"={model} 已下載、而且看得懂圖")
     replies[name] = reply                         # 原始回覆先存
     got = check(reply.strip())
