@@ -4,7 +4,7 @@
   只會送到「彙整、不急」的合成請求，沒有圖片、沒有個資。
 - 地端那條路：老師 Mac 上的 Ollama（OpenAI 相容端點）
     LOCAL_BASE_URL=http://localhost:11434/v1
-    LOCAL_MODEL=<待定：上 Mac 後確認>
+    LOCAL_MODEL=qwen3:4b-instruct
     LOCAL_API_KEY=ollama（Ollama 不檢查，隨便填）
   沒設 LOCAL_MODEL 或連不上，就印出原因、標【待實測】，不編造回覆。
   有附圖片的請求，這裡只送文字；真的看圖要換 LOCAL_VLM_MODEL（見 E05）。

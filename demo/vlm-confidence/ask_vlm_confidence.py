@@ -6,7 +6,7 @@
 也可以用 VLM_IMAGE_DIR 指向影像課的測試圖資料夾（子資料夾 good＝良品，其他＝瑕疵）。
 .env 要有（模型名稱待定：上 Mac 後確認）：
     LOCAL_BASE_URL=http://localhost:11434/v1
-    LOCAL_VLM_MODEL=<待定：上 Mac 後確認>
+    LOCAL_VLM_MODEL=qwen3-vl:8b
 連不到地端模型會直接結束，不會假造回覆。在 repo 根目錄執行：
     python demo/vlm-confidence/ask_vlm_confidence.py
 回覆每次可能不同。

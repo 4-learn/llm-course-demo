@@ -3,7 +3,7 @@
 - 雲端：.env 的 LLM_BASE_URL、LLM_MODEL、LLM_API_KEY（NVIDIA 免費線）
 - 地端：老師 Mac 的 Ollama（OpenAI 相容端點）
     LOCAL_BASE_URL=http://localhost:11434/v1
-    LOCAL_MODEL=<待定：上 Mac 後確認>
+    LOCAL_MODEL=qwen3:4b-instruct
     LOCAL_API_KEY=ollama（Ollama 不檢查，隨便填）
   沒設 LOCAL_MODEL 或連不上，地端那一格就記「未設定／連不上」，再退到規則版，
   不會編造地端回覆。

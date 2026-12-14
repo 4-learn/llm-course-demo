@@ -6,7 +6,7 @@ baseline_vs_examples.py 的基線分數公平比較。
 
 需要：本機已啟動 Ollama（OpenAI 相容端點），並在 .env 設定
     LOCAL_BASE_URL=http://localhost:11434/v1
-    LOCAL_MODEL=<待定：上 Mac 後確認>
+    LOCAL_MODEL=qwen3:4b-instruct
 沒有 Ollama 時會清楚失敗，不會假造回覆。在 repo 根目錄執行：
     python demo/finetuning-data-check/eval_local.py
 """

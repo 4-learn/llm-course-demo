@@ -4,7 +4,7 @@
 不會編造回覆。圖片轉 data URL 的方法同 encode_images.py。
 .env 要多加兩行（模型名上 Mac 後確認，要選「看得懂圖」的模型）：
     LOCAL_BASE_URL=http://localhost:11434/v1
-    LOCAL_VLM_MODEL=<待定：上 Mac 後確認>
+    LOCAL_VLM_MODEL=qwen3-vl:8b
 原始回覆會存成 demo/vlm-json-check/vlm_replies_<模式>.json，之後可離線重檢。
 回覆每次可能不同。在 repo 根目錄執行（模式：loose 或 strict，不寫就是 strict）：
     python demo/vlm-json-check/ask_vlm.py loose
