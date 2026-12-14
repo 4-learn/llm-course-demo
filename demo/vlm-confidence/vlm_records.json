@@ -1,0 +1,362 @@
+[
+ {
+  "id": "000.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "001.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "002.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 95,
+  "correct": true
+ },
+ {
+  "id": "003.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "004.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 80,
+  "correct": true
+ },
+ {
+  "id": "005.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "006.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "007.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 0,
+  "correct": true
+ },
+ {
+  "id": "008.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 95,
+  "correct": true
+ },
+ {
+  "id": "009.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 100,
+  "correct": true
+ },
+ {
+  "id": "010.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "011.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "012.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 60,
+  "correct": true
+ },
+ {
+  "id": "013.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 95,
+  "correct": true
+ },
+ {
+  "id": "014.png",
+  "folder": "good",
+  "label": "no",
+  "got": "no",
+  "confidence": 95,
+  "correct": true
+ },
+ {
+  "id": "000.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 85,
+  "correct": true
+ },
+ {
+  "id": "001.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "002.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 90,
+  "correct": false
+ },
+ {
+  "id": "003.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 80,
+  "correct": false
+ },
+ {
+  "id": "004.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 75,
+  "correct": true
+ },
+ {
+  "id": "005.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 75,
+  "correct": true
+ },
+ {
+  "id": "006.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 95,
+  "correct": false
+ },
+ {
+  "id": "007.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "008.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 85,
+  "correct": true
+ },
+ {
+  "id": "009.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 85,
+  "correct": true
+ },
+ {
+  "id": "010.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "011.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 70,
+  "correct": false
+ },
+ {
+  "id": "012.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 80,
+  "correct": true
+ },
+ {
+  "id": "013.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 70,
+  "correct": false
+ },
+ {
+  "id": "014.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 80,
+  "correct": false
+ },
+ {
+  "id": "015.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 80,
+  "correct": true
+ },
+ {
+  "id": "016.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 85,
+  "correct": true
+ },
+ {
+  "id": "017.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 85,
+  "correct": true
+ },
+ {
+  "id": "018.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "019.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 80,
+  "correct": false
+ },
+ {
+  "id": "020.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 85,
+  "correct": false
+ },
+ {
+  "id": "021.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 90,
+  "correct": false
+ },
+ {
+  "id": "022.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 75,
+  "correct": true
+ },
+ {
+  "id": "023.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 90,
+  "correct": true
+ },
+ {
+  "id": "024.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "no",
+  "confidence": 70,
+  "correct": false
+ },
+ {
+  "id": "025.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 80,
+  "correct": true
+ },
+ {
+  "id": "026.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 70,
+  "correct": true
+ },
+ {
+  "id": "027.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 85,
+  "correct": true
+ },
+ {
+  "id": "028.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 85,
+  "correct": true
+ },
+ {
+  "id": "029.png",
+  "folder": "scratch",
+  "label": "yes",
+  "got": "yes",
+  "confidence": 70,
+  "correct": true
+ }
+]

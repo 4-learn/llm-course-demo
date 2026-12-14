@@ -55,5 +55,7 @@ for r in results:
 if passed:
     best = min(passed, key=lambda r: r["memory_gb"])   # 合格裡最省記憶體
     print(f"\n選 {best['model']}：合格裡記憶體最少（{best['memory_gb']} GB）")
+elif any(r["target"] == "local" for r in results):
+    print("\n量過的地端模型都沒過門檻：放寬門檻、換模型，或改題目再量一次")
 else:
-    print("\n還沒有合格的地端模型：先在 Mac 跑 compare.py local（待實測）")
+    print("\n還沒有地端模型的成績：先在 Mac 跑 compare.py local（待實測）")

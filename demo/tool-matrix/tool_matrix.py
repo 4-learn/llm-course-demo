@@ -9,8 +9,8 @@
 """
 
 TOOLS = {  # 候選工具 → 量到的證據（None = 還沒實測）
-    "雲端 API": {"固定案例": 3, "不出本機": False},  # run_cases.py cloud，2026-12-13
-    "地端模型": {"固定案例": None, "不出本機": True},  # 待實測：需在 Mac（Ollama）上跑
+    "雲端 API": {"固定案例": 2, "不出本機": False},  # run_cases.py cloud，2026-12-14 Mac 重跑
+    "地端模型": {"固定案例": 2, "不出本機": True},  # run_cases.py local，qwen3:4b-instruct，2026-12-14 Mac 實測
     "規則程式": {"固定案例": 3, "不出本機": True},   # gate_report.py 的小客服，不用模型
 }
 

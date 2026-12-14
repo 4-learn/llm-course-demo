@@ -1,0 +1,8 @@
+{
+ "good_test_003.png": "defect: no  \nconfidence: high  \nevidence: uniform vertical striations with no visible scratches, dents, discoloration, or foreign objects; texture appears consistent with typical surface finishing (e.g., brushed metal) and meets aesthetic standards for product appearance.",
+ "good_test_007.png": "defect: no  \nconfidence: low  \nevidence: image is too blurry with no visible product details to assess surface imperfections or defects",
+ "good_test_011.png": "defect: no  \nconfidence: low  \nevidence: 图像模糊且无有效产品细节，无法辨识表面是否存在划痕、污渍等外观瑕疵，仅呈现噪点或模糊渐变效果，缺乏可验证的缺陷特征。",
+ "scratch_test_002.png": "defect: yes  \nconfidence: 70%  \nevidence: 图中中心区域存在明显高亮度的短条状亮斑，与背景均匀的灰色纹理形成鲜明对比。该亮斑亮度显著高于周围区域，符合产品表面划痕（因划痕导致光线反射增强）或异物附着的典型特征，属于外观瑕疵。",
+ "scratch_test_008.png": "defect: yes  \nconfidence: high  \nevidence: 產品表面出現明顯的白色條狀異物/劃痕，與周圍均勻的灰度背景形成強烈對比，該異常結構在圖像中位置集中且形態清晰，符合外觀瑕疵的典型表現。",
+ "scratch_test_015.png": "defect: true  \nconfidence: 0.9  \nevidence: 图中存在两条明显白色直线状异常痕迹，与背景金属拉丝表面的渐变光影特性不符，疑似物理划痕或表面处理瑕疵（例如金属表面因外力导致的刮伤痕迹，在黑白图像中呈现为高亮直线）"
+}

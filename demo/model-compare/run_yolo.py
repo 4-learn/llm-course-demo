@@ -3,7 +3,7 @@
 起點是影像課（Action 3-6）的成果，用環境變數指過來：
     YOLO_WEIGHTS  影像課的權重，例如 ../python-vision-ai-demo/models/defect-best.pt
     TEST_IMAGES   測試圖資料夾（YOLO 排法 images/test），例如影像課的 data/msdd/images/test
-    DETECT_URL    （可選）已經開著的偵測服務網址：POST 圖片位元組，回 [[種類, 信心], ...]
+    DETECT_URL    （可選）已經開著的偵測服務網址（E11 的 detect_service.py）：POST 圖片位元組，回 {"conf": 最高信心, "kind": 種類}
 都沒設：不跑模型，report.py 會改用 sample/yolo_synthetic.json（模擬）。
 有任何一個框（conf >= 0.25）就判 yes。結果寫到 demo/model-compare/out/yolo.json。
 需要 ultralytics（用 DETECT_URL 時不用）。在 repo 根目錄執行：
@@ -40,9 +40,9 @@ def by_service(path):
                                  headers={"Content-Type": "image/jpeg"})
     t0 = time.perf_counter()
     with urllib.request.urlopen(req, timeout=30) as resp:  # 含網路來回
-        found = json.loads(resp.read())
+        found = json.loads(resp.read())                    # {"conf": 0.91, "kind": "Stain", ...}
     ms = (time.perf_counter() - t0) * 1000
-    return ("yes" if found else "no"), round(ms, 1)
+    return ("yes" if found.get("conf", 0) >= CONF else "no"), round(ms, 1)
 
 
 if not WEIGHTS and not URL:

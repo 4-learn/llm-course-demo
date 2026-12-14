@@ -1,13 +1,13 @@
 {
  "target": "cloud",
  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
- "date": "2026-12-13",
+ "date": "2026-12-14",
  "right": 8,
  "total": 12,
  "urgent_right": 2,
  "urgent_total": 4,
- "tokens_per_s": 71.9,
- "sec_per_q": 9.5,
+ "tokens_per_s": 105.0,
+ "sec_per_q": 7.6,
  "memory_gb": null,
  "rows": [
   {
@@ -15,108 +15,108 @@
    "label": "緊急",
    "got": "一般",
    "reply": "一般",
-   "tokens": 1214,
-   "think": 1211,
-   "seconds": 13.65
+   "tokens": 1448,
+   "think": 1445,
+   "seconds": 12.2
   },
   {
    "id": "Q02",
    "label": "一般",
    "got": "一般",
    "reply": "一般",
-   "tokens": 429,
-   "think": 426,
-   "seconds": 5.29
+   "tokens": 569,
+   "think": 566,
+   "seconds": 5.11
   },
   {
    "id": "Q03",
    "label": "誤報",
-   "got": "誤報",
-   "reply": "誤報",
-   "tokens": 514,
-   "think": 509,
-   "seconds": 6.61
+   "got": null,
+   "reply": "误报",
+   "tokens": 684,
+   "think": 680,
+   "seconds": 7.2
   },
   {
    "id": "Q04",
    "label": "緊急",
    "got": "緊急",
    "reply": "緊急",
-   "tokens": 399,
-   "think": 394,
-   "seconds": 5.43
+   "tokens": 429,
+   "think": 424,
+   "seconds": 3.42
   },
   {
    "id": "Q05",
    "label": "一般",
-   "got": null,
-   "reply": "误报",
-   "tokens": 546,
-   "think": 542,
-   "seconds": 8.32
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 1037,
+   "think": 1032,
+   "seconds": 11.65
   },
   {
    "id": "Q06",
    "label": "誤報",
    "got": "誤報",
    "reply": "誤報",
-   "tokens": 646,
-   "think": 641,
-   "seconds": 6.29
+   "tokens": 599,
+   "think": 594,
+   "seconds": 5.3
   },
   {
    "id": "Q07",
    "label": "緊急",
    "got": "誤報",
    "reply": "誤報",
-   "tokens": 1085,
-   "think": 1080,
-   "seconds": 11.64
+   "tokens": 607,
+   "think": 602,
+   "seconds": 4.8
   },
   {
    "id": "Q08",
    "label": "一般",
-   "got": null,
-   "reply": "General",
-   "tokens": 885,
-   "think": 882,
-   "seconds": 25.32
+   "got": "一般",
+   "reply": "一般",
+   "tokens": 1027,
+   "think": 1024,
+   "seconds": 8.55
   },
   {
    "id": "Q09",
    "label": "誤報",
    "got": "誤報",
    "reply": "誤報",
-   "tokens": 418,
-   "think": 413,
-   "seconds": 4.08
+   "tokens": 706,
+   "think": 701,
+   "seconds": 5.36
   },
   {
    "id": "Q10",
    "label": "緊急",
    "got": "緊急",
    "reply": "緊急",
-   "tokens": 905,
-   "think": 900,
-   "seconds": 9.58
+   "tokens": 1050,
+   "think": 1045,
+   "seconds": 11.35
   },
   {
    "id": "Q11",
    "label": "一般",
    "got": "一般",
    "reply": "一般",
-   "tokens": 646,
-   "think": 643,
-   "seconds": 6.31
+   "tokens": 464,
+   "think": 461,
+   "seconds": 4.23
   },
   {
    "id": "Q12",
    "label": "誤報",
    "got": "誤報",
    "reply": "誤報",
-   "tokens": 534,
-   "think": 529,
-   "seconds": 11.76
+   "tokens": 995,
+   "think": 990,
+   "seconds": 12.41
   }
  ]
 }

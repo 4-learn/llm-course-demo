@@ -1,0 +1,8 @@
+{
+ "good_test_003.png": "{\"defect\": \"unknown\", \"confidence\": 0, \"evidence\": \"圖片模糊且無明顯產品輪廓，無法判斷是否為產品照片或是否有刮痕\"}",
+ "good_test_007.png": "{\"defect\": \"unknown\", \"confidence\": 0, \"evidence\": \"圖像模糊且無法辨認產品，無法判斷是否有刮痕\"}",
+ "good_test_011.png": "{\"defect\": \"unknown\", \"confidence\": 0, \"evidence\": \"圖片為模糊的灰度條紋，無法辨識產品，非產品照片\"}",
+ "scratch_test_002.png": "{\"defect\": \"unknown\", \"confidence\": 0, \"evidence\": \"圖片模糊且無法辨識產品本體，無法確認是否有刮痕\"}",
+ "scratch_test_008.png": "{\"defect\": \"unknown\", \"confidence\": 100, \"evidence\": \"圖像模糊且無明顯產品形狀，無法判斷是否為產品照片\"}",
+ "scratch_test_015.png": "{\"defect\": \"unknown\", \"confidence\": 0, \"evidence\": \"图像模糊不清，无法识别产品及刮痕情况\"}"
+}
