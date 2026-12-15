@@ -10,14 +10,16 @@
 """
 
 import json
+import os
 from pathlib import Path
 
 D = Path("demo/model-compare")
+OUTDIR = Path(os.environ.get("COMPARE_OUT", D / "out"))   # 和 run_yolo／run_vlm 同一個資料夾
 
 
 def load(name, sample):
     """先找實測結果，沒有就用 sample，並回傳是不是模擬。"""
-    path = D / "out" / f"{name}.json"
+    path = OUTDIR / f"{name}.json"
     fake = not path.exists()
     if fake:
         path = D / "sample" / sample

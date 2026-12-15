@@ -25,7 +25,7 @@ sys.path.append("demo/vlm-json-check")         # E06 的 to_label
 from testset import test_images                # noqa: E402
 from vlm_schema import to_label                # noqa: E402
 
-OUT = Path("demo/model-compare/out/vlm.json")
+OUT = Path(os.environ.get("COMPARE_OUT", "demo/model-compare/out")) / "vlm.json"   # COMPARE_OUT 可改資料夾
 PROMPT = """你是產品外觀檢查員。看這張金屬零件照片，判斷有沒有瑕疵。
 只回一行 JSON，不要加 ``` 或其他文字：
 {"defect": "yes|no|unknown", "confidence": 0到100的整數, "evidence": "看到什麼"}
@@ -68,7 +68,7 @@ for path, truth in test_images():
         sys.exit(1)
     records.append({"image_id": path.stem, "truth": truth,
                     "pred": pred, "ms": ms, "raw": raw})
-    print(f"{path.stem:17} 答案={truth:3} vlm={pred:7} {ms:7.0f} ms")
+    print(f"{path.stem[:17]:17} 答案={truth:3} vlm={pred:7} {ms:7.0f} ms")
 
 OUT.parent.mkdir(exist_ok=True)
 OUT.write_text(json.dumps({"source": f"{model} @ {base}", "model": model,
