@@ -1,0 +1,21 @@
+{
+ "model": "qwen3-vl:8b",
+ "data": "MSDD test（CC BY 4.0）",
+ "prompt": "你是產品外觀檢查員。看這張金屬零件照片，判斷有沒有外觀瑕疵（暗點、摺痕、氧化、氣孔、刮痕、污漬都算）。\n只回一行 JSON，不要加 ``` 或任何其他文字：\n{\"defect\": \"yes 或 no 或 unknown\", \"confidence\": 0 到 100 的整數, \"evidence\": \"圖上的根據（中文）\"}\n看不清楚就填 unknown。",
+ "records": [
+  {
+   "image_id": "ok",
+   "truth": "no",
+   "pred": "no",
+   "ms": 37705.7,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"表面呈现均匀拉丝纹理，无明显暗点、摺痕、氧化、氣孔、刮痕或污漬\"}"
+  },
+  {
+   "image_id": "stain",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 9144.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"零件中心孔内存在明显颗粒状物质，疑似气孔或氧化\"}"
+  }
+ ]
+}

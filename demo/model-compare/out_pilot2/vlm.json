@@ -1,0 +1,20 @@
+{
+ "source": "qwen3-vl:8b @ http://localhost:11434/v1",
+ "model": "qwen3-vl:8b",
+ "records": [
+  {
+   "image_id": "ok",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 36507.9,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"左下角有细微区域，无法确定是否为瑕疵\"}"
+  },
+  {
+   "image_id": "stain",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8233.7,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"孔内有颗粒状物质堆积，颜色与周围金属不同\"}"
+  }
+ ]
+}
