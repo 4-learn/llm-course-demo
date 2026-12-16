@@ -10,3 +10,6 @@ python-dotenv==1.2.1
 # 把 Hugging Face 小模型下載到自己電腦跑（第 03 講 demo/hf-local）
 torch==2.15.0
 transformers==5.27.1
+
+# 從 Hugging Face 下載資料集（第 12 講選做 demo/rag-taiwan/peek_hf_dataset.py）
+datasets==5.2.0
