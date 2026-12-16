@@ -1,7 +1,0 @@
-# 第 03 講 demo/hf-local：下載 Hugging Face 小模型，用 CPU 推論
-# 先裝 CPU 版 torch（比預設版小很多、不需要顯卡）：
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
-# 再裝：
-#   pip install -r demo/hf-local/requirements.txt
-# 2026-12-16 實測版本（4-learn，Ubuntu 24.04，Python 3.12.3）：torch 2.15.0+cpu
-transformers==5.27.1

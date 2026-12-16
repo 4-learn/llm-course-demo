@@ -4,9 +4,8 @@
 第一次執行會自動下載約 1 GB 到 ~/.cache/huggingface，之後就不用再下載。
 不需要顯卡、不需要 API key、資料不會送出這台電腦。
 
-先安裝（只要一次）：
-    pip install torch --index-url https://download.pytorch.org/whl/cpu
-    pip install transformers
+先安裝（只要一次，在 repo 根目錄）：
+    pip install -r requirements.txt
 在 repo 根目錄執行：
     python demo/hf-local/ask_local.py
     python demo/hf-local/ask_local.py "用一句話介紹台北"
