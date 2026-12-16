@@ -1,0 +1,102 @@
+{
+ "source": "模擬（替身）：雲端文字模型讀手寫描述，不是看圖，2026-12-13",
+ "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+ "records": [
+  {
+   "image_id": "good_test_002",
+   "truth": "no",
+   "pred": "no",
+   "ms": 13039.0
+  },
+  {
+   "image_id": "good_test_014",
+   "truth": "no",
+   "pred": "no",
+   "ms": 8044.1
+  },
+  {
+   "image_id": "good_train_005",
+   "truth": "no",
+   "pred": "no",
+   "ms": 20659.9
+  },
+  {
+   "image_id": "good_train_006",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 15101.3
+  },
+  {
+   "image_id": "good_train_009",
+   "truth": "no",
+   "pred": "no",
+   "ms": 6549.9
+  },
+  {
+   "image_id": "good_train_017",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 22953.1
+  },
+  {
+   "image_id": "good_train_022",
+   "truth": "no",
+   "pred": "no",
+   "ms": 15005.2
+  },
+  {
+   "image_id": "good_train_033",
+   "truth": "no",
+   "pred": "no",
+   "ms": 6063.9
+  },
+  {
+   "image_id": "good_train_042",
+   "truth": "no",
+   "pred": "no",
+   "ms": 11395.2
+  },
+  {
+   "image_id": "good_train_044",
+   "truth": "no",
+   "pred": "no",
+   "ms": 24295.7
+  },
+  {
+   "image_id": "good_train_052",
+   "truth": "no",
+   "pred": "no",
+   "ms": 8426.5
+  },
+  {
+   "image_id": "good_train_055",
+   "truth": "no",
+   "pred": "no",
+   "ms": 27135.6
+  },
+  {
+   "image_id": "scratch_test_017",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 9034.9
+  },
+  {
+   "image_id": "scratch_test_020",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 16939.2
+  },
+  {
+   "image_id": "scratch_test_023",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 18965.1
+  },
+  {
+   "image_id": "scratch_test_027",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 22379.7
+  }
+ ]
+}

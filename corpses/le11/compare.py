@@ -15,12 +15,14 @@ from pathlib import Path
 
 sys.path.insert(0, "demo/cascade-dify")
 from compare import decide  # noqa: E402
-from flow_engine import load_cases, load_flow, run  # noqa: E402
+from flow_engine import load_cases, load_flow, run, source  # noqa: E402
 
 flow = load_flow(Path(__file__).parent / "workflow.json")  # 讀這具的流程
+print(source())                     # conf 從哪來
+cases = load_cases()                # 有 DETECT_URL 就先問完 5 張
 same = 0
 print("圖片 | conf | Python | Dify  | 一致")
-for case in load_cases():
+for case in cases:
     py = decide(case)                   # Python 版
     dify, _ = run(flow, case)           # Dify 版（模擬）
     same += py == dify

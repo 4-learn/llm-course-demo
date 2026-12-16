@@ -1,11 +1,11 @@
-"""選修 E09：級聯（Python 版）——比較三種配置：只用 YOLO、只用 VLM、級聯。
+"""選修 E10：級聯（Python 版）——比較三種配置：只用 YOLO、只用 VLM、級聯。
 
 全部是「模擬」：
 - cases.csv 的 24 張測試圖是合成的；conf 是模擬的 YOLO 最高分，
   vlm 欄是事先寫好的「VLM 會回什麼」（yes／no／unknown）。
 - 延遲也是模擬的固定值：YOLO 每張 35 ms、VLM 每張 1800 ms。
 - 送人工的件數，假設人最後都判對（所以算進答對）。
-門檻 LOW、HIGH 沿用 E07 threshold.py 在模擬驗證集選出的 0.39、0.68。
+門檻 LOW、HIGH 沿用 E08 threshold.py 在模擬驗證集選出的 0.39、0.68。
 只用標準函式庫。在 repo 根目錄執行：
     python demo/cascade-python/cascade.py
 """
@@ -13,7 +13,7 @@
 import csv
 from collections import Counter
 
-LOW, HIGH = 0.39, 0.68                # E07 選出的兩條線
+LOW, HIGH = 0.39, 0.68                # E08 選出的兩條線
 COST_MS = {"yolo": 35, "vlm": 1800}   # 模擬的每次延遲（毫秒）
 
 with open("demo/cascade-python/cases.csv", encoding="utf-8") as f:

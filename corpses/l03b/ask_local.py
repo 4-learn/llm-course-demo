@@ -1,0 +1,43 @@
+"""第 03 講 workshop：這支壞了一個地方，修好後要和 demo/hf-local/ask_local.py 輸出一樣。
+
+模型：Qwen/Qwen2.5-0.5B-Instruct（約 5 億參數、apache-2.0、不用登入就能下載）。
+第一次執行會自動下載約 1 GB 到 ~/.cache/huggingface，之後就不用再下載。
+不需要顯卡、不需要 API key、資料不會送出這台電腦。
+
+先安裝（只要一次）：
+    pip install torch --index-url https://download.pytorch.org/whl/cpu
+    pip install transformers
+在 repo 根目錄執行：
+    python corpses/l03b/ask_local.py "3 + 5 等於多少？只回數字。"
+"""
+
+import sys
+import time
+
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"          # 「發布者／模型名」，第 03 講讀過它的規格
+question = sys.argv[1] if len(sys.argv) > 1 else "台灣的首都是哪裡？請用一句話回答。"
+
+t0 = time.perf_counter()
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)        # 切 token 的工具
+model = AutoModelForCausalLM.from_pretrained(MODEL_ID)     # 模型本體（權重）
+print(f"載入模型：{time.perf_counter() - t0:.1f} 秒")
+
+# Instruct 模型要用「對話格式」問：照抄就好
+messages = [{"role": "user", "content": question}]
+text = tokenizer.apply_chat_template(messages, tokenize=False,
+                                     add_generation_prompt=True)   # 加上「輪到模型回答」的記號
+inputs = tokenizer(text, return_tensors="pt")              # 文字 → token 編號
+
+t0 = time.perf_counter()
+output = model.generate(**inputs, max_new_tokens=60,
+                        do_sample=False)  # 每次結果一樣
+start = inputs["input_ids"].shape[1]      # 問題有幾個 token
+new_tokens = output[0]                    # 只拿新生的部分
+answer = tokenizer.decode(new_tokens, skip_special_tokens=True)   # token 編號 → 文字
+sec = time.perf_counter() - t0
+
+print("問題：", question)
+print("回答：", answer.strip())
+print(f"推論：{sec:.1f} 秒｜生出 {len(new_tokens)} 個 token")

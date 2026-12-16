@@ -1,0 +1,1056 @@
+{
+ "source": "qwen3-vl:8b @ http://localhost:11434/v1",
+ "model": "qwen3-vl:8b",
+ "records": [
+  {
+   "image_id": "00013_N31678-42-_CAM1_CAP3_NG_png.rf.944ccd13dbcb6f14bfb12293b60ca7ed",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 10322.8,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"图像噪点多且模糊，无法明确判断金属表面是否有真实瑕疵\"}"
+  },
+  {
+   "image_id": "00013_N31678-42-_CAM1_CAP4_LEFT_NG_png.rf.37ad4afca66bc7327026e1b083ba2039",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 13578.5,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"圖片為高對比度黑白呈現，無法清晰辨識表面細節，難以判斷是否存在劃痕、凹坑等瑕疵\"}"
+  },
+  {
+   "image_id": "00013_N31678-42-_CAM1_CAP4_LOWER_NG_png.rf.e435c460a5f74adec860459f82997e08",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 25794.9,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"图像中纹理密集且部分区域过曝，无法清晰辨识表面是否存在划痕、凹坑等具体瑕疵\"}"
+  },
+  {
+   "image_id": "00013_N31678-42-_CAM1_CAP4_RIGHT_NG_png.rf.5bdcf78ffc56f68cf93a2481501ccd60",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 12623.7,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面呈现均匀的线性纹理，符合金属加工工艺特征，无可见划痕、凹坑或异物等瑕疵\"}"
+  },
+  {
+   "image_id": "00013_N31678-42-_CAM1_CAP4_UPPER_NG_png.rf.bf720e2e2a859f9169ffc7180c66e730",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 9807.1,
+   "raw": "{\"defect\": \"no\", \"confidence\": 80, \"evidence\": \"表面有均匀拉丝纹理，无明显裂纹、凹坑或划痕\"}"
+  },
+  {
+   "image_id": "00019_S57347-41-_CAM1_CAP2_OK_png.rf.c4b6ae8a425106a70714f6681927ad5f",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 15731.7,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"左下角有细微痕迹\"}"
+  },
+  {
+   "image_id": "00019_S57347-41-_CAM1_CAP4_LEFT_OK_png.rf.4fb81cc495c930c3c0ccadb921db219a",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 15369.8,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 60, \"evidence\": \"左下角存在小点状异常\"}"
+  },
+  {
+   "image_id": "00019_S57347-41-_CAM1_CAP4_LOWER_OK_png.rf.c71315fc41ee3381de3cd0daaaa4f8e0",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 13367.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"左下角有细微线性痕迹\"}"
+  },
+  {
+   "image_id": "00019_S57347-41-_CAM1_CAP4_RIGHT_OK_png.rf.59d75e950a98b3b203a91404906ed279",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 40299.9,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"左下角可见细微深色斑点，疑似微小凹痕\"}"
+  },
+  {
+   "image_id": "00019_S57347-41-_CAM1_CAP4_UPPER_OK_png.rf.27ecdb614665c2f167aa2c0bd225d925",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 23890.5,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 50, \"evidence\": \"左下角有几处暗色斑点，疑似污渍或表面缺陷\"}"
+  },
+  {
+   "image_id": "00025_1045-_CAM1_CAP2_NG_png.rf.3fc93719671150137b7205d4c666a549",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 40314.9,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面呈现均匀的拉丝纹理，属于正常工艺，无明显瑕疵\"}"
+  },
+  {
+   "image_id": "00025_1045-_CAM1_CAP4_LEFT_NG_png.rf.f3710da933fec81a8ce2e8a81d4a5b9b",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 18291.9,
+   "raw": "{\"defect\": \"no\", \"confidence\": 100, \"evidence\": \"表面均匀拉丝纹理，无明显划伤、凹坑等瑕疵\"}"
+  },
+  {
+   "image_id": "00025_1045-_CAM1_CAP4_LOWER_NG_png.rf.d4b9e7948d30dac752c56001fd116fe9",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 8577.3,
+   "raw": "{\"defect\": \"no\", \"confidence\": 100, \"evidence\": \"看到的是金属零件拉丝表面纹理，属正常加工工艺，无异常缺陷\"}"
+  },
+  {
+   "image_id": "00025_1045-_CAM1_CAP4_RIGHT_NG_png.rf.832b21aeb3b9a4ea2197efc3ec5bf0b2",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 16930.2,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有密集平行划痕，但无法确定是否符合工艺标准\"}"
+  },
+  {
+   "image_id": "00025_1045-_CAM1_CAP4_UPPER_NG_png.rf.150e2496c5efccc8a6f8a9fc555e0446",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 11411.8,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀拉丝纹理，无明显划痕或凹陷\"}"
+  },
+  {
+   "image_id": "00054_S56802-91-_CAM1_CAP2_OK_png.rf.baeba5901dc798a9cf68db835591964e",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 13729.0,
+   "raw": "{\"defect\": \"no\", \"confidence\": 85, \"evidence\": \"表面均匀分布细微颗粒，无明显划痕、凹陷或不规则边缘\"}"
+  },
+  {
+   "image_id": "00054_S56802-91-_CAM1_CAP4_LEFT_OK_png.rf.f449b050998de4054af929dbbfb6fa2a",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 11690.7,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"右侧边缘存在明显断裂痕迹\"}"
+  },
+  {
+   "image_id": "00054_S56802-91-_CAM1_CAP4_LOWER_OK_png.rf.ab6b042bd2f37676ee389231faf717af",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 7321.4,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"圖片過於模糊且噪點多，無法清晰辨識零件表面細節\"}"
+  },
+  {
+   "image_id": "00054_S56802-91-_CAM1_CAP4_RIGHT_OK_png.rf.c4e931241b3e046293e7831a083b6a10",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 17418.2,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"金属表面有平行条纹状反光，无明显划痕、凹坑或锈蚀等瑕疵\"}"
+  },
+  {
+   "image_id": "00054_S56802-91-_CAM1_CAP4_UPPER_OK_png.rf.95ba6a085500fddb73d0a9c52350b244",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 21017.8,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有金属拉丝纹理，边缘细节不清晰，无法确认是否有缺口\"}"
+  },
+  {
+   "image_id": "00059_S56802-91-_CAM1_CAP2_OK_png.rf.e72bca09a2d67587c4ae27a1e1be796e",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 7420.9,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀拉丝纹理，无明显划痕、凹坑或变形\"}"
+  },
+  {
+   "image_id": "00059_S56802-91-_CAM1_CAP4_LEFT_OK_png.rf.ef2a8a4dc2a5643c3e606198557d2aeb",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 9089.8,
+   "raw": "{\"defect\": \"no\", \"confidence\": 85, \"evidence\": \"表面有规则的拉丝纹理，无明显划痕、凹坑等异常\"}"
+  },
+  {
+   "image_id": "00059_S56802-91-_CAM1_CAP4_LOWER_OK_png.rf.a4c98851906dfc440042b7676425a71f",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 8857.0,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"圖像模糊且噪點多，無法辨識零件表面細節\"}"
+  },
+  {
+   "image_id": "00059_S56802-91-_CAM1_CAP4_RIGHT_OK_png.rf.52c4e457d76f27604d57e2dccba5b5ae",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 16666.9,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"照片右侧严重过曝导致细节丢失，无法确认表面是否有划痕或凹陷等瑕疵\"}"
+  },
+  {
+   "image_id": "00059_S56802-91-_CAM1_CAP4_UPPER_OK_png.rf.903cb8443aaee7f12c6544b9e49a5193",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 12192.1,
+   "raw": "{\"defect\": \"no\", \"confidence\": 85, \"evidence\": \"表面有金属加工纹理，无明显划痕或凹坑\"}"
+  },
+  {
+   "image_id": "00104_N31680-42-_CAM1_CAP2_OK_png.rf.0236e97fe5c8576d07cc6fb4805dd4ab",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 19550.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"表面存在不均匀白色斑块及明显划痕，疑似氧化或表面处理不良\"}"
+  },
+  {
+   "image_id": "00104_N31680-42-_CAM1_CAP4_LEFT_OK_png.rf.17e8eda6b68d3e8c7e728ef3f6f2c843",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 25551.5,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"金属表面有规律的拉丝纹理，属于正常加工工艺，无明显划痕、凹坑或氧化斑点\"}"
+  },
+  {
+   "image_id": "00104_N31680-42-_CAM1_CAP4_LOWER_OK_png.rf.c062af218defcb082f71cbd221f850bf",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 13869.5,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"看到表面有明显划痕和白色斑点\"}"
+  },
+  {
+   "image_id": "00104_N31680-42-_CAM1_CAP4_RIGHT_OK_png.rf.314c2f72d73f3d9333095d6c26c4506c",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 19600.7,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有放射状纹理，无法确认是否为瑕疵\"}"
+  },
+  {
+   "image_id": "00104_N31680-42-_CAM1_CAP4_UPPER_OK_png.rf.c40efca7f5d30997f8bbc37d55bc3b79",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 9955.9,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀横向刷纹，无明显划痕、凹坑或锈迹等异常缺陷\"}"
+  },
+  {
+   "image_id": "00142_S57186-52-_CAM1_CAP2_NG_png.rf.4ab3c784ab916638742ca0d54b703ce0",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8255.9,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"看到表面有白色划痕和小黑点\"}"
+  },
+  {
+   "image_id": "00142_S57186-52-_CAM1_CAP4_LEFT_NG_png.rf.571a35c2422ae3de7aa6aafc067eb781",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10839.2,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"表面有明显划痕和白色斑点\"}"
+  },
+  {
+   "image_id": "00142_S57186-52-_CAM1_CAP4_LOWER_NG_png.rf.aa281c31559f988e46cb2b435c71e014",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 13324.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"表面有黑色斑点\"}"
+  },
+  {
+   "image_id": "00142_S57186-52-_CAM1_CAP4_RIGHT_NG_png.rf.fbb9ddd857f9064105729831674f0d2b",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10615.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"表面有多处白色划痕和不均匀痕迹\"}"
+  },
+  {
+   "image_id": "00142_S57186-52-_CAM1_CAP4_UPPER_NG_png.rf.51899a0b2c18c60cbf4d0139d873e404",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 19371.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"表面有黑色小点\"}"
+  },
+  {
+   "image_id": "00202_S57396-31-_CAM1_CAP2_NG_png.rf.b4cfb91723af44b49c523092046d0d15",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10209.2,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"中心孔洞内有颗粒状物质\"}"
+  },
+  {
+   "image_id": "00202_S57396-31-_CAM1_CAP4_LEFT_NG_png.rf.e3cd432275ff37dcc099b4b0f91a4eed",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 7951.9,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"表面有黑色区域和白色颗粒状物质\"}"
+  },
+  {
+   "image_id": "00202_S57396-31-_CAM1_CAP4_LOWER_NG_png.rf.36eba2ac5aff10893183171c58e88026",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8113.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"中心区域有颗粒状杂质和深色氧化痕迹\"}"
+  },
+  {
+   "image_id": "00202_S57396-31-_CAM1_CAP4_RIGHT_NG_png.rf.01a41863cabed092c267a945073f8307",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 7803.7,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"中间区域有颗粒状或氧化痕迹\"}"
+  },
+  {
+   "image_id": "00202_S57396-31-_CAM1_CAP4_UPPER_NG_png.rf.5a5ba7bfd2c1b192d0e4eb49cbe5992e",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 9748.1,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"看到圆形金属零件中心有白色颗粒状异物，周围区域颜色异常\"}"
+  },
+  {
+   "image_id": "00238_A630-_CAM1_CAP2_NG_png.rf.254d1f9c0df2732dfb2bfa1e60f3531c",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 11230.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"右侧边缘有细微毛刺\"}"
+  },
+  {
+   "image_id": "00238_A630-_CAM1_CAP4_LEFT_NG_png.rf.b1fa4a16e2236ec5e1a10606c8190120",
+   "truth": "no",
+   "pred": "no",
+   "ms": 35470.1,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面拉丝纹理均匀，无可见划痕、凹痕或氧化斑点\"}"
+  },
+  {
+   "image_id": "00238_A630-_CAM1_CAP4_LOWER_NG_png.rf.6138c70b78311d99db5462f5096b5b0a",
+   "truth": "no",
+   "pred": "no",
+   "ms": 7181.7,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"表面拉丝纹理均匀，无明显划痕、凹坑或氧化痕迹\"}"
+  },
+  {
+   "image_id": "00238_A630-_CAM1_CAP4_RIGHT_NG_png.rf.2625289a82f25179389884d8b111f725",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 49242.8,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有微小点状物，但不确定是否为瑕疵\"}"
+  },
+  {
+   "image_id": "00238_A630-_CAM1_CAP4_UPPER_NG_png.rf.89a60320299fdbd94ad779294142263c",
+   "truth": "no",
+   "pred": "no",
+   "ms": 7840.6,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"金属表面有均匀的拉丝纹理，未见明显划痕、凹坑或污渍\"}"
+  },
+  {
+   "image_id": "00259_N31733-91-_CAM1_CAP3_NG_png.rf.439cd52d2c20911d03ef0bae68021adf",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 32796.9,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"表面有密集的划痕和条纹，不符合金属零件光滑表面要求\"}"
+  },
+  {
+   "image_id": "00259_N31733-91-_CAM1_CAP4_LEFT_NG_png.rf.89c21d38aa277b5d871be40f6c0b7fcd",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 26472.5,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有均匀细线纹理及少量暗色点，无法确定是否符合工艺标准\"}"
+  },
+  {
+   "image_id": "00259_N31733-91-_CAM1_CAP4_LOWER_NG_png.rf.e3217e775d86f5052df866ecff509720",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 17655.2,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"圖片過於模糊或處理過度，無法明確辨識表面細節是否為瑕疵\"}"
+  },
+  {
+   "image_id": "00259_N31733-91-_CAM1_CAP4_RIGHT_NG_png.rf.a46720b81f2152ad46e47147f9e59616",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 36373.6,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有不均匀纹理，无法确定是否为工艺允许范围\"}"
+  },
+  {
+   "image_id": "00259_N31733-91-_CAM1_CAP4_UPPER_NG_png.rf.b165259fa5ccc7511f0d64cc8362e05f",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 28328.5,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有条纹纹理及微小点状不规则区域，难以确定是否为正常加工痕迹或瑕疵\"}"
+  },
+  {
+   "image_id": "00262_A630-_CAM1_CAP2_NG_png.rf.a49b6de58ffe291e88467ec3b0a7ee5c",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 8078.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"边缘有不规则锯齿状缺口\"}"
+  },
+  {
+   "image_id": "00262_A630-_CAM1_CAP4_LEFT_NG_png.rf.2a88d537a33df11a8ed8cf74d89582bc",
+   "truth": "no",
+   "pred": "no",
+   "ms": 13740.2,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀拉丝纹理，无明显划痕、凹痕或锈蚀等缺陷\"}"
+  },
+  {
+   "image_id": "00262_A630-_CAM1_CAP4_LOWER_NG_png.rf.a1241c529e25c2c2e4ba5b6ac4397327",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 7942.7,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"下部大面积过曝，无法看清表面细节\"}"
+  },
+  {
+   "image_id": "00262_A630-_CAM1_CAP4_RIGHT_NG_png.rf.6451d307613df0a8d365af9c9f64ad23",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 16397.6,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有均匀纹理，可能为拉丝工艺特征，但无法确定是否有细微划痕等瑕疵\"}"
+  },
+  {
+   "image_id": "00262_A630-_CAM1_CAP4_UPPER_NG_png.rf.aedeb51bd91b750d16a4347d11c8321b",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 9234.6,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 70, \"evidence\": \"表面有均匀拉丝纹理，顶部过曝导致细节不足，未见明显划痕或凹坑\"}"
+  },
+  {
+   "image_id": "00335_S57264-61-_CAM1_CAP2_OK_png.rf.edb9d30b6e7df6191f80a23de3e266a4",
+   "truth": "no",
+   "pred": "no",
+   "ms": 13960.8,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"表面均匀呈现平行拉丝纹理，无可见划痕、凹坑或异物\"}"
+  },
+  {
+   "image_id": "00335_S57264-61-_CAM1_CAP4_LEFT_OK_png.rf.c2d504acbc65984f8f0d3cb08e78fd80",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 15646.1,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"看到金属表面有密集的条纹状痕迹，疑似表面缺陷\"}"
+  },
+  {
+   "image_id": "00335_S57264-61-_CAM1_CAP4_LOWER_OK_png.rf.2015da144e09f77cdef4beb54defe908",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 27654.4,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 30, \"evidence\": \"表面有细微划痕，但不确定是否为瑕疵\"}"
+  },
+  {
+   "image_id": "00335_S57264-61-_CAM1_CAP4_RIGHT_OK_png.rf.0d8c7419a370d2befaf6e39751a64e00",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 31126.7,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"右侧过曝，表面纹理不清晰，无法判断是否存在微小瑕疵\"}"
+  },
+  {
+   "image_id": "00335_S57264-61-_CAM1_CAP4_UPPER_OK_png.rf.7a099d0f9bcc12d97b833ae7c7763818",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 7206.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"金属表面有细长划痕\"}"
+  },
+  {
+   "image_id": "00339_S58044-91-_CAM1_CAP2_NG_png.rf.f6053c8f55904646745e93afb953c2a9",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 26714.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"左上角和右下角邊緣有不規則缺口\"}"
+  },
+  {
+   "image_id": "00339_S58044-91-_CAM1_CAP4_LEFT_NG_png.rf.84ee7c498ae27e54ec72f3e6602a797a",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 13466.2,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有拉丝纹理，左侧区域因光线过曝导致细节不清晰\"}"
+  },
+  {
+   "image_id": "00339_S58044-91-_CAM1_CAP4_LOWER_NG_png.rf.3e15cb2acb20d562ec85c519089f4c2e",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 34652.2,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"顶部边缘有轻微缺口\"}"
+  },
+  {
+   "image_id": "00339_S58044-91-_CAM1_CAP4_RIGHT_NG_png.rf.7b884d0fc8da62a9a5e91b284012845e",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 10679.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"顶部边缘有不规则缺口\"}"
+  },
+  {
+   "image_id": "00339_S58044-91-_CAM1_CAP4_UPPER_NG_png.rf.bfa68dd386634c70d3216330b5fec660",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 10818.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"顶部有明显缺口（缺损）\"}"
+  },
+  {
+   "image_id": "00428_55C-_CAM1_CAP2_NG_png.rf.ec6393674c1ad6a37ba381fedda1be6c",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 15553.7,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀的拉丝纹理，无划痕、凹坑等明显瑕疵\"}"
+  },
+  {
+   "image_id": "00428_55C-_CAM1_CAP4_LEFT_NG_png.rf.50bd7f2b4f629e76680aa2f85b775fb2",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 15942.5,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 0, \"evidence\": \"表面有细密的划痕和颗粒感\"}"
+  },
+  {
+   "image_id": "00428_55C-_CAM1_CAP4_LOWER_NG_png.rf.8996030a9e25d2023377af13681bb099",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 9485.7,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀的线性纹理，符合金属加工工艺，无划痕、凹坑或明显异常\"}"
+  },
+  {
+   "image_id": "00428_55C-_CAM1_CAP4_RIGHT_NG_png.rf.95886688077fbecbd7d3c1ad88f25c1b",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 23939.4,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"看到金属表面有均匀的拉丝纹理，无划痕、凹陷或污渍\"}"
+  },
+  {
+   "image_id": "00428_55C-_CAM1_CAP4_UPPER_NG_png.rf.3488567b253896b055923cd9bf0eba8e",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 23843.0,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀细小颗粒和划痕，属于拉丝工艺的正常表面处理，无瑕疵\"}"
+  },
+  {
+   "image_id": "00429_S58063-91-_CAM1_CAP2_NG_png.rf.b3f6c58cade358a0ae65b02b46279a70",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 9286.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"右上角边缘有明显不规则缺口，疑似毛刺或切割缺陷\"}"
+  },
+  {
+   "image_id": "00429_S58063-91-_CAM1_CAP4_LEFT_NG_png.rf.17047bf240351019163adffe9fc38a2a",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 10920.8,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有蓝色条纹纹理，无法确定是否为工艺正常痕迹或瑕疵\"}"
+  },
+  {
+   "image_id": "00429_S58063-91-_CAM1_CAP4_LOWER_NG_png.rf.4b87b8ce1bab7f9c6e796f1a8ef119b9",
+   "truth": "no",
+   "pred": "no",
+   "ms": 27725.3,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀拉丝纹理，无可见划痕、凹坑或毛刺等瑕疵\"}"
+  },
+  {
+   "image_id": "00429_S58063-91-_CAM1_CAP4_RIGHT_NG_png.rf.2f89e8d2173cab474c28a56a44da151a",
+   "truth": "no",
+   "pred": "no",
+   "ms": 14553.4,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀的拉丝纹理，无可见划痕、凹坑或脏污\"}"
+  },
+  {
+   "image_id": "00429_S58063-91-_CAM1_CAP4_UPPER_NG_png.rf.be8070e1318cdbdea01953383c247ba4",
+   "truth": "no",
+   "pred": "unknown",
+   "ms": 13738.2,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"左上角边缘有细微不平整，但无法确定是否为工艺允许范围\"}"
+  },
+  {
+   "image_id": "00430_S57007-92-_CAM1_CAP3_OK_png.rf.3be3a8a2208d2cad4f7a46fb6cf9e1e1",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 9197.1,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"看到边缘有不规则且可能存在毛刺\"}"
+  },
+  {
+   "image_id": "00430_S57007-92-_CAM1_CAP4_LEFT_OK_png.rf.ba4ff47a63fb4a6e283887ac3820902b",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 13679.5,
+   "raw": "{\"defect\": \"no\", \"confidence\": 100, \"evidence\": \"表面有均匀拉丝纹理，无明显划痕、凹坑或污渍，符合正常加工工艺\"}"
+  },
+  {
+   "image_id": "00430_S57007-92-_CAM1_CAP4_LOWER_OK_png.rf.c8594b77aa84dab550dbb4c8202f5059",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 21069.7,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有明显细密划痕和颗粒状纹理\"}"
+  },
+  {
+   "image_id": "00430_S57007-92-_CAM1_CAP4_RIGHT_OK_png.rf.92b2734a2fdbb463f53bf8db9646c59f",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 20832.7,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有细小点状痕迹和拉丝纹理，右侧有高光反射，无法确定是否为工艺要求或缺陷\"}"
+  },
+  {
+   "image_id": "00430_S57007-92-_CAM1_CAP4_UPPER_OK_png.rf.de52f3c64144fe4792ebc5abb07bc631",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 10289.8,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有细小点状痕迹，无法确定是否为工艺要求内的纹理或瑕疵\"}"
+  },
+  {
+   "image_id": "00445_S57244-31-_CAM1_CAP2_NG_png.rf.1ec78b3153026c6bee53d0dc880e6740",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 35665.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"右上角边缘有缺口，凸起表面颗粒感\"}"
+  },
+  {
+   "image_id": "00445_S57244-31-_CAM1_CAP4_LEFT_NG_png.rf.8acfb6f553a5831c154545dd307ac8e3",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8638.7,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"看到两个表面粗糙的突起区域，与周围金属的拉丝纹理明显不符\"}"
+  },
+  {
+   "image_id": "00445_S57244-31-_CAM1_CAP4_LOWER_NG_png.rf.416ec671ef8bb99556a3e2ea8ac9304b",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 11375.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"看到两个颗粒状凸起区域，表面纹理异常\"}"
+  },
+  {
+   "image_id": "00445_S57244-31-_CAM1_CAP4_RIGHT_NG_png.rf.25d43f454d3b9676bbc94f36101f551c",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10461.2,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"两个圆形区域表面有颗粒状堆积物\"}"
+  },
+  {
+   "image_id": "00445_S57244-31-_CAM1_CAP4_UPPER_NG_png.rf.b45ac6bbd978eb595269065353c79cad",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 7610.7,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"看到兩處明顯的顆粒狀凸起\"}"
+  },
+  {
+   "image_id": "00495_N31758-44-_CAM1_CAP2_OK_png.rf.cf333c2b42a5a30c94923a7429b119dd",
+   "truth": "no",
+   "pred": "no",
+   "ms": 16089.2,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"表面拉丝纹理均匀，无明显划痕、凹坑或锈迹\"}"
+  },
+  {
+   "image_id": "00495_N31758-44-_CAM1_CAP4_LEFT_OK_png.rf.14238a36d4ded9369a5f98c1fc3d7c18",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 10916.1,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"圖片過曝，表面細節無法清晰判斷\"}"
+  },
+  {
+   "image_id": "00495_N31758-44-_CAM1_CAP4_LOWER_OK_png.rf.7ccc8b640493a5eabcd7f86ec0b2fc6c",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 18618.7,
+   "raw": "{\"defect\": \"no\", \"confidence\": 85, \"evidence\": \"表面有均匀拉丝纹理，无明显划痕或凹陷等瑕疵\"}"
+  },
+  {
+   "image_id": "00495_N31758-44-_CAM1_CAP4_RIGHT_OK_png.rf.ab42c76628639860b5fd0e18c5b135d1",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 18281.4,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 85, \"evidence\": \"照片右侧严重过曝，边缘有不规则锯齿状，无法确认表面是否有划痕或凹坑等瑕疵\"}"
+  },
+  {
+   "image_id": "00495_N31758-44-_CAM1_CAP4_UPPER_OK_png.rf.17c92cd18799814dbe7c6aae6a375d73",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10358.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 50, \"evidence\": \"底部有细微的划痕\"}"
+  },
+  {
+   "image_id": "00497_S58079-41-_CAM1_CAP2_NG_png.rf.5eb6186ba0e790ce87b4c410d553e5c0",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8717.9,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"表面有一条明显的黑色划痕\"}"
+  },
+  {
+   "image_id": "00497_S58079-41-_CAM1_CAP4_LEFT_NG_png.rf.c65c3b6f1fb77a9456453cc616f3c3a3",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 14874.8,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"底部有明显黑色垂直划痕\"}"
+  },
+  {
+   "image_id": "00497_S58079-41-_CAM1_CAP4_LOWER_NG_png.rf.530e54a3e08e04357fb8300c1090b471",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 28614.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"底部有黑色小点，疑似凹痕或杂质\"}"
+  },
+  {
+   "image_id": "00497_S58079-41-_CAM1_CAP4_RIGHT_NG_png.rf.9f6b9239457e01af6de9f1c2cb505d4a",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8801.8,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"底部有细小裂纹\"}"
+  },
+  {
+   "image_id": "00497_S58079-41-_CAM1_CAP4_UPPER_NG_png.rf.81c09d4a1a2477f43c677cdfc83a1eda",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 45114.1,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"看到金属表面底部有一个小黑点\"}"
+  },
+  {
+   "image_id": "00644_N31896-41-_CAM1_CAP2_OK_png.rf.b585c13228b94d743b0e7686fb7bf40b",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 37723.0,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均勻拉絲紋理，無明顯凹陷、裂紋或異物\"}"
+  },
+  {
+   "image_id": "00644_N31896-41-_CAM1_CAP4_LEFT_OK_png.rf.091dbbe195cf84e51b3f8ebe08d70879",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 14207.0,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"表面有均匀的拉丝纹理，无明显凹陷、划痕或锈迹\"}"
+  },
+  {
+   "image_id": "00644_N31896-41-_CAM1_CAP4_LOWER_OK_png.rf.d680bae3135e0768684ee29427fd6128",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 8867.1,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"表面有均匀拉丝纹理，无划痕、凹坑或污渍\"}"
+  },
+  {
+   "image_id": "00644_N31896-41-_CAM1_CAP4_RIGHT_OK_png.rf.d6940cac8e5ec0c875bfc0163009dde9",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 12989.0,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"看到表面有均匀的拉丝纹理，光线反射正常，无明显划痕、凹坑或锈迹等瑕疵特征\"}"
+  },
+  {
+   "image_id": "00644_N31896-41-_CAM1_CAP4_UPPER_OK_png.rf.e7db34ea989f6522e74fb42c08400cff",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 11617.9,
+   "raw": "{\"defect\": \"no\", \"confidence\": 95, \"evidence\": \"表面有规则拉丝纹理，无明显划痕、凹陷或氧化斑点\"}"
+  },
+  {
+   "image_id": "00686_S57349-41-_CAM1_CAP2_NG_png.rf.7cc4b39eb791bb29f1248196b7240bd6",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 16940.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"看到兩個明顯的黑點區域，可能為表面雜質或焊接點\"}"
+  },
+  {
+   "image_id": "00686_S57349-41-_CAM1_CAP4_LEFT_NG_png.rf.b34b4b503956984de1c8af6a1f06eb8e",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 7352.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"看到两个小瑕疵点\"}"
+  },
+  {
+   "image_id": "00686_S57349-41-_CAM1_CAP4_LOWER_NG_png.rf.7a623fa58186dccfe937419263fac29a",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8593.8,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"看到两个深色小区域\"}"
+  },
+  {
+   "image_id": "00686_S57349-41-_CAM1_CAP4_RIGHT_NG_png.rf.d43262b0126195a86dcba647ea4704c5",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 9092.1,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"看到兩個深色斑點，可能為表面污漬或劃痕類瑕疵\"}"
+  },
+  {
+   "image_id": "00686_S57349-41-_CAM1_CAP4_UPPER_NG_png.rf.11dcf09c6b7ff20787e3756a2e7fd8f5",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 9116.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"左上和右下区域有明显的黑色划痕/凹陷痕迹\"}"
+  },
+  {
+   "image_id": "00700_S57454-32-_CAM1_CAP2_NG_png.rf.8280df10cffa17e06a80ca8ddc8c4256",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 27226.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"底部有黑色斑点\"}"
+  },
+  {
+   "image_id": "00700_S57454-32-_CAM1_CAP4_LEFT_NG_png.rf.08051afe04e70269fe0ccb4b6c56521d",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 9522.9,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"表面有明显划痕\"}"
+  },
+  {
+   "image_id": "00700_S57454-32-_CAM1_CAP4_LOWER_NG_png.rf.2edc031037c587bae4dd37982be11ea0",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 39469.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"左側有兩個黑色條狀異物，疑似表面污染物\"}"
+  },
+  {
+   "image_id": "00700_S57454-32-_CAM1_CAP4_RIGHT_NG_png.rf.48bf110aaf5d7c12e031328e88d50796",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 25649.9,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀拉丝纹理，无划痕、凹坑等明显瑕疵，暗色区域为球体光影\"}"
+  },
+  {
+   "image_id": "00700_S57454-32-_CAM1_CAP4_UPPER_NG_png.rf.240f8e697d3a26d145eba4adb5d29ae7",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 11187.0,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有条纹状反光，无法确定是否为加工痕迹或缺陷\"}"
+  },
+  {
+   "image_id": "00758_S57241-61-_CAM1_CAP2_OK_png.rf.6c1cf7d49cc64f9d75b4c7fa5f65621a",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 18087.7,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有细密纹理及微小黑点，无法确定是否为工艺痕迹或实际缺陷\"}"
+  },
+  {
+   "image_id": "00758_S57241-61-_CAM1_CAP4_LEFT_OK_png.rf.84b7156e9ef16c6ae5984404fb0f779c",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8834.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"表面有明显划痕和条纹状痕迹\"}"
+  },
+  {
+   "image_id": "00758_S57241-61-_CAM1_CAP4_LOWER_OK_png.rf.112d4025e54a909ca8f353292515f4d0",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 27416.3,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀拉丝纹理，无明显划痕、凹坑或污渍\"}"
+  },
+  {
+   "image_id": "00758_S57241-61-_CAM1_CAP4_RIGHT_OK_png.rf.365b6a6791c376d1568ff194166526d1",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 16932.8,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"看到明显的平行划痕\"}"
+  },
+  {
+   "image_id": "00758_S57241-61-_CAM1_CAP4_UPPER_OK_png.rf.5391f39a86fff239e98796ea1f6a7bdc",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 20285.3,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均匀拉丝纹理，无明显划痕、凹坑或毛刺，左上角微小点可能为正常氧化或光线反射\"}"
+  },
+  {
+   "image_id": "01005_S57479-31-_CAM1_CAP2_OK_png.rf.e03f7e141a0fa07677063f8c28da81d5",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 62951.1,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面有均勻的細微加工紋理，無明顯劃痕、凹陷或變形\"}"
+  },
+  {
+   "image_id": "01005_S57479-31-_CAM1_CAP4_LEFT_OK_png.rf.c68c537db76fc6c59f2aa6c695ab2e8f",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 13117.1,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有密集划痕和左侧亮斑，无法确认是否超出工艺标准\"}"
+  },
+  {
+   "image_id": "01005_S57479-31-_CAM1_CAP4_LOWER_OK_png.rf.65cea6c45072074f8d2ea0360d04065c",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 12975.8,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"看到金属表面有均匀的拉丝纹理，属于正常加工工艺\"}"
+  },
+  {
+   "image_id": "01005_S57479-31-_CAM1_CAP4_RIGHT_OK_png.rf.0c4992bf035db14e337c1fe0154bb0e9",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 21563.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"看到左側有明顯細長劃痕和表面不均勻紋理\"}"
+  },
+  {
+   "image_id": "01005_S57479-31-_CAM1_CAP4_UPPER_OK_png.rf.52aed1564e7a66aefdb48bbf6955ba56",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 23256.3,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有密集的横向划痕，可能为加工痕迹，无法确认是否符合标准\"}"
+  },
+  {
+   "image_id": "01078_N31824-40-_CAM1_CAP2_NG_png.rf.d6ec49248d680afbe75fb154d75239d3",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10871.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"看到中间有大面积黑色斑点和右侧多个小斑点\"}"
+  },
+  {
+   "image_id": "01078_N31824-40-_CAM1_CAP4_LEFT_NG_png.rf.f7465e101c74030707a53e636087ab7d",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8818.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"黑色大区域和小黑点\"}"
+  },
+  {
+   "image_id": "01078_N31824-40-_CAM1_CAP4_LOWER_NG_png.rf.4a5fa5942fc1b13ab73b7ab8a3552593",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10323.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"中间存在大面积黑色区域及右侧小孔\"}"
+  },
+  {
+   "image_id": "01078_N31824-40-_CAM1_CAP4_RIGHT_NG_png.rf.fa388c98f88f7bfa28371b347c70812a",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 7474.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 95, \"evidence\": \"看到中间有大面积黑色污渍及周围小黑点\"}"
+  },
+  {
+   "image_id": "01078_N31824-40-_CAM1_CAP4_UPPER_NG_png.rf.00ce34765ffac1802bf73d53b7e160f4",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8390.2,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"表面有明显黑色凹陷区域\"}"
+  },
+  {
+   "image_id": "01367_1045-_CAM1_CAP2_NG_png.rf.bf11673c97e72245fe37e8b2f11183f1",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 11917.5,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"中心区域存在深色异常区域，表面纹理不均，疑似气孔或凹陷\"}"
+  },
+  {
+   "image_id": "01367_1045-_CAM1_CAP4_LEFT_NG_png.rf.7177a587f7f6c6ec7de9413af2ab8f07",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 14760.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"看到中心区域有深色斑块，颜色与周围金属拉丝纹理不一致\"}"
+  },
+  {
+   "image_id": "01367_1045-_CAM1_CAP4_LOWER_NG_png.rf.6caf9f544ddb4520d4df869afb923d73",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10353.8,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"中心孔内有白色物质堆积\"}"
+  },
+  {
+   "image_id": "01367_1045-_CAM1_CAP4_RIGHT_NG_png.rf.8ee0f5c5b4b5100dfb03be77c6c587be",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 17499.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 75, \"evidence\": \"中间偏左的暗色凹陷区域，表面有颗粒状杂质\"}"
+  },
+  {
+   "image_id": "01367_1045-_CAM1_CAP4_UPPER_NG_png.rf.02b613f9a57755725c83aadf9802463d",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 8636.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"中心区域有深色凹陷和异常反光\"}"
+  },
+  {
+   "image_id": "01414_S57846-31-_CAM1_CAP2_NG_png.rf.9dd5042dff305faa534001a9cc0efdcd",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 34471.2,
+   "raw": "{\"defect\": \"no\", \"confidence\": 100, \"evidence\": \"表面有均勻的刷紋，無可見瑕疵\"}"
+  },
+  {
+   "image_id": "01414_S57846-31-_CAM1_CAP4_LEFT_NG_png.rf.93ebefad47932ad03d5f418065df5886",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 14140.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"边缘存在不平整和细微毛刺\"}"
+  },
+  {
+   "image_id": "01414_S57846-31-_CAM1_CAP4_LOWER_NG_png.rf.2332b05b60c331bb45d405634cbf020c",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 7782.1,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 20, \"evidence\": \"图像过曝且细节模糊，无法辨识金属零件表面瑕疵\"}"
+  },
+  {
+   "image_id": "01414_S57846-31-_CAM1_CAP4_RIGHT_NG_png.rf.65b445bc186106feaf4b33459fa5210f",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 8247.0,
+   "raw": "{\"defect\": \"no\", \"confidence\": 85, \"evidence\": \"表面拉丝纹理均匀，边缘光滑无明显凹坑、划痕等缺陷\"}"
+  },
+  {
+   "image_id": "01414_S57846-31-_CAM1_CAP4_UPPER_NG_png.rf.4a3f816f18b796159c02cb18bfd15f62",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 8339.3,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"圖片過曝，表面細節不明，無法判斷是否有瑕疵\"}"
+  },
+  {
+   "image_id": "01530_N32018-41-_CAM1_CAP2_OK_png.rf.f7c3df5d984ea97fda6e9b4d9855bc58",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 12960.9,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"左下角有小黑点\"}"
+  },
+  {
+   "image_id": "01530_N32018-41-_CAM1_CAP4_LEFT_OK_png.rf.d38581c55c07e41077b7b298544de17a",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 12776.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"顶部和底部边缘存在毛刺，表面有细微划痕\"}"
+  },
+  {
+   "image_id": "01530_N32018-41-_CAM1_CAP4_LOWER_OK_png.rf.46d57d29da96c214aecbbf6589e31eb8",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 24216.6,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 60, \"evidence\": \"左下角有小黑点\"}"
+  },
+  {
+   "image_id": "01530_N32018-41-_CAM1_CAP4_RIGHT_OK_png.rf.c555028c9d22ca7a95f55465f6ea0d52",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 14579.5,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有不均匀亮斑和颗粒感，无法确定是否为工艺允许范围内的瑕疵\"}"
+  },
+  {
+   "image_id": "01530_N32018-41-_CAM1_CAP4_UPPER_OK_png.rf.df6a11aa7e4be4ba882a5aa24f9252e0",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 19914.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"左下角有一个小黑点，可能为污点或微小缺陷\"}"
+  },
+  {
+   "image_id": "01535_316BTC-_CAM1_CAP2_NG_png.rf.fb57fc65c1b1ba561c75b55e5cc0f00b",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10828.5,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"中心区域有颗粒状物质堆积，与周围光滑金属表面不一致\"}"
+  },
+  {
+   "image_id": "01535_316BTC-_CAM1_CAP4_LEFT_NG_png.rf.4d0f8c90c910dcd1725deee5cab33cea",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10898.1,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"看到中心有黑色区域和白色点状物异常\"}"
+  },
+  {
+   "image_id": "01535_316BTC-_CAM1_CAP4_LOWER_NG_png.rf.88d4d045875a510e3d70be9b9b64955e",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 10890.4,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 85, \"evidence\": \"看到中心位置有一个不规则的白色斑点，表面有金属加工纹路，该斑点与周围金属色泽不同，疑似杂质或焊接痕迹\"}"
+  },
+  {
+   "image_id": "01535_316BTC-_CAM1_CAP4_RIGHT_NG_png.rf.71a87a0cfbfd5a2144d8f7d5cb0d4f35",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 7390.0,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 90, \"evidence\": \"中心区域存在颗粒状粗糙区域，与周围光滑金属纹理明显不符\"}"
+  },
+  {
+   "image_id": "01535_316BTC-_CAM1_CAP4_UPPER_NG_png.rf.c5acc95c8e974f6ac5bc91bbec68c32c",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 6992.3,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 95, \"evidence\": \"看到中心有白色颗粒状异物\"}"
+  },
+  {
+   "image_id": "01536_N32017-43-_CAM1_CAP2_OK_png.rf.f900610562be2cfbc5aa1dc9fde4d85b",
+   "truth": "no",
+   "pred": "yes",
+   "ms": 15695.2,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 70, \"evidence\": \"右上角有微小黑点\"}"
+  },
+  {
+   "image_id": "01536_N32017-43-_CAM1_CAP4_LEFT_OK_png.rf.d4999b841b671b5ff403b0877849d34e",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 29070.8,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"表面有大面积亮白区域，可能为图像过曝或零件反光问题，右侧有微小黑点但无法确定是否为有效瑕疵\"}"
+  },
+  {
+   "image_id": "01536_N32017-43-_CAM1_CAP4_LOWER_OK_png.rf.a5996e5b6465b88c803fe008cf3da7ae",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 20323.8,
+   "raw": "{\"defect\": \"yes\", \"confidence\": 80, \"evidence\": \"看到中间有明显的白色长条状划痕\"}"
+  },
+  {
+   "image_id": "01536_N32017-43-_CAM1_CAP4_RIGHT_OK_png.rf.4ab2c7b913daa42bf60a55d99405349e",
+   "truth": "yes",
+   "pred": "unknown",
+   "ms": 27366.3,
+   "raw": "{\"defect\": \"unknown\", \"confidence\": 50, \"evidence\": \"看到右上角有一个小点\"}"
+  },
+  {
+   "image_id": "01536_N32017-43-_CAM1_CAP4_UPPER_OK_png.rf.20626d66750df93555ceac45d90d2ef3",
+   "truth": "yes",
+   "pred": "no",
+   "ms": 9491.4,
+   "raw": "{\"defect\": \"no\", \"confidence\": 90, \"evidence\": \"表面拉丝纹理均匀，无可见划痕、凹坑或污渍\"}"
+  }
+ ]
+}

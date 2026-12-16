@@ -1,0 +1,20 @@
+{
+ "source": "http://localhost:8010/detect，2 張，Darwin arm64",
+ "model": "http://localhost:8010/detect",
+ "records": [
+  {
+   "image_id": "ok",
+   "truth": "no",
+   "pred": "no",
+   "conf": 0.2,
+   "ms": 738.5
+  },
+  {
+   "image_id": "stain",
+   "truth": "yes",
+   "pred": "yes",
+   "conf": 0.91,
+   "ms": 11.6
+  }
+ ]
+}

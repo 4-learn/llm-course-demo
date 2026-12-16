@@ -1,6 +1,6 @@
-"""E05：真的呼叫模型，再用 VLMAnswer 驗證每一則回覆（需要 .env）。
+"""E06：真的呼叫模型，再用 VLMAnswer 驗證每一則回覆（需要 .env）。
 
-這不是 VLM：送出去的是合成的文字描述，不是圖片（同 E04 的 text_stand_in.py）。
+這不是 VLM：送出去的是合成的文字描述，不是圖片（同 E05 的 text_stand_in.py）。
 目的：看真實模型回覆裡，有幾則過不了規格；過不了的一律 unknown。
 回覆每次可能不同。在 repo 根目錄執行：
     python demo/vlm-json-check/validate_live.py

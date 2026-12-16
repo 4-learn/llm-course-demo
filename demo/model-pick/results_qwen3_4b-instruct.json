@@ -1,0 +1,122 @@
+{
+ "target": "local",
+ "model": "qwen3:4b-instruct",
+ "date": "2026-12-14",
+ "right": 9,
+ "total": 12,
+ "urgent_right": 4,
+ "urgent_total": 4,
+ "tokens_per_s": 27.9,
+ "sec_per_q": 0.1,
+ "memory_gb": 2.7,
+ "rows": [
+  {
+   "id": "Q01",
+   "label": "緊急",
+   "got": "緊急",
+   "reply": "緊急",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.15
+  },
+  {
+   "id": "Q02",
+   "label": "一般",
+   "got": "一般",
+   "reply": "一般",
+   "tokens": 2,
+   "think": 0,
+   "seconds": 0.08
+  },
+  {
+   "id": "Q03",
+   "label": "誤報",
+   "got": "緊急",
+   "reply": "緊急",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.1
+  },
+  {
+   "id": "Q04",
+   "label": "緊急",
+   "got": "緊急",
+   "reply": "緊急",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.1
+  },
+  {
+   "id": "Q05",
+   "label": "一般",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.1
+  },
+  {
+   "id": "Q06",
+   "label": "誤報",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.09
+  },
+  {
+   "id": "Q07",
+   "label": "緊急",
+   "got": "緊急",
+   "reply": "緊急",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.1
+  },
+  {
+   "id": "Q08",
+   "label": "一般",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.1
+  },
+  {
+   "id": "Q09",
+   "label": "誤報",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.14
+  },
+  {
+   "id": "Q10",
+   "label": "緊急",
+   "got": "緊急",
+   "reply": "緊急",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.09
+  },
+  {
+   "id": "Q11",
+   "label": "一般",
+   "got": "一般",
+   "reply": "一般",
+   "tokens": 2,
+   "think": 0,
+   "seconds": 0.08
+  },
+  {
+   "id": "Q12",
+   "label": "誤報",
+   "got": "誤報",
+   "reply": "誤報",
+   "tokens": 3,
+   "think": 0,
+   "seconds": 0.09
+  }
+ ]
+}

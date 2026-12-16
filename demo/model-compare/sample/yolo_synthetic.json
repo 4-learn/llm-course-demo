@@ -1,0 +1,102 @@
+{
+ "source": "模擬：合成刮痕圖 16 張＋舊 E03 teacher.pt，2026-12-13 Linux CPU",
+ "model": "teacher.pt",
+ "records": [
+  {
+   "image_id": "good_test_002",
+   "truth": "no",
+   "pred": "no",
+   "ms": 41.6
+  },
+  {
+   "image_id": "good_test_014",
+   "truth": "no",
+   "pred": "no",
+   "ms": 30.3
+  },
+  {
+   "image_id": "good_train_005",
+   "truth": "no",
+   "pred": "no",
+   "ms": 37.6
+  },
+  {
+   "image_id": "good_train_006",
+   "truth": "no",
+   "pred": "no",
+   "ms": 32.4
+  },
+  {
+   "image_id": "good_train_009",
+   "truth": "no",
+   "pred": "no",
+   "ms": 32.8
+  },
+  {
+   "image_id": "good_train_017",
+   "truth": "no",
+   "pred": "no",
+   "ms": 46.5
+  },
+  {
+   "image_id": "good_train_022",
+   "truth": "no",
+   "pred": "no",
+   "ms": 32.4
+  },
+  {
+   "image_id": "good_train_033",
+   "truth": "no",
+   "pred": "no",
+   "ms": 48.1
+  },
+  {
+   "image_id": "good_train_042",
+   "truth": "no",
+   "pred": "no",
+   "ms": 53.1
+  },
+  {
+   "image_id": "good_train_044",
+   "truth": "no",
+   "pred": "no",
+   "ms": 67.8
+  },
+  {
+   "image_id": "good_train_052",
+   "truth": "no",
+   "pred": "no",
+   "ms": 35.0
+  },
+  {
+   "image_id": "good_train_055",
+   "truth": "no",
+   "pred": "no",
+   "ms": 36.8
+  },
+  {
+   "image_id": "scratch_test_017",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 36.8
+  },
+  {
+   "image_id": "scratch_test_020",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 38.2
+  },
+  {
+   "image_id": "scratch_test_023",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 35.4
+  },
+  {
+   "image_id": "scratch_test_027",
+   "truth": "yes",
+   "pred": "yes",
+   "ms": 76.4
+  }
+ ]
+}

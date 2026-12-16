@@ -1,9 +1,9 @@
-"""選修 E06：同一組 16 張測試圖，YOLO 和「VLM 替身」各判一次，記下答案和延遲。
+"""選修 E07：同一組 16 張測試圖，YOLO 和「VLM 替身」各判一次，記下答案和延遲。
 
 - YOLO：用 E03 的教師權重 teacher.pt 真的推論（只有 CPU 也能跑）。
   有任何一個框（conf >= 0.25）就判成 yes（有瑕疵），沒有框就是 no。
 - VLM：這是「模擬」。備課機器沒有 GPU、沒有地端 VLM，
-  送出去的是手寫的「看圖描述」（文字替身），不是圖片；回覆用 E05 的
+  送出去的是手寫的「看圖描述」（文字替身），不是圖片；回覆用 E06 的
   vlm_schema.to_label 驗證，不合法一律 unknown。
 - 圖片是 make_fake_mvtec.py 畫的模擬刮痕圖（不是真的 MVTec AD）。
 結果存到 demo/model-compare/records.json，給 compare.py 離線計分。
@@ -23,7 +23,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from ultralytics import YOLO
 
-sys.path.append("demo/vlm-json-check")      # 借用 E05 的驗證函式（照抄就好）
+sys.path.append("demo/vlm-json-check")      # 借用 E06 的驗證函式（照抄就好）
 from vlm_schema import to_label             # noqa: E402
 
 TEST = Path("demo/defect-inspection/yolo_data/images/test")
