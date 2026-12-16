@@ -20,7 +20,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 load_dotenv(".env")   # 有寫 HF_TOKEN 就會自動用上；沒寫也能下載 Qwen
 
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"          # 「發布者／模型名」，第 03 講讀過它的規格
-question = sys.argv[1] if len(sys.argv) > 1 else "台灣的首都是哪裡？請用一句話回答。"
+question = sys.argv[1] if len(sys.argv) > 1 else "鋼琴有幾個琴鍵？請用一句話回答。"
 
 t0 = time.perf_counter()
 tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)        # 切 token 的工具
