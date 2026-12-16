@@ -1,4 +1,12 @@
-# 大部分範例只用 Python 標準函式庫。
-# 只有呼叫 LLM API 的範例需要以下套件（版本為 2026-11-17 實測版本）。
+# 大部分範例只用 Python 標準函式庫；以下套件一次裝好：
+#   pip install -r requirements.txt
+# 下面這行讓 torch 抓 CPU 版（不需要顯卡；Linux 若不加會抓到好幾 GB 的 CUDA 版）
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# 呼叫 LLM API（第 05 講起）
 openai==3.52.0
 python-dotenv==1.2.1
+
+# 把 Hugging Face 小模型下載到自己電腦跑（第 03 講 demo/hf-local）
+torch==2.15.0
+transformers==5.27.1
