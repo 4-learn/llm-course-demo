@@ -3,6 +3,7 @@
 模型：Qwen/Qwen2.5-0.5B-Instruct（約 5 億參數、apache-2.0、不用登入就能下載）。
 第一次執行會自動下載約 1 GB 到 ~/.cache/huggingface，之後就不用再下載。
 不需要顯卡、不需要 API key、資料不會送出這台電腦。
+換成 Llama、Gemma 這類要先同意條款的模型時，.env 要有 HF_TOKEN（見 .env.example）。
 
 先安裝（只要一次，在 repo 根目錄）：
     pip install -r requirements.txt
@@ -13,7 +14,10 @@
 import sys
 import time
 
+from dotenv import load_dotenv
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+load_dotenv(".env")   # 有寫 HF_TOKEN 就會自動用上；沒寫也能下載 Qwen
 
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"          # 「發布者／模型名」，第 03 講讀過它的規格
 question = sys.argv[1] if len(sys.argv) > 1 else "台灣的首都是哪裡？請用一句話回答。"
