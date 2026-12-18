@@ -1,4 +1,6 @@
 .env
 .venv/
+.venv-lora/
+.lora14/
 __pycache__/
 *.pyc

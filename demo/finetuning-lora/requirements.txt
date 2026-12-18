@@ -1,0 +1,6 @@
+# 實測：Apple Silicon、macOS 27.0.1、Python 3.13.7。
+# 與課程原本的 requirements.txt 分開安裝。
+mlx==0.33.0
+mlx-lm==0.32.2
+transformers==5.27.1
+huggingface-hub==2.8.0
