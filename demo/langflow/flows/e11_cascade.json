@@ -4,14 +4,14 @@
  "data": {
   "nodes": [
    {
-    "id": "ChatInput-rgHEO",
+    "id": "ChatInput-pqXCx",
     "type": "genericNode",
     "position": {
      "x": 0,
      "y": 300
     },
     "data": {
-     "id": "ChatInput-rgHEO",
+     "id": "ChatInput-pqXCx",
      "type": "ChatInput",
      "node": {
       "base_classes": [
@@ -300,14 +300,14 @@
     }
    },
    {
-    "id": "CustomComponent-PhfSs",
+    "id": "CustomComponent-BPLxn",
     "type": "genericNode",
     "position": {
      "x": 340,
      "y": 280
     },
     "data": {
-     "id": "CustomComponent-PhfSs",
+     "id": "CustomComponent-BPLxn",
      "type": "CustomComponent",
      "node": {
       "template": {
@@ -319,7 +319,7 @@
         "list": false,
         "show": true,
         "multiline": true,
-        "value": "from lfx.custom.custom_component.component import Component\nfrom lfx.io import MessageTextInput, Output\nfrom lfx.schema.message import Message\n\nFIVE = {  # demo/cascade-dify/five.csv（合成 conf；【模擬】）\n    \"e01\": 0.92, \"e02\": 0.12, \"e03\": 0.55, \"e04\": 0.39, \"e05\": 0.68,\n}\nHIGH, LOW = 0.68, 0.39\n\n\nclass ReadConf(Component):\n    display_name = \"讀分數＋比門檻\"\n    description = \"conf >= 0.68 → HIGH；conf < 0.39 → LOW；其他 → MID（同 E10 decide()）\"\n    name = \"ReadConf\"\n    inputs = [MessageTextInput(name=\"image_id\", display_name=\"圖片編號\")]\n    outputs = [Output(display_name=\"區間\", name=\"band\", method=\"band\")]\n\n    def band(self) -> Message:\n        conf = FIVE[self.image_id.strip()]\n        band = \"HIGH\" if conf >= HIGH else (\"LOW\" if conf < LOW else \"MID\")\n        self.status = f\"{self.image_id} conf={conf} → {band}\"\n        return Message(text=f\"{band} {self.image_id.strip()}\")\n",
+        "value": "from lfx.custom.custom_component.component import Component\nfrom lfx.io import MessageTextInput, Output\nfrom lfx.schema.message import Message\n\nFIVE = {  # demo/cascade-flow/five.csv（合成 conf；【模擬】）\n    \"e01\": 0.92, \"e02\": 0.12, \"e03\": 0.55, \"e04\": 0.39, \"e05\": 0.68,\n}\nHIGH, LOW = 0.68, 0.39\n\n\nclass ReadConf(Component):\n    display_name = \"讀分數＋比門檻\"\n    description = \"conf >= 0.68 → HIGH；conf < 0.39 → LOW；其他 → MID（同 E10 decide()）\"\n    name = \"ReadConf\"\n    inputs = [MessageTextInput(name=\"image_id\", display_name=\"圖片編號\")]\n    outputs = [Output(display_name=\"區間\", name=\"band\", method=\"band\")]\n\n    def band(self) -> Message:\n        conf = FIVE[self.image_id.strip()]\n        band = \"HIGH\" if conf >= HIGH else (\"LOW\" if conf < LOW else \"MID\")\n        self.status = f\"{self.image_id} conf={conf} → {band}\"\n        return Message(text=f\"{band} {self.image_id.strip()}\")\n",
         "fileTypes": [],
         "file_path": "",
         "password": false,
@@ -399,7 +399,7 @@
       "metadata": {
        "component_class_name": "ReadConf",
        "module": "custom_components.",
-       "code_hash": "83fce912a298",
+       "code_hash": "e460eb6a1ac1",
        "dependencies": {
         "total_dependencies": 1,
         "dependencies": [
@@ -416,14 +416,14 @@
     }
    },
    {
-    "id": "ConditionalRouter-sFind",
+    "id": "ConditionalRouter-cbWci",
     "type": "genericNode",
     "position": {
      "x": 700,
      "y": 200
     },
     "data": {
-     "id": "ConditionalRouter-sFind",
+     "id": "ConditionalRouter-cbWci",
      "type": "ConditionalRouter",
      "node": {
       "base_classes": [
@@ -735,14 +735,14 @@
     }
    },
    {
-    "id": "ConditionalRouter-DMxfR",
+    "id": "ConditionalRouter-JVHjJ",
     "type": "genericNode",
     "position": {
      "x": 1060,
      "y": 380
     },
     "data": {
-     "id": "ConditionalRouter-DMxfR",
+     "id": "ConditionalRouter-JVHjJ",
      "type": "ConditionalRouter",
      "node": {
       "base_classes": [
@@ -1054,14 +1054,14 @@
     }
    },
    {
-    "id": "CustomComponent-yGUlj",
+    "id": "CustomComponent-zEjIe",
     "type": "genericNode",
     "position": {
      "x": 1420,
      "y": 560
     },
     "data": {
-     "id": "CustomComponent-yGUlj",
+     "id": "CustomComponent-zEjIe",
      "type": "CustomComponent",
      "node": {
       "template": {
@@ -1170,14 +1170,14 @@
     }
    },
    {
-    "id": "ConditionalRouter-EbylA",
+    "id": "ConditionalRouter-MUyVc",
     "type": "genericNode",
     "position": {
      "x": 1780,
      "y": 560
     },
     "data": {
-     "id": "ConditionalRouter-EbylA",
+     "id": "ConditionalRouter-MUyVc",
      "type": "ConditionalRouter",
      "node": {
       "base_classes": [
@@ -1489,14 +1489,14 @@
     }
    },
    {
-    "id": "ChatOutput-rfFCX",
+    "id": "ChatOutput-SYzDm",
     "type": "genericNode",
     "position": {
      "x": 1060,
      "y": 0
     },
     "data": {
-     "id": "ChatOutput-rfFCX",
+     "id": "ChatOutput-SYzDm",
      "type": "ChatOutput",
      "node": {
       "base_classes": [
@@ -1792,14 +1792,14 @@
     }
    },
    {
-    "id": "ChatOutput-XAysN",
+    "id": "ChatOutput-znWBa",
     "type": "genericNode",
     "position": {
      "x": 1420,
      "y": 300
     },
     "data": {
-     "id": "ChatOutput-XAysN",
+     "id": "ChatOutput-znWBa",
      "type": "ChatOutput",
      "node": {
       "base_classes": [
@@ -2095,14 +2095,14 @@
     }
    },
    {
-    "id": "ChatOutput-aGvNc",
+    "id": "ChatOutput-GeSWR",
     "type": "genericNode",
     "position": {
      "x": 2140,
      "y": 420
     },
     "data": {
-     "id": "ChatOutput-aGvNc",
+     "id": "ChatOutput-GeSWR",
      "type": "ChatOutput",
      "node": {
       "base_classes": [
@@ -2398,14 +2398,14 @@
     }
    },
    {
-    "id": "ChatOutput-LIBtg",
+    "id": "ChatOutput-QfXuc",
     "type": "genericNode",
     "position": {
      "x": 2140,
      "y": 760
     },
     "data": {
-     "id": "ChatOutput-LIBtg",
+     "id": "ChatOutput-QfXuc",
      "type": "ChatOutput",
      "node": {
       "base_classes": [
@@ -2703,14 +2703,14 @@
   ],
   "edges": [
    {
-    "source": "ChatInput-rgHEO",
-    "target": "CustomComponent-PhfSs",
-    "sourceHandle": "{œdataTypeœ:œChatInputœ,œidœ:œChatInput-rgHEOœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œimage_idœ,œidœ:œCustomComponent-PhfSsœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "source": "ChatInput-pqXCx",
+    "target": "CustomComponent-BPLxn",
+    "sourceHandle": "{œdataTypeœ:œChatInputœ,œidœ:œChatInput-pqXCxœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œimage_idœ,œidœ:œCustomComponent-BPLxnœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
     "data": {
      "sourceHandle": {
       "dataType": "ChatInput",
-      "id": "ChatInput-rgHEO",
+      "id": "ChatInput-pqXCx",
       "name": "message",
       "output_types": [
        "Message"
@@ -2718,24 +2718,24 @@
      },
      "targetHandle": {
       "fieldName": "image_id",
-      "id": "CustomComponent-PhfSs",
+      "id": "CustomComponent-BPLxn",
       "inputTypes": [
        "Message"
       ],
       "type": "str"
      }
     },
-    "id": "xy-edge__ChatInput-rgHEO{œdataTypeœ:œChatInputœ,œidœ:œChatInput-rgHEOœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}-CustomComponent-PhfSs{œfieldNameœ:œimage_idœ,œidœ:œCustomComponent-PhfSsœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+    "id": "xy-edge__ChatInput-pqXCx{œdataTypeœ:œChatInputœ,œidœ:œChatInput-pqXCxœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}-CustomComponent-BPLxn{œfieldNameœ:œimage_idœ,œidœ:œCustomComponent-BPLxnœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
    },
    {
-    "source": "CustomComponent-PhfSs",
-    "target": "ConditionalRouter-sFind",
-    "sourceHandle": "{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-PhfSsœ,œnameœ:œbandœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-sFindœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "source": "CustomComponent-BPLxn",
+    "target": "ConditionalRouter-cbWci",
+    "sourceHandle": "{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-BPLxnœ,œnameœ:œbandœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-cbWciœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
     "data": {
      "sourceHandle": {
       "dataType": "CustomComponent",
-      "id": "CustomComponent-PhfSs",
+      "id": "CustomComponent-BPLxn",
       "name": "band",
       "output_types": [
        "Message"
@@ -2743,24 +2743,24 @@
      },
      "targetHandle": {
       "fieldName": "input_text",
-      "id": "ConditionalRouter-sFind",
+      "id": "ConditionalRouter-cbWci",
       "inputTypes": [
        "Message"
       ],
       "type": "str"
      }
     },
-    "id": "xy-edge__CustomComponent-PhfSs{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-PhfSsœ,œnameœ:œbandœ,œoutput_typesœ:[œMessageœ]}-ConditionalRouter-sFind{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-sFindœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+    "id": "xy-edge__CustomComponent-BPLxn{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-BPLxnœ,œnameœ:œbandœ,œoutput_typesœ:[œMessageœ]}-ConditionalRouter-cbWci{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-cbWciœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
    },
    {
-    "source": "ConditionalRouter-sFind",
-    "target": "ChatOutput-rfFCX",
-    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-sFindœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-rfFCXœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+    "source": "ConditionalRouter-cbWci",
+    "target": "ChatOutput-SYzDm",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-cbWciœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-SYzDmœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
     "data": {
      "sourceHandle": {
       "dataType": "ConditionalRouter",
-      "id": "ConditionalRouter-sFind",
+      "id": "ConditionalRouter-cbWci",
       "name": "true_result",
       "output_types": [
        "Message"
@@ -2768,7 +2768,7 @@
      },
      "targetHandle": {
       "fieldName": "input_value",
-      "id": "ChatOutput-rfFCX",
+      "id": "ChatOutput-SYzDm",
       "inputTypes": [
        "Data",
        "JSON",
@@ -2779,17 +2779,17 @@
       "type": "other"
      }
     },
-    "id": "xy-edge__ConditionalRouter-sFind{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-sFindœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-rfFCX{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-rfFCXœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+    "id": "xy-edge__ConditionalRouter-cbWci{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-cbWciœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-SYzDm{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-SYzDmœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
    },
    {
-    "source": "ConditionalRouter-sFind",
-    "target": "ConditionalRouter-DMxfR",
-    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-sFindœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-DMxfRœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "source": "ConditionalRouter-cbWci",
+    "target": "ConditionalRouter-JVHjJ",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-cbWciœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-JVHjJœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
     "data": {
      "sourceHandle": {
       "dataType": "ConditionalRouter",
-      "id": "ConditionalRouter-sFind",
+      "id": "ConditionalRouter-cbWci",
       "name": "false_result",
       "output_types": [
        "Message"
@@ -2797,24 +2797,24 @@
      },
      "targetHandle": {
       "fieldName": "input_text",
-      "id": "ConditionalRouter-DMxfR",
+      "id": "ConditionalRouter-JVHjJ",
       "inputTypes": [
        "Message"
       ],
       "type": "str"
      }
     },
-    "id": "xy-edge__ConditionalRouter-sFind{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-sFindœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}-ConditionalRouter-DMxfR{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-DMxfRœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+    "id": "xy-edge__ConditionalRouter-cbWci{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-cbWciœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}-ConditionalRouter-JVHjJ{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-JVHjJœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
    },
    {
-    "source": "ConditionalRouter-DMxfR",
-    "target": "ChatOutput-XAysN",
-    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-DMxfRœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-XAysNœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+    "source": "ConditionalRouter-JVHjJ",
+    "target": "ChatOutput-znWBa",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-JVHjJœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-znWBaœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
     "data": {
      "sourceHandle": {
       "dataType": "ConditionalRouter",
-      "id": "ConditionalRouter-DMxfR",
+      "id": "ConditionalRouter-JVHjJ",
       "name": "true_result",
       "output_types": [
        "Message"
@@ -2822,7 +2822,7 @@
      },
      "targetHandle": {
       "fieldName": "input_value",
-      "id": "ChatOutput-XAysN",
+      "id": "ChatOutput-znWBa",
       "inputTypes": [
        "Data",
        "JSON",
@@ -2833,17 +2833,17 @@
       "type": "other"
      }
     },
-    "id": "xy-edge__ConditionalRouter-DMxfR{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-DMxfRœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-XAysN{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-XAysNœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+    "id": "xy-edge__ConditionalRouter-JVHjJ{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-JVHjJœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-znWBa{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-znWBaœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
    },
    {
-    "source": "ConditionalRouter-DMxfR",
-    "target": "CustomComponent-yGUlj",
-    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-DMxfRœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œmsgœ,œidœ:œCustomComponent-yGUljœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "source": "ConditionalRouter-JVHjJ",
+    "target": "CustomComponent-zEjIe",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-JVHjJœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œmsgœ,œidœ:œCustomComponent-zEjIeœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
     "data": {
      "sourceHandle": {
       "dataType": "ConditionalRouter",
-      "id": "ConditionalRouter-DMxfR",
+      "id": "ConditionalRouter-JVHjJ",
       "name": "false_result",
       "output_types": [
        "Message"
@@ -2851,24 +2851,24 @@
      },
      "targetHandle": {
       "fieldName": "msg",
-      "id": "CustomComponent-yGUlj",
+      "id": "CustomComponent-zEjIe",
       "inputTypes": [
        "Message"
       ],
       "type": "str"
      }
     },
-    "id": "xy-edge__ConditionalRouter-DMxfR{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-DMxfRœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}-CustomComponent-yGUlj{œfieldNameœ:œmsgœ,œidœ:œCustomComponent-yGUljœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+    "id": "xy-edge__ConditionalRouter-JVHjJ{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-JVHjJœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}-CustomComponent-zEjIe{œfieldNameœ:œmsgœ,œidœ:œCustomComponent-zEjIeœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
    },
    {
-    "source": "CustomComponent-yGUlj",
-    "target": "ConditionalRouter-EbylA",
-    "sourceHandle": "{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-yGUljœ,œnameœ:œanswerœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-EbylAœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "source": "CustomComponent-zEjIe",
+    "target": "ConditionalRouter-MUyVc",
+    "sourceHandle": "{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-zEjIeœ,œnameœ:œanswerœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-MUyVcœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
     "data": {
      "sourceHandle": {
       "dataType": "CustomComponent",
-      "id": "CustomComponent-yGUlj",
+      "id": "CustomComponent-zEjIe",
       "name": "answer",
       "output_types": [
        "Message"
@@ -2876,24 +2876,24 @@
      },
      "targetHandle": {
       "fieldName": "input_text",
-      "id": "ConditionalRouter-EbylA",
+      "id": "ConditionalRouter-MUyVc",
       "inputTypes": [
        "Message"
       ],
       "type": "str"
      }
     },
-    "id": "xy-edge__CustomComponent-yGUlj{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-yGUljœ,œnameœ:œanswerœ,œoutput_typesœ:[œMessageœ]}-ConditionalRouter-EbylA{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-EbylAœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+    "id": "xy-edge__CustomComponent-zEjIe{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-zEjIeœ,œnameœ:œanswerœ,œoutput_typesœ:[œMessageœ]}-ConditionalRouter-MUyVc{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-MUyVcœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
    },
    {
-    "source": "ConditionalRouter-EbylA",
-    "target": "ChatOutput-aGvNc",
-    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-EbylAœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-aGvNcœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+    "source": "ConditionalRouter-MUyVc",
+    "target": "ChatOutput-GeSWR",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-MUyVcœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-GeSWRœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
     "data": {
      "sourceHandle": {
       "dataType": "ConditionalRouter",
-      "id": "ConditionalRouter-EbylA",
+      "id": "ConditionalRouter-MUyVc",
       "name": "true_result",
       "output_types": [
        "Message"
@@ -2901,7 +2901,7 @@
      },
      "targetHandle": {
       "fieldName": "input_value",
-      "id": "ChatOutput-aGvNc",
+      "id": "ChatOutput-GeSWR",
       "inputTypes": [
        "Data",
        "JSON",
@@ -2912,17 +2912,17 @@
       "type": "other"
      }
     },
-    "id": "xy-edge__ConditionalRouter-EbylA{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-EbylAœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-aGvNc{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-aGvNcœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+    "id": "xy-edge__ConditionalRouter-MUyVc{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-MUyVcœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-GeSWR{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-GeSWRœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
    },
    {
-    "source": "ConditionalRouter-EbylA",
-    "target": "ChatOutput-LIBtg",
-    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-EbylAœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}",
-    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-LIBtgœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+    "source": "ConditionalRouter-MUyVc",
+    "target": "ChatOutput-QfXuc",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-MUyVcœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-QfXucœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
     "data": {
      "sourceHandle": {
       "dataType": "ConditionalRouter",
-      "id": "ConditionalRouter-EbylA",
+      "id": "ConditionalRouter-MUyVc",
       "name": "false_result",
       "output_types": [
        "Message"
@@ -2930,7 +2930,7 @@
      },
      "targetHandle": {
       "fieldName": "input_value",
-      "id": "ChatOutput-LIBtg",
+      "id": "ChatOutput-QfXuc",
       "inputTypes": [
        "Data",
        "JSON",
@@ -2941,7 +2941,7 @@
       "type": "other"
      }
     },
-    "id": "xy-edge__ConditionalRouter-EbylA{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-EbylAœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-LIBtg{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-LIBtgœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+    "id": "xy-edge__ConditionalRouter-MUyVc{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-MUyVcœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-QfXuc{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-QfXucœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
    }
   ],
   "viewport": {
