@@ -25,7 +25,8 @@ def get_order(user, order_id):  # 一次呼叫＝一個請求
 
 TESTS = [("U01", "ORD-1001"), ("U01", "1234"), ("U01", "ORD-10011"),
          ("U01", 1001), ("U01", "ORD-9999"), ("U01", "ORD-1002")]
-for user, oid in TESTS:
-    code, body = get_order(user, oid)
-    print(user, repr(oid).ljust(11), code,
-          json.dumps(body, ensure_ascii=False))
+if __name__ == "__main__":  # 被 order_service.py import 時不跑（照抄就好）
+    for user, oid in TESTS:
+        code, body = get_order(user, oid)
+        print(user, repr(oid).ljust(11), code,
+              json.dumps(body, ensure_ascii=False))

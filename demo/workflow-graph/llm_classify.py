@@ -1,6 +1,6 @@
 """同樣幾句話，比較「關鍵字規則」和「模型分類」走到哪個出口。
 
-Dify 的「問題分類器」節點是請模型分類；這裡用 Python 做同一件事。
+圖形化工具的模型分類節點（如 Langflow 的 Smart Router）是請模型分類；這裡用 Python 做同一件事。
 模型的回覆不一定照規矩，所以程式只接受三個合法出口，其他一律人工確認。
 需要 .env（見 README），在 repo 根目錄執行：
     python demo/workflow-graph/llm_classify.py

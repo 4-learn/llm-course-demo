@@ -1,4 +1,4 @@
-"""選修 E11：把影像課的瑕疵模型包成 POST /detect，給級聯（Dify 版）的 HTTP 節點呼叫。
+"""選修 E11：把影像課的瑕疵模型包成 POST /detect，給級聯（流程版）的 HTTP 節點呼叫。
 
 接上〈影像AI進階實戰〉Action 3-6 的進度：
 - 權重：影像課 repo 的 models/defect-best.pt（或你自己練的 models/defect-my.pt）
@@ -10,11 +10,11 @@
 
 執行（在本 repo 根目錄，先 source 影像課的 .venv）：
     YOLO_WEIGHTS=../python-vision-ai-demo/models/defect-best.pt \
-    python -m uvicorn --app-dir demo/cascade-dify detect_service:app --port 8010
+    python -m uvicorn --app-dir demo/cascade-flow detect_service:app --port 8010
 另一個終端機：
-    curl -H "Content-Type: image/jpeg" --data-binary @demo/cascade-dify/images/e01.jpg \
+    curl -H "Content-Type: image/jpeg" --data-binary @demo/cascade-flow/images/e01.jpg \
          localhost:8010/detect
-    DETECT_URL=http://localhost:8010/detect python demo/cascade-dify/compare.py
+    DETECT_URL=http://localhost:8010/detect python demo/cascade-flow/compare.py
 【沒實測】這台備課機沒有 ultralytics／權重檔，本檔只做過 py_compile。
 """
 

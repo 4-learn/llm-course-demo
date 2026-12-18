@@ -1,15 +1,15 @@
-"""選修 E11：一個「模擬 Dify」的小引擎——照 workflow.json 的節點和連線走一遍。
+"""選修 E11：一個流程引擎（模擬）的小引擎——照 workflow.json 的節點和連線走一遍。
 
-conf 從哪來（Python 版和 Dify 版用同一個分數，才比得出 IF/ELSE 有沒有設錯）：
+conf 從哪來（Python 版和 流程版用同一個分數，才比得出 IF/ELSE 有沒有設錯）：
 - 有設環境變數 DETECT_URL：load_cases() 把每張圖 POST 給影像課的 YOLO 偵測服務
-  （demo/cascade-dify/detect_service.py），每張只問一次，回的 conf 填進 case。
-  圖片放在 CASCADE_IMAGES 資料夾（預設 demo/cascade-dify/images/），檔名 e01.jpg…e05.jpg。
+  （demo/cascade-flow/detect_service.py），每張只問一次，回的 conf 填進 case。
+  圖片放在 CASCADE_IMAGES 資料夾（預設 demo/cascade-flow/images/），檔名 e01.jpg…e05.jpg。
 - 沒設 DETECT_URL：【模擬】用 five.csv 的合成 conf。
 其他節點：
-- http-request 節點：回 /detect 的 body，而且跟 Dify 一樣是「字串」，
+- http-request 節點：回 /detect 的 body，而且跟 Langflow 的 API Request 一樣是「字串」，
   要靠 code 節點 json.loads 才變成數字。
 - llm（視覺）節點：【模擬】回 five.csv 事先寫好的 vlm 欄（不是真的看圖）。
-這台機器沒有 Docker，也沒有 Dify。
+（流程引擎是 50 行 Python；Langflow 實作見 demo/langflow/）
 被 run_flow.py、compare.py import 使用；本檔自己不印東西。
 """
 
@@ -22,7 +22,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 HERE = Path(__file__).parent
-OPS = {"≥": lambda a, b: a >= b, ">": lambda a, b: a > b,     # Dify 的
+OPS = {"≥": lambda a, b: a >= b, ">": lambda a, b: a > b,     # 流程 IF/ELSE 的
        "<": lambda a, b: a < b, "≤": lambda a, b: a <= b,      # 比較符號
        "=": lambda a, b: a == b}
 

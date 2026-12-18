@@ -2,7 +2,7 @@
 
 這台機器有沒有 Docker 都能跑：案例是模擬的檢查結果。
 在 repo 根目錄執行：
-    python demo/dify-precheck/docker_states.py
+    python demo/install-precheck/docker_states.py
 """
 
 

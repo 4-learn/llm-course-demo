@@ -1,7 +1,7 @@
 """把流程拆成節點：normalize（清理）→ classify（分類）→ 各出口。
 
 同一套節點接兩種入口：聊天（一次一句，像 Chatflow）和批次（一次一批，像 Workflow）。
-只用 Python 模擬，不依賴 Dify 介面。在 repo 根目錄執行：
+只用 Python 模擬；Langflow 版見 demo/langflow/。在 repo 根目錄執行：
     python demo/split-workflow-steps/nodes.py
 """
 # 規則表：(關鍵字, 出口)，越前面越優先

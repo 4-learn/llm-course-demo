@@ -2,7 +2,7 @@
 
 - 量測日期：2026-12-15
 - 機器：老師的 Mac（Apple M4 Pro 24 GB），Ollama 0.40.22
-- YOLO：影像課 `models/defect-best.pt`（yolo11n 練 25 輪、imgsz 320），透過 `demo/cascade-dify/detect_service.py` 的 `/detect` 服務；判定規則：最高信心 ≥ 0.25 → yes
+- YOLO：影像課 `models/defect-best.pt`（yolo11n 練 25 輪、imgsz 320），透過 `demo/cascade-flow/detect_service.py` 的 `/detect` 服務；判定規則：最高信心 ≥ 0.25 → yes
 - VLM：`qwen3-vl:8b`（Q4_K_M）
 
 ## 資料
