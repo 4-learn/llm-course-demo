@@ -1,0 +1,6 @@
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：幫我辦外借，我想帶這冊回家慢慢讀。"}, {"role": "assistant", "content": "LIB-A"}]}
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：這本詩集在架上，我想辦理借出。"}, {"role": "assistant", "content": "LIB-A"}]}
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：今天把上個月借的兩本書送回櫃台。"}, {"role": "assistant", "content": "LIB-B"}]}
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：我要繳回借來的雜誌，不用延長期限。"}, {"role": "assistant", "content": "LIB-B"}]}
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：這本顯示已借出，我想登記等下一輪。"}, {"role": "assistant", "content": "LIB-C"}]}
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：目前沒有可借的複本，請幫我先排預約。"}, {"role": "assistant", "content": "LIB-C"}]}

@@ -26,6 +26,7 @@ cp .env.example .env      # Windows：copy .env.example .env
 | `demo/<主題>/demo.py` | 講義的範例，一個主題一個資料夾。大部分只用標準函式庫，不需網路 |
 | `demo/first-llm-api/hello_llm.py` | 第一次呼叫 LLM API（需要 `.env`） |
 | `demo/rag-retrieval/embedding_api.py` | 用 embedding API 取得向量（需要 `.env`） |
+| [`demo/finetuning-lora/`](demo/finetuning-lora/) | 第 14 講：Apple Silicon Mac 本機 LoRA、載入 adapter 與留出題重測（不需 `.env`） |
 | `.env.example` | 免費線、付費線設定範本 |
 
 資料夾用主題命名、不加編號，課程插入新章節時不必改名。

@@ -1,0 +1,3 @@
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：可以借這套叢書回去嗎？"}, {"role": "assistant", "content": "LIB-A"}]}
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：我把借閱期限到了的書帶來交回。"}, {"role": "assistant", "content": "LIB-B"}]}
+{"messages": [{"role": "user", "content": "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。\n留言：這本目前不在館，我可以先排候補嗎？"}, {"role": "assistant", "content": "LIB-C"}]}
