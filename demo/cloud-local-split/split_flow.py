@@ -1,4 +1,4 @@
-"""選修 E12：「模擬 Dify」跑分流工作流，再和 Python 版 route() 逐筆對照。
+"""選修 E12：流程引擎（模擬）跑分流工作流，再和 Python 版 route() 逐筆對照。
 
 沿用 E11 模擬引擎的想法：照 split_workflow.json 的節點和連線走一遍。
 - code 節點（precheck）：把一筆請求算成四個 True/False（圖片、個資、急件、不急），
@@ -6,7 +6,7 @@
 - if-else 節點（gate）：由上往下，第一個為 True 的就走；都不是 → else。
 - llm 節點：這裡【不呼叫模型】，只記下走到哪個模型供應商（地端／雲端）。
   真的呼叫見 run_live.py。
-這台機器沒有 Docker，也沒有 Dify。【模擬】資料是 requests.jsonl 的 8 筆合成請求。
+（流程引擎是 50 行 Python；Langflow 實作見 demo/langflow/）【模擬】資料是 requests.jsonl 的 8 筆合成請求。
 只用標準函式庫。在 repo 根目錄執行：
     python demo/cloud-local-split/split_flow.py
 """
@@ -61,12 +61,12 @@ if __name__ == "__main__":
     flow = load_flow()
     reqs = load_requests()
     print("【模擬】8 筆合成請求；llm 節點不呼叫模型")
-    print("id | Python | Dify  | 一致")
+    print("id | Python | 流程  | 一致")
     same = 0
     for r in reqs:
-        py, dify = route(r)[0], run(flow, r)[0]
-        same += py == dify
-        print(f"{r['id']} | {py:6} | {dify:5} | {'✓' if py == dify else '✗'}")
+        py, flow_ans = route(r)[0], run(flow, r)[0]
+        same += py == flow_ans
+        print(f"{r['id']} | {py:6} | {flow_ans:5} | {'✓' if py == flow_ans else '✗'}")
     print(f"一致 {same}/{len(reqs)}")
     bad = safety(reqs, flow_route(flow))
     print("安全檢查：", "✓ 送雲端的都沒有圖片和個資" if not bad else f"✗ {bad}")

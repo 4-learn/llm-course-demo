@@ -1,5 +1,5 @@
 {
-  "_note": "模擬的 Dify 工作流（仿 Dify DSL 的 nodes／edges 結構，簡化成 JSON；真的 Dify DSL 是 YAML，本檔沒有匯入 Dify 測試）",
+  "_note": "模擬的工作流（nodes／edges 結構，簡化成 JSON；Langflow 版見 demo/langflow/）",
   "start": "start",
   "nodes": {
     "start":  {"type": "start"},

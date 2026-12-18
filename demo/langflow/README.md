@@ -1,0 +1,73 @@
+# Langflow 版流程（核心第 16～26 講、選修 E11～E12）
+
+每個流程都和同一講的 Python 範例做同一件事，用同一組案例對照。講義的截圖就是這些流程。
+
+## 安裝與啟動（2026-12-18 在 4-learn 實測：Ubuntu、uv 0.14.0、Python 3.12.3）
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh          # 一次：安裝 uv
+mkdir langflow-course && cd langflow-course
+uv venv --python 3.12 .venv
+uv pip install --python .venv "langflow==1.14.1"          # 虛擬環境約 1.9 GB
+```
+
+`.env`（1.13 起預設要登入；密碼自己設，不要 commit）：
+
+```
+DO_NOT_TRACK=true
+LANGFLOW_AUTO_LOGIN=false
+LANGFLOW_SUPERUSER=teacher
+LANGFLOW_SUPERUSER_PASSWORD=（自己設）
+# 第 24 講要連本機假服務才需要；只放行 127.0.0.1，不要關掉 SSRF 防護
+LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
+```
+
+```bash
+.venv/bin/langflow run --env-file .env --port 7860      # 第一次啟動要等幾分鐘
+```
+
+瀏覽器開 http://127.0.0.1:7860 → 右上 **New Flow** 旁的上傳鈕，或把 `flows/*.json` 拖進 Projects 匯入。
+
+## 接模型（不把金鑰寫進流程檔）
+
+- **雲端 NVIDIA**：Settings → Model Providers → **OpenAI Compatible**，Base URL 填 `https://integrate.api.nvidia.com/v1`、API Key 填自己的金鑰。Agent、Language Model、Smart Router、Structured Output 的模型選單就會出現 `nvidia/nemotron-3.5-lightning-30b-a3b`。
+- **OpenAI 元件**（`smoke_nvidia`、`e12_cloud_local`）：Settings → Global Variables 建一個 Credential 變數 `NVIDIA_API_KEY`。
+- **地端 Ollama**（`e12_cloud_local`）：Ollama 元件預設 `http://localhost:11434`、模型 `qwen3:4b-instruct`（第 13 講已下載）。
+
+## 流程清單
+
+| 檔案 | 講次 | 主要元件 | 對照的 Python 範例 |
+| --- | --- | --- | --- |
+| `l16_rule_table.json` | 16 | If-Else ×2 | `demo/workflow-graph/route_table.py` |
+| `l17_agent_tool.json` | 17 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
+| `l18_agent_api.json` | 18 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
+| `l19_rag_sources.json` | 19 | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
+| `l20_split_nodes.json` | 20 | 自訂元件 normalize → If-Else ×3 | `demo/split-workflow-steps/nodes.py` |
+| `l21_smart_router.json` | 21 | Smart Router（開 Include Else Output） | `demo/question-routing/llm_route.py` |
+| `l22_loop.json` | 22 | Loop | `demo/iterate-subquestions/iterate_check.py` |
+| `l23_structured_output.json` | 23 | Structured Output → 驗證＋模板 | `demo/template-transform/validate_render.py` |
+| `l24_api_request.json` | 24 | 內建 API Request | `demo/http-get/fetch_event.py` |
+| `l25_aggregate.json` | 25 | 兩條分支 → 聚合 | `demo/aggregate-branches/merge_contract.py` |
+| `l26_chat_entry.json` | 26 | 對話入口＋Playground | `demo/chat-routing/chat_reply.py` |
+| `e11_cascade.json`／`e11_cascade_gt_bug.json` | 選修 E11 | If-Else 級聯（≥ 與故意寫錯的 >） | `demo/cascade-flow/compare.py`、`what_if.py` |
+| `e12_cloud_local.json` | 選修 E12 | If-Else → Ollama／OpenAI 元件 | `demo/cloud-local-split/route.py` |
+| `smoke_nvidia.json` | — | OpenAI 元件接 NVIDIA 冒煙測試 | — |
+
+第 18 講先開 `python -m uvicorn --app-dir demo/safe-tool order_service:app --port 8018`（需 `fastapi==0.128.0`、`uvicorn==0.40.0`）；第 24 講先開 `python demo/http-get/fake_service.py`（8024）。
+
+## 自動檢查（不呼叫模型的 7 個流程）
+
+```bash
+export LANGFLOW_URL=http://127.0.0.1:7860
+export LANGFLOW_API_KEY=sk-...       # Settings → Langflow API Keys 建立
+python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
+```
+
+2026-12-18 在 4-learn（Langflow 1.14.1）實測 **18/18 ✓**。
+
+## 實作時踩到的坑（都寫進講義）
+
+- nemotron 會先思考：`max_tokens` 太小（2048）時第 19 講回覆是空的，改 4096 才正常。
+- Smart Router 沒開 **Include Else Output** 時，模型答不出合法路線就「沒有任何輸出」。
+- 內建 API Request 把逾時、連不上都報成 `status_code: 500`；要看有沒有 `error` 欄位。
+- Structured Output 會自己補值：「費用之後再說」被填成 `amount: 0`，格式驗證照樣通過。

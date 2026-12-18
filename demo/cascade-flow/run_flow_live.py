@@ -4,7 +4,7 @@
 /detect 的 conf：沒設 DETECT_URL 用模擬值，設了就問影像課的 YOLO；
 只有走到 llm 節點的圖才會呼叫模型。
 在 repo 根目錄執行：
-    python demo/cascade-dify/run_flow_live.py
+    python demo/cascade-flow/run_flow_live.py
 回覆每次可能不同。
 """
 

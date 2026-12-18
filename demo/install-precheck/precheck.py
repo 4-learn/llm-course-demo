@@ -1,9 +1,9 @@
-"""Dify 安裝前檢查：只看、不安裝、不啟動任何服務。
+"""安裝前檢查（Docker 類工具）：只看、不安裝、不啟動任何服務。
 
 Docker 分三種結果：命令不存在／服務不可用／可連線。
 另列 CPU 與記憶體，對照官方文件寫的最低需求。
 在 repo 根目錄執行（Linux / macOS）：
-    python demo/dify-precheck/precheck.py
+    python demo/install-precheck/precheck.py
 """
 
 import os

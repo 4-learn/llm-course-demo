@@ -1,7 +1,7 @@
 """這具壞了：corpses/l17b/docker_states.py
 
 只壞一個地方。修好後輸出要和
-demo/dify-precheck/docker_states.py 一模一樣。
+demo/install-precheck/docker_states.py 一模一樣。
 
 原本用途：把 Docker 檢查結果分成三種，用模擬案例逐一驗收。
 

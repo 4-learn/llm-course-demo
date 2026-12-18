@@ -38,8 +38,13 @@ class FakeHandler(BaseHTTPRequestHandler):
         pass
 
 
-def start():
+def start(port=0):
     """在背景開服務，回傳網址開頭，例如 http://127.0.0.1:54321"""
-    server = ThreadingHTTPServer(("127.0.0.1", 0), FakeHandler)  # 0＝自動挑空的埠
+    server = ThreadingHTTPServer(("127.0.0.1", port), FakeHandler)  # 0＝自動挑空的埠
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}"
+
+
+if __name__ == "__main__":  # 第 24 講 Langflow 版：固定開在 8024，給 API Request 節點呼叫
+    print("假服務：", start(8024), "（Ctrl+C 結束）")
+    threading.Event().wait()

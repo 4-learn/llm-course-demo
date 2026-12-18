@@ -1,4 +1,4 @@
-# demo/cascade-dify/images/
+# demo/cascade-flow/images/
 
 有設 `DETECT_URL` 時，`flow_engine.py` 會把這裡的 `e01.jpg`…`e05.jpg` 逐張 POST 給偵測服務。
 

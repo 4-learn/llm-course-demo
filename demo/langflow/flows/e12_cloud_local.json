@@ -1,0 +1,3153 @@
+{
+ "name": "E12 雲地分流",
+ "description": "選修 E12：圖片、個資、急件留地端（Ollama）；彙整不急送雲端（NVIDIA）",
+ "data": {
+  "nodes": [
+   {
+    "id": "ChatInput-qBWdw",
+    "type": "genericNode",
+    "position": {
+     "x": 0,
+     "y": 300
+    },
+    "data": {
+     "id": "ChatInput-qBWdw",
+     "type": "ChatInput",
+     "node": {
+      "base_classes": [
+       "Message"
+      ],
+      "beta": false,
+      "conditional_paths": [],
+      "custom_fields": {},
+      "description": "Get chat inputs from the Playground.",
+      "display_name": "Chat Input",
+      "documentation": "https://docs.langflow.org/chat-input-and-output",
+      "edited": false,
+      "field_order": [
+       "input_value",
+       "should_store_message",
+       "sender",
+       "sender_name",
+       "session_id",
+       "context_id",
+       "files"
+      ],
+      "frozen": false,
+      "icon": "MessagesSquare",
+      "legacy": false,
+      "metadata": {
+       "code_hash": "45974e6b1909",
+       "component_class_name": "ChatInput",
+       "dependencies": {
+        "dependencies": [
+         {
+          "name": "lfx",
+          "version": null
+         }
+        ],
+        "total_dependencies": 1
+       },
+       "module": "lfx.components.input_output.chat.ChatInput"
+      },
+      "minimized": true,
+      "output_types": [],
+      "outputs": [
+       {
+        "allows_loop": false,
+        "cache": true,
+        "display_name": "Chat Message",
+        "group_outputs": false,
+        "method": "message_response",
+        "name": "message",
+        "selected": "Message",
+        "tool_mode": true,
+        "types": [
+         "Message"
+        ],
+        "value": "__UNDEFINED__"
+       }
+      ],
+      "pinned": false,
+      "template": {
+       "_type": "Component",
+       "code": {
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "fileTypes": [],
+        "file_path": "",
+        "info": "",
+        "list": false,
+        "load_from_db": false,
+        "multiline": true,
+        "name": "code",
+        "password": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "type": "code",
+        "value": "from lfx.base.data.utils import IMG_FILE_TYPES, TEXT_FILE_TYPES\nfrom lfx.base.io.chat import ChatComponent\nfrom lfx.inputs.inputs import BoolInput\nfrom lfx.io import (\n    DropdownInput,\n    FileInput,\n    MessageTextInput,\n    MultilineInput,\n    Output,\n)\nfrom lfx.schema.image import get_file_paths\nfrom lfx.schema.message import Message\nfrom lfx.services.deps import get_settings_service\nfrom lfx.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_USER,\n    MESSAGE_SENDER_USER,\n)\nfrom lfx.utils.file_path_security import (\n    component_file_access_scopes,\n    enforce_local_file_access,\n    is_local_file_access_restricted,\n)\n\n\nclass ChatInput(ChatComponent):\n    display_name = \"Chat Input\"\n    description = \"Get chat inputs from the Playground.\"\n    documentation: str = \"https://docs.langflow.org/chat-input-and-output\"\n    icon = \"MessagesSquare\"\n    name = \"ChatInput\"\n    minimized = True\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"Input Text\",\n            value=\"\",\n            info=\"Message to be passed as input.\",\n            input_types=[],\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"Store Messages\",\n            info=\"Store the message in the history.\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"Sender Type\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_USER,\n            info=\"Type of sender.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"Sender Name\",\n            info=\"Name of the sender.\",\n            value=MESSAGE_SENDER_NAME_USER,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"Session ID\",\n            info=\"The session ID of the chat. If empty, the current session ID parameter will be used.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"context_id\",\n            display_name=\"Context ID\",\n            info=\"The context ID of the chat. Adds an extra layer to the local memory.\",\n            value=\"\",\n            advanced=True,\n        ),\n        FileInput(\n            name=\"files\",\n            display_name=\"Files\",\n            file_types=TEXT_FILE_TYPES + IMG_FILE_TYPES,\n            info=\"Files to be sent with the message.\",\n            advanced=True,\n            is_list=True,\n            temp_file=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"Chat Message\", name=\"message\", method=\"message_response\"),\n    ]\n\n    async def message_response(self) -> Message:\n        # Ensure files is a list and filter out empty/None values\n        files = self.files if self.files else []\n        if files and not isinstance(files, list):\n            files = [files]\n        # Filter out None/empty values\n        files = [f for f in files if f is not None and f != \"\"]\n\n        # Build endpoints inject caller-controlled file references directly into\n        # ChatInput. Resolve and validate local references before the Message can\n        # later read them while constructing model attachment content.\n        if files:\n            settings_service = get_settings_service()\n            storage_type = getattr(getattr(settings_service, \"settings\", None), \"storage_type\", \"local\")\n            # The storage factory falls back to local storage for unsupported\n            # values, so only the explicitly configured S3 backend may bypass\n            # filesystem containment.\n            if str(storage_type).lower() != \"s3\" and is_local_file_access_restricted():\n                scope_ids = list(component_file_access_scopes(self))\n                # Public executions replace graph.flow_id with a per-visitor\n                # virtual ID. Only the server-populated source provenance may\n                # restore the already-validated public attachment namespace.\n                source_flow_id = getattr(self.graph, \"source_flow_id\", None)\n                if source_flow_id:\n                    scope_ids.append(source_flow_id)\n                for file_path in get_file_paths(files):\n                    enforce_local_file_access(file_path, scope_ids=scope_ids)\n\n        session_id = self.session_id or self.graph.session_id or \"\"\n        message = await Message.create(\n            text=self.input_value,\n            sender=self.sender,\n            sender_name=self.sender_name,\n            session_id=session_id,\n            context_id=self.context_id,\n            files=files,\n        )\n        if session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = await self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
+       },
+       "context_id": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Context ID",
+        "dynamic": false,
+        "info": "The context ID of the chat. Adds an extra layer to the local memory.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "context_id",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "files": {
+        "_input_type": "FileInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Files",
+        "dynamic": false,
+        "fileTypes": [
+         "csv",
+         "json",
+         "pdf",
+         "txt",
+         "md",
+         "mdx",
+         "yaml",
+         "yml",
+         "xml",
+         "html",
+         "htm",
+         "docx",
+         "py",
+         "sh",
+         "sql",
+         "js",
+         "ts",
+         "tsx",
+         "jpg",
+         "jpeg",
+         "png",
+         "bmp",
+         "image"
+        ],
+        "file_path": "",
+        "info": "Files to be sent with the message.",
+        "list": true,
+        "list_add_label": "Add More",
+        "name": "files",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "temp_file": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "file",
+        "value": ""
+       },
+       "input_value": {
+        "_input_type": "MultilineInput",
+        "advanced": false,
+        "ai_enabled": false,
+        "api_editable": false,
+        "copy_field": false,
+        "display_name": "Input Text",
+        "dynamic": false,
+        "info": "Message to be passed as input.",
+        "input_types": [],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "multiline": true,
+        "name": "input_value",
+        "override_skip": false,
+        "password": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "sender": {
+        "_input_type": "DropdownInput",
+        "advanced": true,
+        "api_editable": false,
+        "combobox": false,
+        "dialog_inputs": {},
+        "display_name": "Sender Type",
+        "dynamic": false,
+        "external_options": {},
+        "info": "Type of sender.",
+        "name": "sender",
+        "options": [
+         "Machine",
+         "User"
+        ],
+        "options_metadata": [],
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "toggle": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "str",
+        "value": "User"
+       },
+       "sender_name": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Sender Name",
+        "dynamic": false,
+        "info": "Name of the sender.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "sender_name",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": "User"
+       },
+       "session_id": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Session ID",
+        "dynamic": false,
+        "info": "The session ID of the chat. If empty, the current session ID parameter will be used.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "session_id",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "should_store_message": {
+        "_input_type": "BoolInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Store Messages",
+        "dynamic": false,
+        "info": "Store the message in the history.",
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "should_store_message",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "value": true
+       }
+      },
+      "tool_mode": false
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "CustomComponent-BkLhq",
+    "type": "genericNode",
+    "position": {
+     "x": 340,
+     "y": 280
+    },
+    "data": {
+     "id": "CustomComponent-BkLhq",
+     "type": "CustomComponent",
+     "node": {
+      "template": {
+       "_type": "Component",
+       "code": {
+        "type": "code",
+        "required": true,
+        "placeholder": "",
+        "list": false,
+        "show": true,
+        "multiline": true,
+        "value": "import json\nimport re\n\nfrom lfx.custom.custom_component.component import Component\nfrom lfx.io import MessageTextInput, Output\nfrom lfx.schema.message import Message\n\nREQS = {  # demo/cloud-local-split/requests.jsonl（8 筆合成請求）\n    \"r1\": {\"text\": \"3 號線 YOLO 判瓶身刮痕 conf 0.91，要不要停線？\", \"images\": [\"line3_cam.jpg\"]},\n    \"r2\": {\"text\": \"2 號線馬達溫度 85 度，請馬上給第一步處置\", \"images\": []},\n    \"r3\": {\"text\": \"彙整本週告警：1 號線 5 次、2 號線 12 次、3 號線 25 次，哪條線最該先處理？\", \"images\": []},\n    \"r4\": {\"text\": \"夜班王小明 0912-345-678 回報異音，請整理成交接紀錄\", \"images\": []},\n    \"r5\": {\"text\": \"上月瑕疵率 2.1%、本月 3.4%，看趨勢並給 2 點改善建議\", \"images\": []},\n    \"r6\": {\"text\": \"彙整本週告警，附 3 張代表照片\", \"images\": [\"a.jpg\", \"b.jpg\", \"c.jpg\"]},\n    \"r7\": {\"text\": \"週報：本週停機 3 次，聯絡人 0912-345-678\", \"images\": []},\n    \"r8\": {\"text\": \"下季保養排程：3 台機器各保養一次，排個順序，不急\", \"images\": []},\n}\nPHONE = r\"09\\d{2}-?\\d{3}-?\\d{3}\"\nURGENT = [\"馬上\", \"立刻\", \"停線\", \"緊急\"]\nLATER = [\"彙整\", \"週報\", \"趨勢\", \"排程\", \"不急\"]\nRULES = [  # 同 route.py：由上往下，第一個成立就決定\n    (\"有圖片\", lambda r: bool(r.get(\"images\", [])), \"LOCAL\"),\n    (\"有個資\", lambda r: re.search(PHONE, r[\"text\"]) is not None, \"LOCAL\"),\n    (\"急件\", lambda r: any(w in r[\"text\"] for w in URGENT), \"LOCAL\"),\n    (\"彙整不急\", lambda r: any(w in r[\"text\"] for w in LATER), \"CLOUD\"),\n]\n\n\nclass Route(Component):\n    display_name = \"分流規則\"\n    description = \"有圖片、有個資、急件 → LOCAL；彙整不急 → CLOUD；都沒中 → LOCAL（不送出去）\"\n    name = \"Route\"\n    inputs = [MessageTextInput(name=\"req_id\", display_name=\"請求 id\")]\n    outputs = [Output(display_name=\"分流結果\", name=\"routed\", method=\"route\")]\n\n    def route(self) -> Message:\n        req = REQS[self.req_id.strip()]\n        to, name = next(((t, n) for n, hit, t in RULES if hit(req)), (\"LOCAL\", \"沒命中\"))\n        self.status = f\"{self.req_id} → {to}（{name}）\"\n        return Message(text=f\"{to} {name} ::{req['text']}\")\n",
+        "fileTypes": [],
+        "file_path": "",
+        "password": false,
+        "name": "code",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "info": "",
+        "load_from_db": false,
+        "title_case": false
+       },
+       "req_id": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "req_id",
+        "value": "",
+        "display_name": "請求 id",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageTextInput"
+       }
+      },
+      "description": "有圖片、有個資、急件 → LOCAL；彙整不急 → CLOUD；都沒中 → LOCAL（不送出去）",
+      "base_classes": [
+       "Message"
+      ],
+      "display_name": "分流規則",
+      "documentation": "",
+      "minimized": false,
+      "custom_fields": {},
+      "output_types": [],
+      "pinned": false,
+      "conditional_paths": [],
+      "frozen": false,
+      "outputs": [
+       {
+        "types": [
+         "Message"
+        ],
+        "selected": "Message",
+        "name": "routed",
+        "hidden": null,
+        "display_name": "分流結果",
+        "method": "route",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "required_inputs": null,
+        "allows_loop": false,
+        "loop_types": null,
+        "group_outputs": false,
+        "options": null,
+        "tool_mode": true
+       }
+      ],
+      "field_order": [
+       "req_id"
+      ],
+      "beta": false,
+      "legacy": false,
+      "edited": false,
+      "metadata": {
+       "component_class_name": "Route",
+       "module": "custom_components.",
+       "code_hash": "35498688dea7",
+       "dependencies": {
+        "total_dependencies": 1,
+        "dependencies": [
+         {
+          "name": "lfx",
+          "version": "1.14.1"
+         }
+        ]
+       }
+      },
+      "tool_mode": false
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "ConditionalRouter-IFoMV",
+    "type": "genericNode",
+    "position": {
+     "x": 700,
+     "y": 260
+    },
+    "data": {
+     "id": "ConditionalRouter-IFoMV",
+     "type": "ConditionalRouter",
+     "node": {
+      "base_classes": [
+       "Message"
+      ],
+      "beta": false,
+      "conditional_paths": [],
+      "custom_fields": {},
+      "description": "Routes an input message to a corresponding output based on text comparison.",
+      "display_name": "If-Else",
+      "documentation": "https://docs.langflow.org/if-else",
+      "edited": false,
+      "field_order": [
+       "input_text",
+       "operator",
+       "match_text",
+       "case_sensitive",
+       "true_case_message",
+       "false_case_message",
+       "max_iterations",
+       "default_route"
+      ],
+      "frozen": false,
+      "icon": "split",
+      "legacy": false,
+      "metadata": {
+       "code_hash": "aa3665820aae",
+       "component_class_name": "ConditionalRouterComponent",
+       "dependencies": {
+        "dependencies": [
+         {
+          "name": "lfx",
+          "version": null
+         }
+        ],
+        "total_dependencies": 1
+       },
+       "module": "lfx.components.flow_controls.conditional_router.ConditionalRouterComponent"
+      },
+      "minimized": false,
+      "output_types": [],
+      "outputs": [
+       {
+        "allows_loop": false,
+        "cache": true,
+        "display_name": "True",
+        "group_outputs": true,
+        "method": "true_response",
+        "name": "true_result",
+        "selected": "Message",
+        "tool_mode": true,
+        "types": [
+         "Message"
+        ],
+        "value": "__UNDEFINED__"
+       },
+       {
+        "allows_loop": false,
+        "cache": true,
+        "display_name": "False",
+        "group_outputs": true,
+        "method": "false_response",
+        "name": "false_result",
+        "selected": "Message",
+        "tool_mode": true,
+        "types": [
+         "Message"
+        ],
+        "value": "__UNDEFINED__"
+       }
+      ],
+      "pinned": false,
+      "template": {
+       "_type": "Component",
+       "case_sensitive": {
+        "_input_type": "BoolInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Case Sensitive",
+        "dynamic": false,
+        "info": "If true, the comparison will be case sensitive.",
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "case_sensitive",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "value": true
+       },
+       "code": {
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "fileTypes": [],
+        "file_path": "",
+        "info": "",
+        "list": false,
+        "load_from_db": false,
+        "multiline": true,
+        "name": "code",
+        "password": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "type": "code",
+        "value": "import re\n\nfrom lfx.custom.custom_component.component import Component\nfrom lfx.io import BoolInput, DropdownInput, IntInput, MessageInput, MessageTextInput, Output\nfrom lfx.schema.message import Message\n\n\nclass ConditionalRouterComponent(Component):\n    display_name = \"If-Else\"\n    description = \"Routes an input message to a corresponding output based on text comparison.\"\n    documentation: str = \"https://docs.langflow.org/if-else\"\n    icon = \"split\"\n    name = \"ConditionalRouter\"\n\n    def __init__(self, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        self.__iteration_updated = False\n\n    inputs = [\n        MessageTextInput(\n            name=\"input_text\",\n            display_name=\"Text Input\",\n            info=\"The primary text input for the operation.\",\n            required=True,\n        ),\n        DropdownInput(\n            name=\"operator\",\n            display_name=\"Operator\",\n            options=[\n                \"equals\",\n                \"not equals\",\n                \"contains\",\n                \"starts with\",\n                \"ends with\",\n                \"regex\",\n                \"less than\",\n                \"less than or equal\",\n                \"greater than\",\n                \"greater than or equal\",\n            ],\n            info=\"The operator to apply for comparing the texts.\",\n            value=\"equals\",\n            real_time_refresh=True,\n        ),\n        MessageTextInput(\n            name=\"match_text\",\n            display_name=\"Match Text\",\n            info=\"The text input to compare against.\",\n            required=True,\n        ),\n        BoolInput(\n            name=\"case_sensitive\",\n            display_name=\"Case Sensitive\",\n            info=\"If true, the comparison will be case sensitive.\",\n            value=True,\n            advanced=True,\n        ),\n        MessageInput(\n            name=\"true_case_message\",\n            display_name=\"Case True\",\n            info=\"The message to pass if the condition is True.\",\n            advanced=True,\n        ),\n        MessageInput(\n            name=\"false_case_message\",\n            display_name=\"Case False\",\n            info=\"The message to pass if the condition is False.\",\n            advanced=True,\n        ),\n        IntInput(\n            name=\"max_iterations\",\n            display_name=\"Max Iterations\",\n            info=\"The maximum number of iterations for the conditional router.\",\n            value=10,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"default_route\",\n            display_name=\"Default Route\",\n            options=[\"true_result\", \"false_result\"],\n            info=\"The default route to take when max iterations are reached.\",\n            value=\"false_result\",\n            advanced=True,\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"True\", name=\"true_result\", method=\"true_response\", group_outputs=True),\n        Output(display_name=\"False\", name=\"false_result\", method=\"false_response\", group_outputs=True),\n    ]\n\n    def _pre_run_setup(self):\n        self.__iteration_updated = False\n\n    def evaluate_condition(self, input_text: str, match_text: str, operator: str, *, case_sensitive: bool) -> bool:\n        if not case_sensitive and operator != \"regex\":\n            input_text = input_text.lower()\n            match_text = match_text.lower()\n\n        if operator == \"equals\":\n            return input_text == match_text\n        if operator == \"not equals\":\n            return input_text != match_text\n        if operator == \"contains\":\n            return match_text in input_text\n        if operator == \"starts with\":\n            return input_text.startswith(match_text)\n        if operator == \"ends with\":\n            return input_text.endswith(match_text)\n        if operator == \"regex\":\n            try:\n                return bool(re.match(match_text, input_text))\n            except re.error:\n                return False  # Return False if the regex is invalid\n        if operator in [\"less than\", \"less than or equal\", \"greater than\", \"greater than or equal\"]:\n            try:\n                input_num = float(input_text)\n                match_num = float(match_text)\n                if operator == \"less than\":\n                    return input_num < match_num\n                if operator == \"less than or equal\":\n                    return input_num <= match_num\n                if operator == \"greater than\":\n                    return input_num > match_num\n                if operator == \"greater than or equal\":\n                    return input_num >= match_num\n            except ValueError:\n                return False  # Invalid number format for comparison\n        return False\n\n    def iterate_and_stop_once(self, route_to_stop: str):\n        \"\"\"Handles cycle iteration counting and branch exclusion.\n\n        Uses two complementary mechanisms:\n        1. stop() - ACTIVE/INACTIVE state for cycle management (gets reset each iteration)\n        2. exclude_branch_conditionally() - Persistent exclusion for conditional routing\n\n        When max_iterations is reached, breaks the cycle by allowing the default_route to execute.\n        \"\"\"\n        if not self.__iteration_updated:\n            self.update_ctx({f\"{self._id}_iteration\": self.ctx.get(f\"{self._id}_iteration\", 0) + 1})\n            self.__iteration_updated = True\n            current_iteration = self.ctx.get(f\"{self._id}_iteration\", 0)\n\n            # Check if max iterations reached and we're trying to stop the default route\n            if current_iteration >= self.max_iterations and route_to_stop == self.default_route:\n                # Clear ALL conditional exclusions to allow default route to execute\n                if self._id in self.graph.conditional_exclusion_sources:\n                    previous_exclusions = self.graph.conditional_exclusion_sources[self._id]\n                    self.graph.conditionally_excluded_vertices -= previous_exclusions\n                    del self.graph.conditional_exclusion_sources[self._id]\n\n                # Switch which route to stop - stop the NON-default route to break the cycle\n                route_to_stop = \"true_result\" if route_to_stop == \"false_result\" else \"false_result\"\n\n                # Call stop to break the cycle\n                self.stop(route_to_stop)\n                # Don't apply conditional exclusion when breaking cycle\n                return\n\n            # Normal case: Use BOTH mechanisms\n            # 1. stop() for cycle management (marks INACTIVE, updates run manager, gets reset)\n            self.stop(route_to_stop)\n\n            # 2. Conditional exclusion for persistent routing (doesn't get reset except by this router)\n            self.graph.exclude_branch_conditionally(self._id, output_name=route_to_stop)\n\n    def _resolve_case_message(self, case_message: Message | str | None) -> Message:\n        \"\"\"Return the override case message, falling back to the input text when it is blank.\n\n        ``Case True`` and ``Case False`` are optional overrides. When left blank the\n        ``MessageInput`` resolves to an empty ``Message``, so the original ``Text Input``\n        is routed through instead of an empty message.\n\n        A ``Message`` is only treated as blank when it carries no payload at all. An\n        override with empty text but meaningful content (files or content blocks) is\n        preserved as-is so that payload is not dropped.\n\n        Blankness is judged by payload only (``text``, ``files``, ``content_blocks``).\n        A ``Message`` carrying just metadata (``sender``, ``properties``, ``error`` ...)\n        and no payload is intentionally treated as blank: every empty ``Message`` also\n        defaults ``timestamp`` / ``category`` / ``properties``, so keying on metadata\n        would defeat the blank-field fallback. With no payload there is nothing to\n        route, so the ``Text Input`` is used.\n\n        ``case_message`` is typed defensively as ``Message | str | None``. ``MessageInput``\n        wraps user input into a ``Message`` on the validated graph path, but a raw ``str``\n        can still arrive via direct/programmatic assignment (``.set(...)`` stores the raw\n        value), so the ``str`` branch is retained rather than dropping such an override.\n        \"\"\"\n        if isinstance(case_message, Message):\n            if case_message.text or case_message.files or case_message.content_blocks:\n                return case_message\n            return Message(text=self.input_text)\n        if isinstance(case_message, str) and case_message:\n            return Message(text=case_message)\n        return Message(text=self.input_text)\n\n    def _routes_to_true(self) -> bool:\n        result = self.evaluate_condition(\n            self.input_text, self.match_text, self.operator, case_sensitive=self.case_sensitive\n        )\n        self.iterate_and_stop_once(\"false_result\" if result else \"true_result\")\n        # At the limit the helper keeps only the default route active, so the message must follow it.\n        if self.ctx.get(f\"{self._id}_iteration\", 0) >= self.max_iterations:\n            return self.default_route == \"true_result\"\n        return result\n\n    def true_response(self) -> Message:\n        if self._routes_to_true():\n            true_message = self._resolve_case_message(self.true_case_message)\n            self.status = true_message\n            return true_message\n        return Message(text=\"\")\n\n    def false_response(self) -> Message:\n        if not self._routes_to_true():\n            false_message = self._resolve_case_message(self.false_case_message)\n            self.status = false_message\n            return false_message\n        return Message(text=\"\")\n\n    def update_build_config(self, build_config: dict, field_value: str, field_name: str | None = None) -> dict:\n        if field_name == \"operator\":\n            if field_value == \"regex\":\n                build_config.pop(\"case_sensitive\", None)\n            elif \"case_sensitive\" not in build_config:\n                case_sensitive_input = next(\n                    (input_field for input_field in self.inputs if input_field.name == \"case_sensitive\"), None\n                )\n                if case_sensitive_input:\n                    build_config[\"case_sensitive\"] = case_sensitive_input.to_dict()\n        return build_config\n"
+       },
+       "default_route": {
+        "_input_type": "DropdownInput",
+        "advanced": true,
+        "api_editable": false,
+        "combobox": false,
+        "dialog_inputs": {},
+        "display_name": "Default Route",
+        "dynamic": false,
+        "external_options": {},
+        "info": "The default route to take when max iterations are reached.",
+        "name": "default_route",
+        "options": [
+         "true_result",
+         "false_result"
+        ],
+        "options_metadata": [],
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "toggle": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "str",
+        "value": "false_result"
+       },
+       "false_case_message": {
+        "_input_type": "MessageInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Case False",
+        "dynamic": false,
+        "info": "The message to pass if the condition is False.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "false_case_message",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "input_text": {
+        "_input_type": "MessageTextInput",
+        "advanced": false,
+        "api_editable": false,
+        "display_name": "Text Input",
+        "dynamic": false,
+        "info": "The primary text input for the operation.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "input_text",
+        "override_skip": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "match_text": {
+        "_input_type": "MessageTextInput",
+        "advanced": false,
+        "api_editable": false,
+        "display_name": "Match Text",
+        "dynamic": false,
+        "info": "The text input to compare against.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "match_text",
+        "override_skip": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": "LOCAL"
+       },
+       "max_iterations": {
+        "_input_type": "IntInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Max Iterations",
+        "dynamic": false,
+        "info": "The maximum number of iterations for the conditional router.",
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "max_iterations",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "int",
+        "value": 10
+       },
+       "operator": {
+        "_input_type": "DropdownInput",
+        "advanced": false,
+        "api_editable": false,
+        "combobox": false,
+        "dialog_inputs": {},
+        "display_name": "Operator",
+        "dynamic": false,
+        "external_options": {},
+        "info": "The operator to apply for comparing the texts.",
+        "name": "operator",
+        "options": [
+         "equals",
+         "not equals",
+         "contains",
+         "starts with",
+         "ends with",
+         "regex",
+         "less than",
+         "less than or equal",
+         "greater than",
+         "greater than or equal"
+        ],
+        "options_metadata": [],
+        "override_skip": false,
+        "placeholder": "",
+        "real_time_refresh": true,
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "toggle": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "str",
+        "value": "starts with"
+       },
+       "true_case_message": {
+        "_input_type": "MessageInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Case True",
+        "dynamic": false,
+        "info": "The message to pass if the condition is True.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "true_case_message",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       }
+      },
+      "tool_mode": false
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "CustomComponent-qreLx",
+    "type": "genericNode",
+    "position": {
+     "x": 1060,
+     "y": 80
+    },
+    "data": {
+     "id": "CustomComponent-qreLx",
+     "type": "CustomComponent",
+     "node": {
+      "template": {
+       "_type": "Component",
+       "code": {
+        "type": "code",
+        "required": true,
+        "placeholder": "",
+        "list": false,
+        "show": true,
+        "multiline": true,
+        "value": "from lfx.custom.custom_component.component import Component\nfrom lfx.io import MessageTextInput, Output\nfrom lfx.schema.message import Message\n\n\nclass Strip(Component):\n    display_name = \"只留請求文字\"\n    description = \"去掉分流標記，只把請求文字交給模型。\"\n    name = \"Strip\"\n    inputs = [MessageTextInput(name=\"routed\", display_name=\"分流結果\")]\n    outputs = [Output(display_name=\"請求\", name=\"text\", method=\"strip\")]\n\n    def strip(self) -> Message:\n        return Message(text=\"用一句繁體中文回答：\" + self.routed.split(\"::\", 1)[1])\n",
+        "fileTypes": [],
+        "file_path": "",
+        "password": false,
+        "name": "code",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "info": "",
+        "load_from_db": false,
+        "title_case": false
+       },
+       "routed": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "routed",
+        "value": "",
+        "display_name": "分流結果",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageTextInput"
+       }
+      },
+      "description": "去掉分流標記，只把請求文字交給模型。",
+      "base_classes": [
+       "Message"
+      ],
+      "display_name": "只留請求文字",
+      "documentation": "",
+      "minimized": false,
+      "custom_fields": {},
+      "output_types": [],
+      "pinned": false,
+      "conditional_paths": [],
+      "frozen": false,
+      "outputs": [
+       {
+        "types": [
+         "Message"
+        ],
+        "selected": "Message",
+        "name": "text",
+        "hidden": null,
+        "display_name": "請求",
+        "method": "strip",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "required_inputs": null,
+        "allows_loop": false,
+        "loop_types": null,
+        "group_outputs": false,
+        "options": null,
+        "tool_mode": true
+       }
+      ],
+      "field_order": [
+       "routed"
+      ],
+      "beta": false,
+      "legacy": false,
+      "edited": false,
+      "metadata": {
+       "component_class_name": "Strip",
+       "module": "custom_components.",
+       "code_hash": "2613a9257e58",
+       "dependencies": {
+        "total_dependencies": 1,
+        "dependencies": [
+         {
+          "name": "lfx",
+          "version": "1.14.1"
+         }
+        ]
+       }
+      },
+      "tool_mode": false
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "CustomComponent-EADQB",
+    "type": "genericNode",
+    "position": {
+     "x": 1060,
+     "y": 520
+    },
+    "data": {
+     "id": "CustomComponent-EADQB",
+     "type": "CustomComponent",
+     "node": {
+      "template": {
+       "_type": "Component",
+       "code": {
+        "type": "code",
+        "required": true,
+        "placeholder": "",
+        "list": false,
+        "show": true,
+        "multiline": true,
+        "value": "from lfx.custom.custom_component.component import Component\nfrom lfx.io import MessageTextInput, Output\nfrom lfx.schema.message import Message\n\n\nclass Strip(Component):\n    display_name = \"只留請求文字\"\n    description = \"去掉分流標記，只把請求文字交給模型。\"\n    name = \"Strip\"\n    inputs = [MessageTextInput(name=\"routed\", display_name=\"分流結果\")]\n    outputs = [Output(display_name=\"請求\", name=\"text\", method=\"strip\")]\n\n    def strip(self) -> Message:\n        return Message(text=\"用一句繁體中文回答：\" + self.routed.split(\"::\", 1)[1])\n",
+        "fileTypes": [],
+        "file_path": "",
+        "password": false,
+        "name": "code",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "info": "",
+        "load_from_db": false,
+        "title_case": false
+       },
+       "routed": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "routed",
+        "value": "",
+        "display_name": "分流結果",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageTextInput"
+       }
+      },
+      "description": "去掉分流標記，只把請求文字交給模型。",
+      "base_classes": [
+       "Message"
+      ],
+      "display_name": "只留請求文字",
+      "documentation": "",
+      "minimized": false,
+      "custom_fields": {},
+      "output_types": [],
+      "pinned": false,
+      "conditional_paths": [],
+      "frozen": false,
+      "outputs": [
+       {
+        "types": [
+         "Message"
+        ],
+        "selected": "Message",
+        "name": "text",
+        "hidden": null,
+        "display_name": "請求",
+        "method": "strip",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "required_inputs": null,
+        "allows_loop": false,
+        "loop_types": null,
+        "group_outputs": false,
+        "options": null,
+        "tool_mode": true
+       }
+      ],
+      "field_order": [
+       "routed"
+      ],
+      "beta": false,
+      "legacy": false,
+      "edited": false,
+      "metadata": {
+       "component_class_name": "Strip",
+       "module": "custom_components.",
+       "code_hash": "2613a9257e58",
+       "dependencies": {
+        "total_dependencies": 1,
+        "dependencies": [
+         {
+          "name": "lfx",
+          "version": "1.14.1"
+         }
+        ]
+       }
+      },
+      "tool_mode": false
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "ChatOllamaComponent-LaGRk",
+    "type": "genericNode",
+    "position": {
+     "x": 1420,
+     "y": 0
+    },
+    "data": {
+     "id": "ChatOllamaComponent-LaGRk",
+     "type": "ext:ollama:ChatOllamaComponent@official",
+     "node": {
+      "template": {
+       "_type": "Component",
+       "api_key": {
+        "load_from_db": true,
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "api_key",
+        "display_name": "Ollama API Key",
+        "advanced": true,
+        "api_editable": false,
+        "input_types": [],
+        "dynamic": false,
+        "info": "Your Ollama API key.",
+        "real_time_refresh": true,
+        "title_case": false,
+        "track_in_telemetry": false,
+        "password": true,
+        "type": "str",
+        "_input_type": "SecretStrInput"
+       },
+       "base_url": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "base_url",
+        "value": "http://localhost:11434",
+        "display_name": "Ollama API URL",
+        "advanced": false,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Endpoint of the Ollama API. Defaults to http://localhost:11434.",
+        "real_time_refresh": true,
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "StrInput"
+       },
+       "code": {
+        "type": "code",
+        "required": true,
+        "placeholder": "",
+        "list": false,
+        "show": true,
+        "multiline": true,
+        "value": "\"\"\"Ollama chat model component.\"\"\"\n\nimport asyncio\nimport json\nfrom contextlib import suppress\nfrom typing import Any\nfrom urllib.parse import urljoin\n\nimport httpx\nfrom langchain_ollama import ChatOllama\nfrom lfx.base.models.model import LCModelComponent\nfrom lfx.field_typing import LanguageModel\nfrom lfx.field_typing.range_spec import RangeSpec\nfrom lfx.helpers.base_model import build_model_from_schema\nfrom lfx.io import (\n    BoolInput,\n    DictInput,\n    DropdownInput,\n    FloatInput,\n    IntInput,\n    MessageTextInput,\n    Output,\n    SecretStrInput,\n    SliderInput,\n    StrInput,\n    TableInput,\n)\nfrom lfx.log.logger import logger\nfrom lfx.schema.data import Data\nfrom lfx.schema.dataframe import DataFrame\nfrom lfx.schema.table import EditMode\nfrom lfx.utils.ssrf_httpx import (\n    ssrf_protected_httpx_client_kwargs_for_url,\n    ssrf_safe_async_get,\n    ssrf_safe_async_post,\n)\nfrom lfx.utils.ssrf_protection import SSRFProtectionError\nfrom lfx.utils.util import transform_localhost_url\n\nHTTP_STATUS_OK = 200\nTABLE_ROW_PLACEHOLDER = {\"name\": \"field\", \"description\": \"description of field\", \"type\": \"str\", \"multiple\": \"False\"}\n\n\nclass ChatOllamaComponent(LCModelComponent):\n    display_name = \"Ollama\"\n    description = \"Generate text using Ollama Local LLMs.\"\n    icon = \"Ollama\"\n    name = \"OllamaModel\"\n\n    # Define constants for JSON keys\n    JSON_MODELS_KEY = \"models\"\n    JSON_NAME_KEY = \"name\"\n    JSON_CAPABILITIES_KEY = \"capabilities\"\n    DESIRED_CAPABILITY = \"completion\"\n    TOOL_CALLING_CAPABILITY = \"tools\"\n\n    # Define the table schema for the format input\n    TABLE_SCHEMA = [\n        {\n            \"name\": \"name\",\n            \"display_name\": \"Name\",\n            \"type\": \"str\",\n            \"description\": \"Specify the name of the output field.\",\n            \"default\": \"field\",\n            \"edit_mode\": EditMode.INLINE,\n        },\n        {\n            \"name\": \"description\",\n            \"display_name\": \"Description\",\n            \"type\": \"str\",\n            \"description\": \"Describe the purpose of the output field.\",\n            \"default\": \"description of field\",\n            \"edit_mode\": EditMode.POPOVER,\n        },\n        {\n            \"name\": \"type\",\n            \"display_name\": \"Type\",\n            \"type\": \"str\",\n            \"edit_mode\": EditMode.INLINE,\n            \"description\": (\"Indicate the data type of the output field (e.g., str, int, float, bool, dict).\"),\n            \"options\": [\"str\", \"int\", \"float\", \"bool\", \"dict\"],\n            \"default\": \"str\",\n        },\n        {\n            \"name\": \"multiple\",\n            \"display_name\": \"As List\",\n            \"type\": \"boolean\",\n            \"description\": \"Set to True if this output field should be a list of the specified type.\",\n            \"edit_mode\": EditMode.INLINE,\n            \"options\": [\"True\", \"False\"],\n            \"default\": \"False\",\n        },\n    ]\n    default_table_row = {row[\"name\"]: row.get(\"default\", None) for row in TABLE_SCHEMA}\n    default_table_row_schema = build_model_from_schema([default_table_row]).model_json_schema()\n\n    inputs = [\n        StrInput(\n            name=\"base_url\",\n            display_name=\"Ollama API URL\",\n            info=\"Endpoint of the Ollama API. Defaults to http://localhost:11434.\",\n            value=\"http://localhost:11434\",\n            real_time_refresh=True,\n        ),\n        DropdownInput(\n            name=\"model_name\",\n            display_name=\"Model Name\",\n            options=[],\n            info=\"Refer to https://ollama.com/library for more models.\",\n            refresh_button=True,\n            real_time_refresh=True,\n            required=True,\n        ),\n        SecretStrInput(\n            name=\"api_key\",\n            display_name=\"Ollama API Key\",\n            info=\"Your Ollama API key.\",\n            value=None,\n            required=False,\n            real_time_refresh=True,\n            advanced=True,\n        ),\n        SliderInput(\n            name=\"temperature\",\n            display_name=\"Temperature\",\n            value=0.1,\n            range_spec=RangeSpec(min=0, max=1, step=0.01),\n            advanced=True,\n        ),\n        TableInput(\n            name=\"format\",\n            display_name=\"Format\",\n            info=\"Specify the format of the output.\",\n            table_schema=TABLE_SCHEMA,\n            value=default_table_row,\n            show=False,\n        ),\n        DictInput(name=\"metadata\", display_name=\"Metadata\", info=\"Metadata to add to the run trace.\", advanced=True),\n        DropdownInput(\n            name=\"mirostat\",\n            display_name=\"Mirostat\",\n            options=[\"Disabled\", \"Mirostat\", \"Mirostat 2.0\"],\n            info=\"Enable/disable Mirostat sampling for controlling perplexity.\",\n            value=\"Disabled\",\n            advanced=True,\n            real_time_refresh=True,\n        ),\n        FloatInput(\n            name=\"mirostat_eta\",\n            display_name=\"Mirostat Eta\",\n            info=\"Learning rate for Mirostat algorithm. (Default: 0.1)\",\n            advanced=True,\n        ),\n        FloatInput(\n            name=\"mirostat_tau\",\n            display_name=\"Mirostat Tau\",\n            info=\"Controls the balance between coherence and diversity of the output. (Default: 5.0)\",\n            advanced=True,\n        ),\n        IntInput(\n            name=\"num_ctx\",\n            display_name=\"Context Window Size\",\n            info=\"Size of the context window for generating tokens. (Default: 2048)\",\n            advanced=True,\n        ),\n        IntInput(\n            name=\"num_gpu\",\n            display_name=\"Number of GPUs\",\n            info=\"Number of GPUs to use for computation. (Default: 1 on macOS, 0 to disable)\",\n            advanced=True,\n        ),\n        IntInput(\n            name=\"num_thread\",\n            display_name=\"Number of Threads\",\n            info=\"Number of threads to use during computation. (Default: detected for optimal performance)\",\n            advanced=True,\n        ),\n        IntInput(\n            name=\"repeat_last_n\",\n            display_name=\"Repeat Last N\",\n            info=\"How far back the model looks to prevent repetition. (Default: 64, 0 = disabled, -1 = num_ctx)\",\n            advanced=True,\n        ),\n        FloatInput(\n            name=\"repeat_penalty\",\n            display_name=\"Repeat Penalty\",\n            info=\"Penalty for repetitions in generated text. (Default: 1.1)\",\n            advanced=True,\n        ),\n        FloatInput(name=\"tfs_z\", display_name=\"TFS Z\", info=\"Tail free sampling value. (Default: 1)\", advanced=True),\n        IntInput(name=\"timeout\", display_name=\"Timeout\", info=\"Timeout for the request stream.\", advanced=True),\n        IntInput(\n            name=\"top_k\", display_name=\"Top K\", info=\"Limits token selection to top K. (Default: 40)\", advanced=True\n        ),\n        FloatInput(name=\"top_p\", display_name=\"Top P\", info=\"Works together with top-k. (Default: 0.9)\", advanced=True),\n        BoolInput(\n            name=\"enable_verbose_output\",\n            display_name=\"Ollama Verbose Output\",\n            info=\"Whether to print out response text.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"tags\",\n            display_name=\"Tags\",\n            info=\"Comma-separated list of tags to add to the run trace.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"stop_tokens\",\n            display_name=\"Stop Tokens\",\n            info=\"Comma-separated list of tokens to signal the model to stop generating text.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"system\", display_name=\"System\", info=\"System to use for generating text.\", advanced=True\n        ),\n        BoolInput(\n            name=\"tool_model_enabled\",\n            display_name=\"Tool Model Enabled\",\n            info=\"Whether to enable tool calling in the model.\",\n            value=True,\n            real_time_refresh=True,\n        ),\n        MessageTextInput(\n            name=\"template\", display_name=\"Template\", info=\"Template to use for generating text.\", advanced=True\n        ),\n        BoolInput(\n            name=\"enable_structured_output\",\n            display_name=\"Enable Structured Output\",\n            info=\"Whether to enable structured output in the model.\",\n            value=False,\n            advanced=False,\n            real_time_refresh=True,\n        ),\n        *LCModelComponent.get_base_inputs(),\n    ]\n\n    outputs = [\n        Output(display_name=\"Text\", name=\"text_output\", method=\"text_response\"),\n        Output(display_name=\"Language Model\", name=\"model_output\", method=\"build_model\"),\n        Output(display_name=\"JSON\", name=\"data_output\", method=\"build_data_output\"),\n        Output(display_name=\"Table\", name=\"dataframe_output\", method=\"build_dataframe_output\"),\n    ]\n\n    def build_model(self) -> LanguageModel:  # type: ignore[type-var]\n        # Mapping mirostat settings to their corresponding values\n        mirostat_options = {\"Mirostat\": 1, \"Mirostat 2.0\": 2}\n\n        # Default to None for 'Disabled'\n        mirostat_value = mirostat_options.get(self.mirostat, None)\n\n        # Set mirostat_eta and mirostat_tau to None if mirostat is disabled\n        if mirostat_value is None:\n            mirostat_eta = None\n            mirostat_tau = None\n        else:\n            mirostat_eta = self.mirostat_eta\n            mirostat_tau = self.mirostat_tau\n\n        transformed_base_url = transform_localhost_url(self.base_url)\n\n        # Check if URL contains /v1 suffix (OpenAI-compatible mode)\n        if transformed_base_url and transformed_base_url.rstrip(\"/\").endswith(\"/v1\"):\n            # Strip /v1 suffix and log warning\n            transformed_base_url = transformed_base_url.rstrip(\"/\").removesuffix(\"/v1\")\n            logger.warning(\n                \"Detected '/v1' suffix in base URL. The Ollama component uses the native Ollama API, \"\n                \"not the OpenAI-compatible API. The '/v1' suffix has been automatically removed. \"\n                \"If you want to use the OpenAI-compatible API, please use the OpenAI component instead. \"\n                \"Learn more at https://docs.ollama.com/openai#openai-compatibility\"\n            )\n\n        sync_client_kwargs, async_client_kwargs = ssrf_protected_httpx_client_kwargs_for_url(transformed_base_url)\n\n        try:\n            output_format = self._parse_format_field(self.format) if self.enable_structured_output else None\n        except Exception as e:\n            msg = f\"Failed to parse the format field: {e}\"\n            raise ValueError(msg) from e\n\n        # Mapping system settings to their corresponding values\n        llm_params = {\n            \"base_url\": transformed_base_url,\n            \"model\": self.model_name,\n            \"mirostat\": mirostat_value,\n            \"format\": output_format or None,\n            \"metadata\": self.metadata,\n            \"tags\": self.tags.split(\",\") if self.tags else None,\n            \"mirostat_eta\": mirostat_eta,\n            \"mirostat_tau\": mirostat_tau,\n            \"num_ctx\": self.num_ctx or None,\n            \"num_gpu\": self.num_gpu or None,\n            \"num_thread\": self.num_thread or None,\n            \"repeat_last_n\": self.repeat_last_n or None,\n            \"repeat_penalty\": self.repeat_penalty or None,\n            \"temperature\": self.temperature or None,\n            \"stop\": self.stop_tokens.split(\",\") if self.stop_tokens else None,\n            \"system\": self.system,\n            \"tfs_z\": self.tfs_z or None,\n            \"timeout\": self.timeout or None,\n            \"top_k\": self.top_k or None,\n            \"top_p\": self.top_p or None,\n            \"verbose\": self.enable_verbose_output or False,\n            \"template\": self.template,\n        }\n        headers = self.headers\n        if headers is not None:\n            llm_params[\"client_kwargs\"] = {\"headers\": headers}\n        if sync_client_kwargs:\n            llm_params[\"sync_client_kwargs\"] = sync_client_kwargs\n        if async_client_kwargs:\n            llm_params[\"async_client_kwargs\"] = async_client_kwargs\n\n        # Remove parameters with None values\n        llm_params = {k: v for k, v in llm_params.items() if v is not None}\n\n        try:\n            output = ChatOllama(**llm_params)\n        except Exception as e:\n            msg = (\n                \"Unable to connect to the Ollama API. \"\n                \"Please verify the base URL, ensure the relevant Ollama model is pulled, and try again.\"\n            )\n            raise ValueError(msg) from e\n\n        return output\n\n    async def is_valid_ollama_url(self, url: str) -> bool:\n        try:\n            url = transform_localhost_url(url)\n            if not url:\n                return False\n            # Strip /v1 suffix if present, as Ollama API endpoints are at root level\n            url = url.rstrip(\"/\").removesuffix(\"/v1\")\n            if not url.endswith(\"/\"):\n                url = url + \"/\"\n            response = await ssrf_safe_async_get(urljoin(url, \"api/tags\"), headers=self.headers)\n        except SSRFProtectionError as e:\n            msg = f\"SSRF Protection: {e}\"\n            raise ValueError(msg) from e\n        except httpx.RequestError:\n            return False\n        else:\n            return response.status_code == HTTP_STATUS_OK\n\n    async def update_build_config(self, build_config: dict, field_value: Any, field_name: str | None = None):\n        if field_name == \"enable_structured_output\":  # bind enable_structured_output boolean to format show value\n            build_config[\"format\"][\"show\"] = field_value\n\n        if field_name == \"mirostat\":\n            if field_value == \"Disabled\":\n                build_config[\"mirostat_eta\"][\"advanced\"] = True\n                build_config[\"mirostat_tau\"][\"advanced\"] = True\n                build_config[\"mirostat_eta\"][\"value\"] = None\n                build_config[\"mirostat_tau\"][\"value\"] = None\n\n            else:\n                build_config[\"mirostat_eta\"][\"advanced\"] = False\n                build_config[\"mirostat_tau\"][\"advanced\"] = False\n\n                if field_value == \"Mirostat 2.0\":\n                    build_config[\"mirostat_eta\"][\"value\"] = 0.2\n                    build_config[\"mirostat_tau\"][\"value\"] = 10\n                else:\n                    build_config[\"mirostat_eta\"][\"value\"] = 0.1\n                    build_config[\"mirostat_tau\"][\"value\"] = 5\n\n        if field_name in {\"model_name\", \"base_url\", \"tool_model_enabled\"}:\n            # Use field_value if base_url is being updated, otherwise use self.base_url\n            base_url_to_check = field_value if field_name == \"base_url\" else self.base_url\n            # Fallback to self.base_url if field_value is None or empty\n            if not base_url_to_check and field_name == \"base_url\":\n                base_url_to_check = self.base_url\n            logger.warning(f\"Fetching Ollama models from updated URL: {base_url_to_check}\")\n\n            if base_url_to_check and await self.is_valid_ollama_url(base_url_to_check):\n                tool_model_enabled = build_config[\"tool_model_enabled\"].get(\"value\", False) or self.tool_model_enabled\n                build_config[\"model_name\"][\"options\"] = await self.get_models(\n                    base_url_to_check, tool_model_enabled=tool_model_enabled\n                )\n            else:\n                build_config[\"model_name\"][\"options\"] = []\n        if field_name == \"keep_alive_flag\":\n            if field_value == \"Keep\":\n                build_config[\"keep_alive\"][\"value\"] = \"-1\"\n                build_config[\"keep_alive\"][\"advanced\"] = True\n            elif field_value == \"Immediately\":\n                build_config[\"keep_alive\"][\"value\"] = \"0\"\n                build_config[\"keep_alive\"][\"advanced\"] = True\n            else:\n                build_config[\"keep_alive\"][\"advanced\"] = False\n\n        return build_config\n\n    async def get_models(self, base_url_value: str, *, tool_model_enabled: bool | None = None) -> list[str]:\n        \"\"\"Fetches a list of models from the Ollama API suitable for text generation.\n\n        Args:\n            base_url_value (str): The base URL of the Ollama API.\n            tool_model_enabled (bool | None, optional): If True, filters the models further to include\n                only those that support tool calling. Defaults to None.\n\n        Returns:\n            list[str]: A list of model names suitable for text generation. Models are included if:\n                - They have the \"completion\" capability, OR\n                - The capabilities field is not returned (backwards compatibility with older Ollama versions)\n                If `tool_model_enabled` is True, only models with verified \"tools\" capability are included\n                (models without capabilities info are excluded in this case).\n\n        Raises:\n            ValueError: If there is an issue with the API request or response, or if the model\n                names cannot be retrieved.\n        \"\"\"\n        try:\n            # Strip /v1 suffix if present, as Ollama API endpoints are at root level\n            base_url = base_url_value.rstrip(\"/\").removesuffix(\"/v1\")\n            if not base_url.endswith(\"/\"):\n                base_url = base_url + \"/\"\n            base_url = transform_localhost_url(base_url)\n\n            # Ollama REST API to return models\n            tags_url = urljoin(base_url, \"api/tags\")\n\n            # Ollama REST API to return model capabilities\n            show_url = urljoin(base_url, \"api/show\")\n\n            headers = self.headers\n            # Fetch available models\n            tags_response = await ssrf_safe_async_get(tags_url, headers=headers)\n            tags_response.raise_for_status()\n            models = tags_response.json()\n            if asyncio.iscoroutine(models):\n                models = await models\n            await logger.adebug(f\"Available models: {models}\")\n\n            # Filter models that are NOT embedding models\n            model_ids = []\n            for model in models[self.JSON_MODELS_KEY]:\n                model_name = model[self.JSON_NAME_KEY]\n                await logger.adebug(f\"Checking model: {model_name}\")\n\n                payload = {\"model\": model_name}\n                show_response = await ssrf_safe_async_post(show_url, json=payload, headers=headers)\n                try:\n                    show_response.raise_for_status()\n                except httpx.HTTPStatusError as exc:\n                    # A model listed by /api/tags can still be uninspectable -- a cloud\n                    # model the daemon is not signed in for answers 410. Skipping it keeps\n                    # the rest of the picker usable; aborting emptied it entirely.\n                    await logger.awarning(\n                        f\"Skipping Ollama model {model_name}: /api/show returned {exc.response.status_code}\"\n                    )\n                    continue\n                json_data = show_response.json()\n                if asyncio.iscoroutine(json_data):\n                    json_data = await json_data\n\n                capabilities = json_data.get(self.JSON_CAPABILITIES_KEY)\n                await logger.adebug(f\"Model: {model_name}, Capabilities: {capabilities}\")\n\n                # If capabilities not provided, assume it's a completion model (backwards compatibility\n                # with older Ollama versions that don't return capabilities from /api/show)\n                if capabilities is None:\n                    if not tool_model_enabled:\n                        model_ids.append(model_name)\n                    # If tool_model_enabled is True but no capabilities info, skip the model\n                    # since we can't verify tool support\n                elif self.DESIRED_CAPABILITY in capabilities and (\n                    not tool_model_enabled or self.TOOL_CALLING_CAPABILITY in capabilities\n                ):\n                    model_ids.append(model_name)\n\n        except SSRFProtectionError as e:\n            msg = f\"SSRF Protection: {e}\"\n            raise ValueError(msg) from e\n        except (httpx.HTTPError, ValueError) as e:\n            # HTTPStatusError is NOT a RequestError, so a non-2xx used to escape this\n            # handler and leak the raw httpx text into the editor.\n            msg = \"Could not get model names from Ollama.\"\n            raise ValueError(msg) from e\n\n        return model_ids\n\n    def _parse_format_field(self, format_value: Any) -> Any:\n        \"\"\"Parse the format field to handle both string and dict inputs.\n\n        The format field can be:\n        - A simple string like \"json\" (backward compatibility)\n        - A JSON string from NestedDictInput that needs parsing\n        - A dict/JSON schema (already parsed)\n        - None or empty\n\n        Args:\n            format_value: The raw format value from the input field\n\n        Returns:\n            Parsed format value as string, dict, or None\n        \"\"\"\n        if not format_value:\n            return None\n\n        schema = format_value\n        if isinstance(format_value, list):\n            schema = build_model_from_schema(format_value).model_json_schema()\n            if schema == self.default_table_row_schema:\n                return None  # the rows are generic placeholder rows\n        elif isinstance(format_value, str):  # parse as json if string\n            with suppress(json.JSONDecodeError):  # e.g., literal \"json\" is valid for format field\n                schema = json.loads(format_value)\n\n        return schema or None\n\n    async def _parse_json_response(self) -> Any:\n        \"\"\"Parse the JSON response from the model.\n\n        This method gets the text response and attempts to parse it as JSON.\n        Works with models that have format='json' or a JSON schema set.\n\n        Returns:\n            Parsed JSON (dict, list, or primitive type)\n\n        Raises:\n            ValueError: If the response is not valid JSON\n        \"\"\"\n        message = await self.text_response()\n        text = message.text if hasattr(message, \"text\") else str(message)\n\n        if not text:\n            msg = \"No response from model\"\n            raise ValueError(msg)\n\n        try:\n            return json.loads(text)\n        except json.JSONDecodeError as e:\n            msg = f\"Invalid JSON response. Ensure model supports JSON output. Error: {e}\"\n            raise ValueError(msg) from e\n\n    async def build_data_output(self) -> Data:\n        \"\"\"Build a Data output from the model's JSON response.\n\n        Returns:\n            Data: A Data object containing the parsed JSON response\n        \"\"\"\n        parsed = await self._parse_json_response()\n\n        # If the response is already a dict, wrap it in Data\n        if isinstance(parsed, dict):\n            return Data(data=parsed)\n\n        # If it's a list, wrap in a results container\n        if isinstance(parsed, list):\n            if len(parsed) == 1:\n                return Data(data=parsed[0])\n            return Data(data={\"results\": parsed})\n\n        # For primitive types, wrap in a value container\n        return Data(data={\"value\": parsed})\n\n    async def build_dataframe_output(self) -> DataFrame:\n        \"\"\"Build a DataFrame output from the model's JSON response.\n\n        Returns:\n            DataFrame: A DataFrame containing the parsed JSON response\n\n        Raises:\n            ValueError: If the response cannot be converted to a DataFrame\n        \"\"\"\n        parsed = await self._parse_json_response()\n\n        # If it's a list of dicts, convert directly to DataFrame\n        if isinstance(parsed, list):\n            if not parsed:\n                return DataFrame()\n            # Ensure all items are dicts for proper DataFrame conversion\n            if all(isinstance(item, dict) for item in parsed):\n                return DataFrame(parsed)\n            msg = \"List items must be dictionaries to convert to DataFrame\"\n            raise ValueError(msg)\n\n        # If it's a single dict, wrap in a list to create a single-row DataFrame\n        if isinstance(parsed, dict):\n            return DataFrame([parsed])\n\n        # For primitive types, create a single-column DataFrame\n        return DataFrame([{\"value\": parsed}])\n\n    @property\n    def headers(self) -> dict[str, str] | None:\n        \"\"\"Get the headers for the Ollama API.\"\"\"\n        if self.api_key and self.api_key.strip():\n            return {\"Authorization\": f\"Bearer {self.api_key}\"}\n        return None\n",
+        "fileTypes": [],
+        "file_path": "",
+        "password": false,
+        "name": "code",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "info": "",
+        "load_from_db": false,
+        "title_case": false
+       },
+       "enable_structured_output": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "enable_structured_output",
+        "value": false,
+        "display_name": "Enable Structured Output",
+        "advanced": false,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Whether to enable structured output in the model.",
+        "real_time_refresh": true,
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "_input_type": "BoolInput"
+       },
+       "enable_verbose_output": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "enable_verbose_output",
+        "value": false,
+        "display_name": "Ollama Verbose Output",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Whether to print out response text.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "_input_type": "BoolInput"
+       },
+       "format": {
+        "tool_mode": false,
+        "is_list": true,
+        "list_add_label": "Add More",
+        "table_schema": [
+         {
+          "name": "name",
+          "display_name": "Name",
+          "type": "str",
+          "description": "Specify the name of the output field.",
+          "default": "field",
+          "edit_mode": "inline"
+         },
+         {
+          "name": "description",
+          "display_name": "Description",
+          "type": "str",
+          "description": "Describe the purpose of the output field.",
+          "default": "description of field",
+          "edit_mode": "popover"
+         },
+         {
+          "name": "type",
+          "display_name": "Type",
+          "type": "str",
+          "edit_mode": "inline",
+          "description": "Indicate the data type of the output field (e.g., str, int, float, bool, dict).",
+          "options": [
+           "str",
+           "int",
+           "float",
+           "bool",
+           "dict"
+          ],
+          "default": "str"
+         },
+         {
+          "name": "multiple",
+          "display_name": "As List",
+          "type": "boolean",
+          "description": "Set to True if this output field should be a list of the specified type.",
+          "edit_mode": "inline",
+          "options": [
+           "True",
+           "False"
+          ],
+          "default": "False"
+         }
+        ],
+        "trigger_text": "Open table",
+        "trigger_icon": "Table",
+        "table_icon": "Table",
+        "trace_as_metadata": true,
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": false,
+        "name": "format",
+        "value": [
+         {
+          "name": "field",
+          "description": "description of field",
+          "type": "str",
+          "multiple": "False"
+         }
+        ],
+        "display_name": "Format",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "DataFrame",
+         "Table"
+        ],
+        "dynamic": false,
+        "info": "Specify the format of the output.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "table",
+        "_input_type": "TableInput"
+       },
+       "input_value": {
+        "trace_as_input": true,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "input_value",
+        "value": "",
+        "display_name": "Input",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageInput"
+       },
+       "metadata": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "metadata",
+        "value": {},
+        "display_name": "Metadata",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Metadata to add to the run trace.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "dict",
+        "_input_type": "DictInput"
+       },
+       "mirostat": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "options": [
+         "Disabled",
+         "Mirostat",
+         "Mirostat 2.0"
+        ],
+        "options_metadata": [],
+        "combobox": false,
+        "dialog_inputs": {},
+        "toggle": false,
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "mirostat",
+        "value": "Disabled",
+        "display_name": "Mirostat",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Enable/disable Mirostat sampling for controlling perplexity.",
+        "real_time_refresh": true,
+        "title_case": false,
+        "track_in_telemetry": true,
+        "external_options": {},
+        "type": "str",
+        "_input_type": "DropdownInput"
+       },
+       "mirostat_eta": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "mirostat_eta",
+        "value": "",
+        "display_name": "Mirostat Eta",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Learning rate for Mirostat algorithm. (Default: 0.1)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "preserve_empty": false,
+        "type": "float",
+        "_input_type": "FloatInput"
+       },
+       "mirostat_tau": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "mirostat_tau",
+        "value": "",
+        "display_name": "Mirostat Tau",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Controls the balance between coherence and diversity of the output. (Default: 5.0)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "preserve_empty": false,
+        "type": "float",
+        "_input_type": "FloatInput"
+       },
+       "model_name": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "options": [],
+        "options_metadata": [],
+        "combobox": false,
+        "dialog_inputs": {},
+        "toggle": false,
+        "override_skip": false,
+        "required": true,
+        "placeholder": "",
+        "show": true,
+        "name": "model_name",
+        "value": "qwen3:4b-instruct",
+        "display_name": "Model Name",
+        "advanced": false,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Refer to https://ollama.com/library for more models.",
+        "real_time_refresh": true,
+        "refresh_button": true,
+        "title_case": false,
+        "track_in_telemetry": true,
+        "external_options": {},
+        "type": "str",
+        "_input_type": "DropdownInput"
+       },
+       "num_ctx": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "num_ctx",
+        "value": 0,
+        "display_name": "Context Window Size",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Size of the context window for generating tokens. (Default: 2048)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "num_gpu": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "num_gpu",
+        "value": 0,
+        "display_name": "Number of GPUs",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Number of GPUs to use for computation. (Default: 1 on macOS, 0 to disable)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "num_thread": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "num_thread",
+        "value": 0,
+        "display_name": "Number of Threads",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Number of threads to use during computation. (Default: detected for optimal performance)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "repeat_last_n": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "repeat_last_n",
+        "value": 0,
+        "display_name": "Repeat Last N",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "How far back the model looks to prevent repetition. (Default: 64, 0 = disabled, -1 = num_ctx)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "repeat_penalty": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "repeat_penalty",
+        "value": "",
+        "display_name": "Repeat Penalty",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Penalty for repetitions in generated text. (Default: 1.1)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "preserve_empty": false,
+        "type": "float",
+        "_input_type": "FloatInput"
+       },
+       "stop_tokens": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "stop_tokens",
+        "value": "",
+        "display_name": "Stop Tokens",
+        "advanced": true,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "Comma-separated list of tokens to signal the model to stop generating text.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageTextInput"
+       },
+       "stream": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "stream",
+        "value": false,
+        "display_name": "Stream",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Stream the response from the model. Streaming works only in Chat.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "_input_type": "BoolInput"
+       },
+       "system": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "system",
+        "value": "",
+        "display_name": "System",
+        "advanced": true,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "System to use for generating text.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageTextInput"
+       },
+       "system_message": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "multiline": true,
+        "ai_enabled": false,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "system_message",
+        "value": "",
+        "display_name": "System Message",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "System message to pass to the model.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "copy_field": false,
+        "password": false,
+        "type": "str",
+        "_input_type": "MultilineInput"
+       },
+       "tags": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "tags",
+        "value": "",
+        "display_name": "Tags",
+        "advanced": true,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "Comma-separated list of tags to add to the run trace.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageTextInput"
+       },
+       "temperature": {
+        "tool_mode": false,
+        "min_label": "",
+        "max_label": "",
+        "min_label_icon": "",
+        "max_label_icon": "",
+        "slider_buttons": false,
+        "slider_buttons_options": [],
+        "slider_input": false,
+        "value_inverted": false,
+        "slider_color": "default",
+        "range_spec": {
+         "step_type": "float",
+         "min": 0.0,
+         "max": 1.0,
+         "step": 0.01
+        },
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "temperature",
+        "value": 0.1,
+        "display_name": "Temperature",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "slider",
+        "_input_type": "SliderInput"
+       },
+       "template": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "template",
+        "value": "",
+        "display_name": "Template",
+        "advanced": true,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "Template to use for generating text.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageTextInput"
+       },
+       "tfs_z": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "tfs_z",
+        "value": "",
+        "display_name": "TFS Z",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Tail free sampling value. (Default: 1)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "preserve_empty": false,
+        "type": "float",
+        "_input_type": "FloatInput"
+       },
+       "timeout": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "timeout",
+        "value": 0,
+        "display_name": "Timeout",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Timeout for the request stream.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "tool_model_enabled": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "tool_model_enabled",
+        "value": true,
+        "display_name": "Tool Model Enabled",
+        "advanced": false,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Whether to enable tool calling in the model.",
+        "real_time_refresh": true,
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "_input_type": "BoolInput"
+       },
+       "top_k": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "top_k",
+        "value": 0,
+        "display_name": "Top K",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Limits token selection to top K. (Default: 40)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "top_p": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "top_p",
+        "value": "",
+        "display_name": "Top P",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Works together with top-k. (Default: 0.9)",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "preserve_empty": false,
+        "type": "float",
+        "_input_type": "FloatInput"
+       }
+      },
+      "description": "Generate text using Ollama Local LLMs.",
+      "icon": "Ollama",
+      "base_classes": [
+       "JSON",
+       "LanguageModel",
+       "Message",
+       "Table"
+      ],
+      "display_name": "Ollama",
+      "documentation": "",
+      "minimized": false,
+      "custom_fields": {},
+      "output_types": [],
+      "pinned": false,
+      "conditional_paths": [],
+      "frozen": false,
+      "outputs": [
+       {
+        "types": [
+         "Message"
+        ],
+        "selected": "Message",
+        "name": "text_output",
+        "display_name": "Text",
+        "method": "text_response",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "allows_loop": false,
+        "group_outputs": false,
+        "tool_mode": true
+       },
+       {
+        "types": [
+         "LanguageModel"
+        ],
+        "selected": "LanguageModel",
+        "name": "model_output",
+        "display_name": "Language Model",
+        "method": "build_model",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "allows_loop": false,
+        "group_outputs": false,
+        "tool_mode": true
+       },
+       {
+        "types": [
+         "JSON"
+        ],
+        "selected": "JSON",
+        "name": "data_output",
+        "display_name": "JSON",
+        "method": "build_data_output",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "allows_loop": false,
+        "group_outputs": false,
+        "tool_mode": true
+       },
+       {
+        "types": [
+         "Table"
+        ],
+        "selected": "Table",
+        "name": "dataframe_output",
+        "display_name": "Table",
+        "method": "build_dataframe_output",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "allows_loop": false,
+        "group_outputs": false,
+        "tool_mode": true
+       }
+      ],
+      "field_order": [
+       "base_url",
+       "model_name",
+       "api_key",
+       "temperature",
+       "format",
+       "metadata",
+       "mirostat",
+       "mirostat_eta",
+       "mirostat_tau",
+       "num_ctx",
+       "num_gpu",
+       "num_thread",
+       "repeat_last_n",
+       "repeat_penalty",
+       "tfs_z",
+       "timeout",
+       "top_k",
+       "top_p",
+       "enable_verbose_output",
+       "tags",
+       "stop_tokens",
+       "system",
+       "tool_model_enabled",
+       "template",
+       "enable_structured_output",
+       "input_value",
+       "system_message",
+       "stream"
+      ],
+      "beta": false,
+      "legacy": false,
+      "edited": false,
+      "metadata": {
+       "keywords": [
+        "model",
+        "llm",
+        "language model",
+        "large language model"
+       ],
+       "component_class_name": "ChatOllamaComponent",
+       "module": "_lfx_ext.official.ollama.ollama",
+       "model_provider_policy_mode": "standalone",
+       "model_provider_id": "ollama",
+       "model_provider_display_name": "Ollama",
+       "code_hash": "bacfe69a8c3b",
+       "dependencies": {
+        "total_dependencies": 3,
+        "dependencies": [
+         {
+          "name": "httpx",
+          "version": "0.28.1"
+         },
+         {
+          "name": "langchain_ollama",
+          "version": "0.3.10"
+         },
+         {
+          "name": "lfx",
+          "version": "1.14.1"
+         }
+        ]
+       }
+      },
+      "tool_mode": false,
+      "extension": "lfx-ollama",
+      "bundle": "ollama",
+      "extension_version": "0.2.1",
+      "namespaced_id": "ext:ollama:ChatOllamaComponent@official",
+      "name": "OllamaModel"
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "OpenAIModelComponent-taIla",
+    "type": "genericNode",
+    "position": {
+     "x": 1420,
+     "y": 480
+    },
+    "data": {
+     "id": "OpenAIModelComponent-taIla",
+     "type": "ext:openai:OpenAIModelComponent@official",
+     "node": {
+      "template": {
+       "_type": "Component",
+       "api_key": {
+        "load_from_db": true,
+        "override_skip": false,
+        "required": true,
+        "placeholder": "",
+        "show": true,
+        "name": "api_key",
+        "value": "NVIDIA_API_KEY",
+        "display_name": "OpenAI API Key",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [],
+        "dynamic": false,
+        "info": "The OpenAI API Key to use for the OpenAI model.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "password": true,
+        "type": "str",
+        "_input_type": "SecretStrInput"
+       },
+       "code": {
+        "type": "code",
+        "required": true,
+        "placeholder": "",
+        "list": false,
+        "show": true,
+        "multiline": true,
+        "value": "from typing import Any\n\nfrom langchain_openai import ChatOpenAI\nfrom lfx.base.models.model import LCModelComponent\nfrom lfx.base.models.openai_constants import OPENAI_CHAT_MODEL_NAMES, OPENAI_REASONING_MODEL_NAMES\nfrom lfx.base.models.provider_ssrf import ensure_credential_endpoint_allowed, openai_compatible_client_kwargs\nfrom lfx.field_typing import LanguageModel\nfrom lfx.field_typing.range_spec import RangeSpec\nfrom lfx.inputs.inputs import BoolInput, DictInput, DropdownInput, IntInput, SecretStrInput, SliderInput, StrInput\nfrom lfx.log.logger import logger\nfrom lfx.utils.secrets import secret_value_to_str\n\nDEFAULT_OPENAI_API_BASE = \"https://api.openai.com/v1\"\n\n# Kept in the bundle because lfx model metadata has no shutdown dates. Flagging these models\n# deprecated in lfx would instead make the Agent model picker replace saved selections.\nMODEL_SHUTDOWN_DATES = {\n    \"gpt-5\": \"2026-12-11\",\n    \"gpt-5-mini\": \"2026-12-11\",\n    \"gpt-5-nano\": \"2026-12-11\",\n    \"gpt-5-2025-08-07\": \"2026-12-11\",\n    \"gpt-5-mini-2025-08-07\": \"2026-12-11\",\n    \"gpt-5-nano-2025-08-07\": \"2026-12-11\",\n    \"gpt-5-chat-latest\": \"2026-07-23\",\n}\nMODEL_OPTIONS = [\n    name for name in OPENAI_CHAT_MODEL_NAMES + OPENAI_REASONING_MODEL_NAMES if name not in MODEL_SHUTDOWN_DATES\n]\n\n\nclass OpenAIModelComponent(LCModelComponent):\n    display_name = \"OpenAI\"\n    description = \"Generates text using OpenAI LLMs.\"\n    icon = \"OpenAI\"\n    name = \"OpenAIModel\"\n\n    inputs = [\n        *LCModelComponent.get_base_inputs(),\n        IntInput(\n            name=\"max_tokens\",\n            display_name=\"Max Tokens\",\n            advanced=True,\n            info=\"The maximum number of tokens to generate. Set to 0 for unlimited tokens.\",\n            range_spec=RangeSpec(min=0, max=128000),\n        ),\n        DictInput(\n            name=\"model_kwargs\",\n            display_name=\"Model Kwargs\",\n            advanced=True,\n            info=\"Additional keyword arguments to pass to the model.\",\n        ),\n        BoolInput(\n            name=\"json_mode\",\n            display_name=\"JSON Mode\",\n            advanced=True,\n            info=\"If True, it will output JSON regardless of passing a schema.\",\n        ),\n        DropdownInput(\n            name=\"model_name\",\n            display_name=\"Model Name\",\n            advanced=False,\n            options=MODEL_OPTIONS,\n            value=MODEL_OPTIONS[0],\n            combobox=True,\n            real_time_refresh=True,\n        ),\n        StrInput(\n            name=\"openai_api_base\",\n            display_name=\"OpenAI API Base\",\n            advanced=True,\n            info=\"The base URL of the OpenAI API. \"\n            \"Defaults to https://api.openai.com/v1. \"\n            \"You can change this to use other APIs like JinaChat, LocalAI and Prem.\",\n        ),\n        SecretStrInput(\n            name=\"api_key\",\n            display_name=\"OpenAI API Key\",\n            info=\"The OpenAI API Key to use for the OpenAI model.\",\n            advanced=False,\n            value=\"OPENAI_API_KEY\",\n            required=True,\n        ),\n        SliderInput(\n            name=\"temperature\",\n            display_name=\"Temperature\",\n            value=0.1,\n            range_spec=RangeSpec(min=0, max=1, step=0.01),\n            show=True,\n        ),\n        IntInput(\n            name=\"seed\",\n            display_name=\"Seed\",\n            info=\"The seed controls the reproducibility of the job.\",\n            advanced=True,\n            value=1,\n        ),\n        IntInput(\n            name=\"max_retries\",\n            display_name=\"Max Retries\",\n            info=\"The maximum number of retries to make when generating.\",\n            advanced=True,\n            value=5,\n        ),\n        IntInput(\n            name=\"timeout\",\n            display_name=\"Timeout\",\n            info=\"The timeout for requests to OpenAI completion API.\",\n            advanced=True,\n            value=700,\n        ),\n    ]\n\n    def build_model(self) -> LanguageModel:  # type: ignore[type-var]\n        logger.debug(f\"Executing request with model: {self.model_name}\")\n        logger.debug(f\"API key type: {type(self.api_key)}, value: {'***' if self.api_key else None}\")\n        api_key_value = secret_value_to_str(self.api_key) if self.api_key else None\n        logger.debug(f\"Final api_key_value type: {type(api_key_value)}, value: {'***' if api_key_value else None}\")\n\n        # Handle model_kwargs and ensure api_key doesn't conflict\n        model_kwargs = self.model_kwargs or {}\n        # Remove api_key from model_kwargs if it exists to prevent conflicts\n        if \"api_key\" in model_kwargs:\n            logger.warning(\"api_key found in model_kwargs, removing to prevent conflicts\")\n            model_kwargs = dict(model_kwargs)  # Make a copy\n            del model_kwargs[\"api_key\"]\n\n        parameters = {\n            \"api_key\": api_key_value,\n            \"model_name\": self.model_name,\n            \"max_tokens\": self.max_tokens or None,\n            \"model_kwargs\": model_kwargs,\n            \"base_url\": self.openai_api_base or DEFAULT_OPENAI_API_BASE,\n            \"max_retries\": self.max_retries,\n            \"timeout\": self.timeout,\n        }\n\n        # A key that resolves to a value held in the server process environment is the\n        # operator's credential: it may only leave the deployment to an endpoint the\n        # operator sanctioned (the default OpenAI endpoint or an allowlisted host).\n        # api_key_value is the exact expression handed to ChatOpenAI below: when it is None the\n        # SDK resolves OPENAI_API_KEY from the server environment itself, so the guard has to\n        # know that variable to see the credential that would actually be sent.\n        ensure_credential_endpoint_allowed(\n            api_key_value,\n            self.openai_api_base,\n            default_url=DEFAULT_OPENAI_API_BASE,\n            sdk_env_fallback=\"OPENAI_API_KEY\",\n        )\n\n        # openai_api_base is tenant-editable and the SDK sends the operator's stored API key to\n        # whatever host it names. Apply the connector SSRF policy and route a custom endpoint\n        # through DNS-pinned, redirect-free clients. No-op for the default OpenAI endpoint.\n        parameters.update(openai_compatible_client_kwargs(self.openai_api_base, default_url=DEFAULT_OPENAI_API_BASE))\n\n        # TODO: Revisit if/once parameters are supported for reasoning models\n        unsupported_params_for_reasoning_models = [\"temperature\", \"seed\"]\n\n        if self.model_name not in OPENAI_REASONING_MODEL_NAMES:\n            parameters[\"temperature\"] = self.temperature if self.temperature is not None else 0.1\n            parameters[\"seed\"] = self.seed\n        else:\n            params_str = \", \".join(unsupported_params_for_reasoning_models)\n            logger.debug(f\"{self.model_name} is a reasoning model, {params_str} are not configurable. Ignoring.\")\n\n        parameters[\"stream_usage\"] = True\n        output = ChatOpenAI(**parameters)\n        if self.json_mode:\n            output = output.bind(response_format={\"type\": \"json_object\"})\n\n        return output\n\n    def _get_exception_message(self, e: Exception):\n        \"\"\"Get a message from an OpenAI exception.\n\n        Args:\n            e (Exception): The exception to get the message from.\n\n        Returns:\n            str: The message from the exception.\n        \"\"\"\n        try:\n            from openai import BadRequestError, NotFoundError\n        except ImportError:\n            return None\n        if isinstance(e, NotFoundError):\n            body = getattr(e, \"body\", None) or {}\n            if isinstance(body, dict) and body.get(\"code\") == \"model_not_found\":\n                if warning := self._get_model_migration_warning(self.model_name):\n                    return warning\n                return (\n                    f\"Model '{self.model_name}' is not available for this OpenAI account. \"\n                    \"Your API tier may not have access yet — check \"\n                    \"https://platform.openai.com/settings/organization/limits \"\n                    \"or select a different model.\"\n                )\n        if isinstance(e, BadRequestError):\n            message = e.body.get(\"message\")\n            if message:\n                return message\n        return None\n\n    def _get_model_migration_warning(self, model_name: str) -> str:\n        shutdown_date = MODEL_SHUTDOWN_DATES.get(model_name)\n        if not shutdown_date:\n            return \"\"\n        return (\n            f\"Migration required: {model_name} has an OpenAI API shutdown date of {shutdown_date}. \"\n            \"Select and test a supported replacement. The saved model has not been changed. \"\n            \"See https://developers.openai.com/api/docs/deprecations.\"\n        )\n\n    def update_build_config(self, build_config: dict, field_value: Any, field_name: str | None = None) -> dict:\n        if field_name == \"model_name\" and \"model_name\" in build_config:\n            build_config[\"model_name\"][\"helper_text\"] = self._get_model_migration_warning(field_value)\n        if field_name in {\"base_url\", \"model_name\", \"api_key\"} and field_value in OPENAI_REASONING_MODEL_NAMES:\n            build_config[\"temperature\"][\"show\"] = False\n            build_config[\"seed\"][\"show\"] = False\n            # Hide system_message for o1 models - currently unsupported\n            if field_value.startswith(\"o1\") and \"system_message\" in build_config:\n                build_config[\"system_message\"][\"show\"] = False\n        if field_name in {\"base_url\", \"model_name\", \"api_key\"} and field_value in OPENAI_CHAT_MODEL_NAMES:\n            build_config[\"temperature\"][\"show\"] = True\n            build_config[\"seed\"][\"show\"] = True\n            if \"system_message\" in build_config:\n                build_config[\"system_message\"][\"show\"] = True\n        return build_config\n",
+        "fileTypes": [],
+        "file_path": "",
+        "password": false,
+        "name": "code",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "info": "",
+        "load_from_db": false,
+        "title_case": false
+       },
+       "input_value": {
+        "trace_as_input": true,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "input_value",
+        "value": "",
+        "display_name": "Input",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "MessageInput"
+       },
+       "json_mode": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "json_mode",
+        "value": false,
+        "display_name": "JSON Mode",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "If True, it will output JSON regardless of passing a schema.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "_input_type": "BoolInput"
+       },
+       "max_retries": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "max_retries",
+        "value": 5,
+        "display_name": "Max Retries",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "The maximum number of retries to make when generating.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "max_tokens": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "range_spec": {
+         "step_type": "float",
+         "min": 0.0,
+         "max": 128000.0,
+         "step": 0.1
+        },
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "max_tokens",
+        "value": 4096,
+        "display_name": "Max Tokens",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "The maximum number of tokens to generate. Set to 0 for unlimited tokens.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "model_kwargs": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "model_kwargs",
+        "value": {},
+        "display_name": "Model Kwargs",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Additional keyword arguments to pass to the model.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "dict",
+        "_input_type": "DictInput"
+       },
+       "model_name": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "options": [
+         "gpt-4o-mini",
+         "gpt-4o",
+         "gpt-4.1",
+         "gpt-4.1-mini",
+         "gpt-4.1-nano",
+         "gpt-4.5-preview",
+         "gpt-4-turbo",
+         "gpt-4-turbo-preview",
+         "gpt-4",
+         "gpt-3.5-turbo",
+         "gpt-5.4",
+         "gpt-5.4-mini",
+         "gpt-5.4-pro",
+         "gpt-5.3-codex",
+         "gpt-5.2",
+         "gpt-5.1",
+         "o1"
+        ],
+        "options_metadata": [],
+        "combobox": true,
+        "dialog_inputs": {},
+        "toggle": false,
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "model_name",
+        "value": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "display_name": "Model Name",
+        "advanced": false,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "",
+        "real_time_refresh": true,
+        "title_case": false,
+        "track_in_telemetry": true,
+        "external_options": {},
+        "type": "str",
+        "_input_type": "DropdownInput"
+       },
+       "openai_api_base": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "openai_api_base",
+        "value": "https://integrate.api.nvidia.com/v1",
+        "display_name": "OpenAI API Base",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "The base URL of the OpenAI API. Defaults to https://api.openai.com/v1. You can change this to use other APIs like JinaChat, LocalAI and Prem.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "str",
+        "_input_type": "StrInput"
+       },
+       "seed": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "seed",
+        "value": 1,
+        "display_name": "Seed",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "The seed controls the reproducibility of the job.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       },
+       "stream": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "stream",
+        "value": false,
+        "display_name": "Stream",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "Stream the response from the model. Streaming works only in Chat.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "_input_type": "BoolInput"
+       },
+       "system_message": {
+        "tool_mode": false,
+        "trace_as_input": true,
+        "multiline": true,
+        "ai_enabled": false,
+        "trace_as_metadata": true,
+        "load_from_db": false,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "system_message",
+        "value": "",
+        "display_name": "System Message",
+        "advanced": false,
+        "api_editable": false,
+        "input_types": [
+         "Message"
+        ],
+        "dynamic": false,
+        "info": "System message to pass to the model.",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "copy_field": false,
+        "password": false,
+        "type": "str",
+        "_input_type": "MultilineInput"
+       },
+       "temperature": {
+        "tool_mode": false,
+        "min_label": "",
+        "max_label": "",
+        "min_label_icon": "",
+        "max_label_icon": "",
+        "slider_buttons": false,
+        "slider_buttons_options": [],
+        "slider_input": false,
+        "value_inverted": false,
+        "slider_color": "default",
+        "range_spec": {
+         "step_type": "float",
+         "min": 0.0,
+         "max": 1.0,
+         "step": 0.01
+        },
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "temperature",
+        "value": 0.1,
+        "display_name": "Temperature",
+        "advanced": false,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "",
+        "title_case": false,
+        "track_in_telemetry": false,
+        "type": "slider",
+        "_input_type": "SliderInput"
+       },
+       "timeout": {
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "list": false,
+        "list_add_label": "Add More",
+        "override_skip": false,
+        "required": false,
+        "placeholder": "",
+        "show": true,
+        "name": "timeout",
+        "value": 700,
+        "display_name": "Timeout",
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": false,
+        "info": "The timeout for requests to OpenAI completion API.",
+        "title_case": false,
+        "track_in_telemetry": true,
+        "type": "int",
+        "_input_type": "IntInput"
+       }
+      },
+      "description": "Generates text using OpenAI LLMs.",
+      "icon": "OpenAI",
+      "base_classes": [
+       "LanguageModel",
+       "Message"
+      ],
+      "display_name": "OpenAI",
+      "documentation": "",
+      "minimized": false,
+      "custom_fields": {},
+      "output_types": [],
+      "pinned": false,
+      "conditional_paths": [],
+      "frozen": false,
+      "outputs": [
+       {
+        "types": [
+         "Message"
+        ],
+        "selected": "Message",
+        "name": "text_output",
+        "display_name": "Model Response",
+        "method": "text_response",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "allows_loop": false,
+        "group_outputs": false,
+        "tool_mode": true
+       },
+       {
+        "types": [
+         "LanguageModel"
+        ],
+        "selected": "LanguageModel",
+        "name": "model_output",
+        "display_name": "Language Model",
+        "method": "build_model",
+        "value": "__UNDEFINED__",
+        "cache": true,
+        "allows_loop": false,
+        "group_outputs": false,
+        "tool_mode": true
+       }
+      ],
+      "field_order": [
+       "input_value",
+       "system_message",
+       "stream",
+       "max_tokens",
+       "model_kwargs",
+       "json_mode",
+       "model_name",
+       "openai_api_base",
+       "api_key",
+       "temperature",
+       "seed",
+       "max_retries",
+       "timeout"
+      ],
+      "beta": false,
+      "legacy": false,
+      "edited": false,
+      "metadata": {
+       "keywords": [
+        "model",
+        "llm",
+        "language model",
+        "large language model"
+       ],
+       "component_class_name": "OpenAIModelComponent",
+       "module": "_lfx_ext.official.openai.openai_chat_model",
+       "model_provider_policy_mode": "standalone",
+       "model_provider_id": "openai",
+       "model_provider_display_name": "OpenAI",
+       "code_hash": "8f41a412fe07",
+       "dependencies": {
+        "total_dependencies": 3,
+        "dependencies": [
+         {
+          "name": "langchain_openai",
+          "version": "1.8.11"
+         },
+         {
+          "name": "lfx",
+          "version": "1.14.1"
+         },
+         {
+          "name": "openai",
+          "version": "2.54.0"
+         }
+        ]
+       }
+      },
+      "tool_mode": false,
+      "extension": "lfx-openai",
+      "bundle": "openai",
+      "extension_version": "0.3.0",
+      "namespaced_id": "ext:openai:OpenAIModelComponent@official",
+      "name": "OpenAIModel"
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "ChatOutput-CSXcZ",
+    "type": "genericNode",
+    "position": {
+     "x": 1800,
+     "y": 60
+    },
+    "data": {
+     "id": "ChatOutput-CSXcZ",
+     "type": "ChatOutput",
+     "node": {
+      "base_classes": [
+       "Message"
+      ],
+      "beta": false,
+      "conditional_paths": [],
+      "custom_fields": {},
+      "description": "Display a chat message in the Playground.",
+      "display_name": "Chat Output",
+      "documentation": "https://docs.langflow.org/chat-input-and-output",
+      "edited": false,
+      "field_order": [
+       "input_value",
+       "should_store_message",
+       "sender",
+       "sender_name",
+       "session_id",
+       "context_id",
+       "data_template",
+       "clean_data"
+      ],
+      "frozen": false,
+      "icon": "MessagesSquare",
+      "legacy": false,
+      "metadata": {
+       "code_hash": "0aab1c78e1dc",
+       "component_class_name": "ChatOutput",
+       "dependencies": {
+        "dependencies": [
+         {
+          "name": "orjson",
+          "version": "3.11.9"
+         },
+         {
+          "name": "fastapi",
+          "version": "0.166.0"
+         },
+         {
+          "name": "lfx",
+          "version": null
+         }
+        ],
+        "total_dependencies": 3
+       },
+       "module": "lfx.components.input_output.chat_output.ChatOutput"
+      },
+      "minimized": true,
+      "output_types": [],
+      "outputs": [
+       {
+        "allows_loop": false,
+        "cache": true,
+        "display_name": "Output Message",
+        "group_outputs": false,
+        "method": "message_response",
+        "name": "message",
+        "selected": "Message",
+        "tool_mode": true,
+        "types": [
+         "Message"
+        ],
+        "value": "__UNDEFINED__"
+       }
+      ],
+      "pinned": false,
+      "template": {
+       "_type": "Component",
+       "clean_data": {
+        "_input_type": "BoolInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Basic Clean Data",
+        "dynamic": false,
+        "info": "Whether to clean data before converting to string.",
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "clean_data",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "value": true
+       },
+       "code": {
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "fileTypes": [],
+        "file_path": "",
+        "info": "",
+        "list": false,
+        "load_from_db": false,
+        "multiline": true,
+        "name": "code",
+        "password": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "type": "code",
+        "value": "from collections.abc import Generator\nfrom typing import Any\n\nimport orjson\nfrom fastapi.encoders import jsonable_encoder\n\nfrom lfx.base.io.chat import ChatComponent\nfrom lfx.helpers.data import safe_convert\nfrom lfx.inputs.inputs import BoolInput, DropdownInput, HandleInput, MessageTextInput\nfrom lfx.schema.data import Data\nfrom lfx.schema.dataframe import DataFrame\nfrom lfx.schema.message import Message\nfrom lfx.schema.properties import Source\nfrom lfx.template.field.base import Output\nfrom lfx.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_AI,\n    MESSAGE_SENDER_USER,\n)\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"Chat Output\"\n    description = \"Display a chat message in the Playground.\"\n    documentation: str = \"https://docs.langflow.org/chat-input-and-output\"\n    icon = \"MessagesSquare\"\n    name = \"ChatOutput\"\n    minimized = True\n\n    inputs = [\n        HandleInput(\n            name=\"input_value\",\n            display_name=\"Inputs\",\n            info=\"Message to be passed as output.\",\n            input_types=[\"Data\", \"JSON\", \"DataFrame\", \"Table\", \"Message\"],\n            required=True,\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"Store Messages\",\n            info=\"Store the message in the history.\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"Sender Type\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"Type of sender.\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"Sender Name\",\n            info=\"Name of the sender.\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"Session ID\",\n            info=\"The session ID of the chat. If empty, the current session ID parameter will be used.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"context_id\",\n            display_name=\"Context ID\",\n            info=\"The context ID of the chat. Adds an extra layer to the local memory.\",\n            value=\"\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"Data Template\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.\",\n        ),\n        BoolInput(\n            name=\"clean_data\",\n            display_name=\"Basic Clean Data\",\n            value=True,\n            advanced=True,\n            info=\"Whether to clean data before converting to string.\",\n        ),\n    ]\n    outputs = [\n        Output(\n            display_name=\"Output Message\",\n            name=\"message\",\n            method=\"message_response\",\n        ),\n    ]\n\n    def _build_source(self, id_: str | None, display_name: str | None, source: str | None) -> Source:\n        source_dict = {}\n        if id_:\n            source_dict[\"id\"] = id_\n        if display_name:\n            source_dict[\"display_name\"] = display_name\n        if source:\n            # Handle case where source is a ChatOpenAI object\n            if hasattr(source, \"model_name\"):\n                source_dict[\"source\"] = source.model_name\n            elif hasattr(source, \"model\"):\n                source_dict[\"source\"] = str(source.model)\n            else:\n                source_dict[\"source\"] = str(source)\n        return Source(**source_dict)\n\n    async def message_response(self) -> Message:\n        # First convert the input to string if needed\n        text = self.convert_to_string()\n\n        # Get source properties\n        source, _, display_name, source_id = self.get_properties_from_source_component()\n\n        # Create or use existing Message object\n        if isinstance(self.input_value, Message) and not self.is_connected_to_chat_input():\n            message = self.input_value\n            # Update message properties\n            message.text = text\n            # Preserve existing session_id from the incoming message if it exists\n            existing_session_id = message.session_id\n        else:\n            message = Message(text=text)\n            existing_session_id = None\n\n        # Set message properties\n        message.sender = self.sender\n        message.sender_name = self.sender_name\n        # Preserve session_id from incoming message, or use component/graph session_id\n        message.session_id = (\n            self.session_id or existing_session_id or (self.graph.session_id if hasattr(self, \"graph\") else None) or \"\"\n        )\n        message.context_id = self.context_id\n        message.flow_id = self.graph.flow_id if hasattr(self, \"graph\") else None\n        message.properties.source = self._build_source(source_id, display_name, source)\n\n        # Store message if needed\n        if message.session_id and self.should_store_message:\n            stored_message = await self.send_message(message)\n            self.message.value = stored_message\n            message = stored_message\n\n        # Set accumulated token usage from all upstream LLM vertices.\n        # This must happen AFTER send_message() because streaming captures\n        # usage from chunks and would overwrite accumulated totals.\n        if hasattr(self, \"_vertex\") and self._vertex is not None:\n            accumulated_usage = self._vertex._accumulate_upstream_token_usage()  # noqa: SLF001\n            if accumulated_usage:\n                message.properties.usage = accumulated_usage\n                if self.should_store_message and message.get_id():\n                    message = await self._update_stored_message(message)\n                    await self._send_message_event(message, id_=message.get_id())\n\n        self.status = message\n        return message\n\n    def _serialize_data(self, data: Data) -> str:\n        \"\"\"Serialize Data object to JSON string.\"\"\"\n        # Convert data.data to JSON-serializable format\n        serializable_data = jsonable_encoder(data.data)\n        # Serialize with orjson, enabling pretty printing with indentation\n        json_bytes = orjson.dumps(serializable_data, option=orjson.OPT_INDENT_2)\n        # Convert bytes to string and wrap in Markdown code blocks\n        return \"```json\\n\" + json_bytes.decode(\"utf-8\") + \"\\n```\"\n\n    def _validate_input(self) -> None:\n        \"\"\"Validate the input data and raise ValueError if invalid.\"\"\"\n        if self.input_value is None:\n            msg = \"Input data cannot be None\"\n            raise ValueError(msg)\n        if isinstance(self.input_value, list) and not all(\n            isinstance(item, Message | Data | DataFrame | str) for item in self.input_value\n        ):\n            invalid_types = [\n                type(item).__name__\n                for item in self.input_value\n                if not isinstance(item, Message | Data | DataFrame | str)\n            ]\n            msg = f\"Expected Data or DataFrame or Message or str, got {invalid_types}\"\n            raise TypeError(msg)\n        if not isinstance(\n            self.input_value,\n            Message | Data | DataFrame | str | list | Generator | type(None),\n        ):\n            type_name = type(self.input_value).__name__\n            msg = f\"Expected Data or DataFrame or Message or str, Generator or None, got {type_name}\"\n            raise TypeError(msg)\n\n    def convert_to_string(self) -> str | Generator[Any, None, None]:\n        \"\"\"Convert input data to string with proper error handling.\"\"\"\n        self._validate_input()\n        clean_data: bool = getattr(self, \"clean_data\", False)\n        if isinstance(self.input_value, list):\n            return \"\\n\".join([safe_convert(item, clean_data=clean_data) for item in self.input_value])\n        if isinstance(self.input_value, Generator):\n            return self.input_value\n        return safe_convert(self.input_value, clean_data=clean_data)\n"
+       },
+       "context_id": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Context ID",
+        "dynamic": false,
+        "info": "The context ID of the chat. Adds an extra layer to the local memory.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "context_id",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "data_template": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Data Template",
+        "dynamic": false,
+        "info": "Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "data_template",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": "{text}"
+       },
+       "input_value": {
+        "_input_type": "HandleInput",
+        "advanced": false,
+        "api_editable": false,
+        "display_name": "Inputs",
+        "dynamic": false,
+        "info": "Message to be passed as output.",
+        "input_types": [
+         "Data",
+         "JSON",
+         "DataFrame",
+         "Table",
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "input_value",
+        "override_skip": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "other",
+        "value": ""
+       },
+       "sender": {
+        "_input_type": "DropdownInput",
+        "advanced": true,
+        "api_editable": false,
+        "combobox": false,
+        "dialog_inputs": {},
+        "display_name": "Sender Type",
+        "dynamic": false,
+        "external_options": {},
+        "info": "Type of sender.",
+        "name": "sender",
+        "options": [
+         "Machine",
+         "User"
+        ],
+        "options_metadata": [],
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "toggle": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "str",
+        "value": "Machine"
+       },
+       "sender_name": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Sender Name",
+        "dynamic": false,
+        "info": "Name of the sender.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "sender_name",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": "AI"
+       },
+       "session_id": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Session ID",
+        "dynamic": false,
+        "info": "The session ID of the chat. If empty, the current session ID parameter will be used.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "session_id",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "should_store_message": {
+        "_input_type": "BoolInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Store Messages",
+        "dynamic": false,
+        "info": "Store the message in the history.",
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "should_store_message",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "value": true
+       }
+      },
+      "tool_mode": false
+     },
+     "showNode": true
+    }
+   },
+   {
+    "id": "ChatOutput-HvKLz",
+    "type": "genericNode",
+    "position": {
+     "x": 1800,
+     "y": 540
+    },
+    "data": {
+     "id": "ChatOutput-HvKLz",
+     "type": "ChatOutput",
+     "node": {
+      "base_classes": [
+       "Message"
+      ],
+      "beta": false,
+      "conditional_paths": [],
+      "custom_fields": {},
+      "description": "Display a chat message in the Playground.",
+      "display_name": "Chat Output",
+      "documentation": "https://docs.langflow.org/chat-input-and-output",
+      "edited": false,
+      "field_order": [
+       "input_value",
+       "should_store_message",
+       "sender",
+       "sender_name",
+       "session_id",
+       "context_id",
+       "data_template",
+       "clean_data"
+      ],
+      "frozen": false,
+      "icon": "MessagesSquare",
+      "legacy": false,
+      "metadata": {
+       "code_hash": "0aab1c78e1dc",
+       "component_class_name": "ChatOutput",
+       "dependencies": {
+        "dependencies": [
+         {
+          "name": "orjson",
+          "version": "3.11.9"
+         },
+         {
+          "name": "fastapi",
+          "version": "0.166.0"
+         },
+         {
+          "name": "lfx",
+          "version": null
+         }
+        ],
+        "total_dependencies": 3
+       },
+       "module": "lfx.components.input_output.chat_output.ChatOutput"
+      },
+      "minimized": true,
+      "output_types": [],
+      "outputs": [
+       {
+        "allows_loop": false,
+        "cache": true,
+        "display_name": "Output Message",
+        "group_outputs": false,
+        "method": "message_response",
+        "name": "message",
+        "selected": "Message",
+        "tool_mode": true,
+        "types": [
+         "Message"
+        ],
+        "value": "__UNDEFINED__"
+       }
+      ],
+      "pinned": false,
+      "template": {
+       "_type": "Component",
+       "clean_data": {
+        "_input_type": "BoolInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Basic Clean Data",
+        "dynamic": false,
+        "info": "Whether to clean data before converting to string.",
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "clean_data",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "value": true
+       },
+       "code": {
+        "advanced": true,
+        "api_editable": false,
+        "dynamic": true,
+        "fileTypes": [],
+        "file_path": "",
+        "info": "",
+        "list": false,
+        "load_from_db": false,
+        "multiline": true,
+        "name": "code",
+        "password": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "type": "code",
+        "value": "from collections.abc import Generator\nfrom typing import Any\n\nimport orjson\nfrom fastapi.encoders import jsonable_encoder\n\nfrom lfx.base.io.chat import ChatComponent\nfrom lfx.helpers.data import safe_convert\nfrom lfx.inputs.inputs import BoolInput, DropdownInput, HandleInput, MessageTextInput\nfrom lfx.schema.data import Data\nfrom lfx.schema.dataframe import DataFrame\nfrom lfx.schema.message import Message\nfrom lfx.schema.properties import Source\nfrom lfx.template.field.base import Output\nfrom lfx.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_AI,\n    MESSAGE_SENDER_USER,\n)\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"Chat Output\"\n    description = \"Display a chat message in the Playground.\"\n    documentation: str = \"https://docs.langflow.org/chat-input-and-output\"\n    icon = \"MessagesSquare\"\n    name = \"ChatOutput\"\n    minimized = True\n\n    inputs = [\n        HandleInput(\n            name=\"input_value\",\n            display_name=\"Inputs\",\n            info=\"Message to be passed as output.\",\n            input_types=[\"Data\", \"JSON\", \"DataFrame\", \"Table\", \"Message\"],\n            required=True,\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"Store Messages\",\n            info=\"Store the message in the history.\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"Sender Type\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"Type of sender.\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"Sender Name\",\n            info=\"Name of the sender.\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"Session ID\",\n            info=\"The session ID of the chat. If empty, the current session ID parameter will be used.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"context_id\",\n            display_name=\"Context ID\",\n            info=\"The context ID of the chat. Adds an extra layer to the local memory.\",\n            value=\"\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"Data Template\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.\",\n        ),\n        BoolInput(\n            name=\"clean_data\",\n            display_name=\"Basic Clean Data\",\n            value=True,\n            advanced=True,\n            info=\"Whether to clean data before converting to string.\",\n        ),\n    ]\n    outputs = [\n        Output(\n            display_name=\"Output Message\",\n            name=\"message\",\n            method=\"message_response\",\n        ),\n    ]\n\n    def _build_source(self, id_: str | None, display_name: str | None, source: str | None) -> Source:\n        source_dict = {}\n        if id_:\n            source_dict[\"id\"] = id_\n        if display_name:\n            source_dict[\"display_name\"] = display_name\n        if source:\n            # Handle case where source is a ChatOpenAI object\n            if hasattr(source, \"model_name\"):\n                source_dict[\"source\"] = source.model_name\n            elif hasattr(source, \"model\"):\n                source_dict[\"source\"] = str(source.model)\n            else:\n                source_dict[\"source\"] = str(source)\n        return Source(**source_dict)\n\n    async def message_response(self) -> Message:\n        # First convert the input to string if needed\n        text = self.convert_to_string()\n\n        # Get source properties\n        source, _, display_name, source_id = self.get_properties_from_source_component()\n\n        # Create or use existing Message object\n        if isinstance(self.input_value, Message) and not self.is_connected_to_chat_input():\n            message = self.input_value\n            # Update message properties\n            message.text = text\n            # Preserve existing session_id from the incoming message if it exists\n            existing_session_id = message.session_id\n        else:\n            message = Message(text=text)\n            existing_session_id = None\n\n        # Set message properties\n        message.sender = self.sender\n        message.sender_name = self.sender_name\n        # Preserve session_id from incoming message, or use component/graph session_id\n        message.session_id = (\n            self.session_id or existing_session_id or (self.graph.session_id if hasattr(self, \"graph\") else None) or \"\"\n        )\n        message.context_id = self.context_id\n        message.flow_id = self.graph.flow_id if hasattr(self, \"graph\") else None\n        message.properties.source = self._build_source(source_id, display_name, source)\n\n        # Store message if needed\n        if message.session_id and self.should_store_message:\n            stored_message = await self.send_message(message)\n            self.message.value = stored_message\n            message = stored_message\n\n        # Set accumulated token usage from all upstream LLM vertices.\n        # This must happen AFTER send_message() because streaming captures\n        # usage from chunks and would overwrite accumulated totals.\n        if hasattr(self, \"_vertex\") and self._vertex is not None:\n            accumulated_usage = self._vertex._accumulate_upstream_token_usage()  # noqa: SLF001\n            if accumulated_usage:\n                message.properties.usage = accumulated_usage\n                if self.should_store_message and message.get_id():\n                    message = await self._update_stored_message(message)\n                    await self._send_message_event(message, id_=message.get_id())\n\n        self.status = message\n        return message\n\n    def _serialize_data(self, data: Data) -> str:\n        \"\"\"Serialize Data object to JSON string.\"\"\"\n        # Convert data.data to JSON-serializable format\n        serializable_data = jsonable_encoder(data.data)\n        # Serialize with orjson, enabling pretty printing with indentation\n        json_bytes = orjson.dumps(serializable_data, option=orjson.OPT_INDENT_2)\n        # Convert bytes to string and wrap in Markdown code blocks\n        return \"```json\\n\" + json_bytes.decode(\"utf-8\") + \"\\n```\"\n\n    def _validate_input(self) -> None:\n        \"\"\"Validate the input data and raise ValueError if invalid.\"\"\"\n        if self.input_value is None:\n            msg = \"Input data cannot be None\"\n            raise ValueError(msg)\n        if isinstance(self.input_value, list) and not all(\n            isinstance(item, Message | Data | DataFrame | str) for item in self.input_value\n        ):\n            invalid_types = [\n                type(item).__name__\n                for item in self.input_value\n                if not isinstance(item, Message | Data | DataFrame | str)\n            ]\n            msg = f\"Expected Data or DataFrame or Message or str, got {invalid_types}\"\n            raise TypeError(msg)\n        if not isinstance(\n            self.input_value,\n            Message | Data | DataFrame | str | list | Generator | type(None),\n        ):\n            type_name = type(self.input_value).__name__\n            msg = f\"Expected Data or DataFrame or Message or str, Generator or None, got {type_name}\"\n            raise TypeError(msg)\n\n    def convert_to_string(self) -> str | Generator[Any, None, None]:\n        \"\"\"Convert input data to string with proper error handling.\"\"\"\n        self._validate_input()\n        clean_data: bool = getattr(self, \"clean_data\", False)\n        if isinstance(self.input_value, list):\n            return \"\\n\".join([safe_convert(item, clean_data=clean_data) for item in self.input_value])\n        if isinstance(self.input_value, Generator):\n            return self.input_value\n        return safe_convert(self.input_value, clean_data=clean_data)\n"
+       },
+       "context_id": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Context ID",
+        "dynamic": false,
+        "info": "The context ID of the chat. Adds an extra layer to the local memory.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "context_id",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "data_template": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Data Template",
+        "dynamic": false,
+        "info": "Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "data_template",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": "{text}"
+       },
+       "input_value": {
+        "_input_type": "HandleInput",
+        "advanced": false,
+        "api_editable": false,
+        "display_name": "Inputs",
+        "dynamic": false,
+        "info": "Message to be passed as output.",
+        "input_types": [
+         "Data",
+         "JSON",
+         "DataFrame",
+         "Table",
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "input_value",
+        "override_skip": false,
+        "placeholder": "",
+        "required": true,
+        "show": true,
+        "title_case": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "other",
+        "value": ""
+       },
+       "sender": {
+        "_input_type": "DropdownInput",
+        "advanced": true,
+        "api_editable": false,
+        "combobox": false,
+        "dialog_inputs": {},
+        "display_name": "Sender Type",
+        "dynamic": false,
+        "external_options": {},
+        "info": "Type of sender.",
+        "name": "sender",
+        "options": [
+         "Machine",
+         "User"
+        ],
+        "options_metadata": [],
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "toggle": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "str",
+        "value": "Machine"
+       },
+       "sender_name": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Sender Name",
+        "dynamic": false,
+        "info": "Name of the sender.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "sender_name",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": "AI"
+       },
+       "session_id": {
+        "_input_type": "MessageTextInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Session ID",
+        "dynamic": false,
+        "info": "The session ID of the chat. If empty, the current session ID parameter will be used.",
+        "input_types": [
+         "Message"
+        ],
+        "list": false,
+        "list_add_label": "Add More",
+        "load_from_db": false,
+        "name": "session_id",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_input": true,
+        "trace_as_metadata": true,
+        "track_in_telemetry": false,
+        "type": "str",
+        "value": ""
+       },
+       "should_store_message": {
+        "_input_type": "BoolInput",
+        "advanced": true,
+        "api_editable": false,
+        "display_name": "Store Messages",
+        "dynamic": false,
+        "info": "Store the message in the history.",
+        "list": false,
+        "list_add_label": "Add More",
+        "name": "should_store_message",
+        "override_skip": false,
+        "placeholder": "",
+        "required": false,
+        "show": true,
+        "title_case": false,
+        "tool_mode": false,
+        "trace_as_metadata": true,
+        "track_in_telemetry": true,
+        "type": "bool",
+        "value": true
+       }
+      },
+      "tool_mode": false
+     },
+     "showNode": true
+    }
+   }
+  ],
+  "edges": [
+   {
+    "source": "ChatInput-qBWdw",
+    "target": "CustomComponent-BkLhq",
+    "sourceHandle": "{œdataTypeœ:œChatInputœ,œidœ:œChatInput-qBWdwœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œreq_idœ,œidœ:œCustomComponent-BkLhqœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "ChatInput",
+      "id": "ChatInput-qBWdw",
+      "name": "message",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "req_id",
+      "id": "CustomComponent-BkLhq",
+      "inputTypes": [
+       "Message"
+      ],
+      "type": "str"
+     }
+    },
+    "id": "xy-edge__ChatInput-qBWdw{œdataTypeœ:œChatInputœ,œidœ:œChatInput-qBWdwœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}-CustomComponent-BkLhq{œfieldNameœ:œreq_idœ,œidœ:œCustomComponent-BkLhqœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+   },
+   {
+    "source": "CustomComponent-BkLhq",
+    "target": "ConditionalRouter-IFoMV",
+    "sourceHandle": "{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-BkLhqœ,œnameœ:œroutedœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-IFoMVœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "CustomComponent",
+      "id": "CustomComponent-BkLhq",
+      "name": "routed",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "input_text",
+      "id": "ConditionalRouter-IFoMV",
+      "inputTypes": [
+       "Message"
+      ],
+      "type": "str"
+     }
+    },
+    "id": "xy-edge__CustomComponent-BkLhq{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-BkLhqœ,œnameœ:œroutedœ,œoutput_typesœ:[œMessageœ]}-ConditionalRouter-IFoMV{œfieldNameœ:œinput_textœ,œidœ:œConditionalRouter-IFoMVœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+   },
+   {
+    "source": "ConditionalRouter-IFoMV",
+    "target": "CustomComponent-qreLx",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-IFoMVœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œroutedœ,œidœ:œCustomComponent-qreLxœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "ConditionalRouter",
+      "id": "ConditionalRouter-IFoMV",
+      "name": "true_result",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "routed",
+      "id": "CustomComponent-qreLx",
+      "inputTypes": [
+       "Message"
+      ],
+      "type": "str"
+     }
+    },
+    "id": "xy-edge__ConditionalRouter-IFoMV{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-IFoMVœ,œnameœ:œtrue_resultœ,œoutput_typesœ:[œMessageœ]}-CustomComponent-qreLx{œfieldNameœ:œroutedœ,œidœ:œCustomComponent-qreLxœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+   },
+   {
+    "source": "ConditionalRouter-IFoMV",
+    "target": "CustomComponent-EADQB",
+    "sourceHandle": "{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-IFoMVœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œroutedœ,œidœ:œCustomComponent-EADQBœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "ConditionalRouter",
+      "id": "ConditionalRouter-IFoMV",
+      "name": "false_result",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "routed",
+      "id": "CustomComponent-EADQB",
+      "inputTypes": [
+       "Message"
+      ],
+      "type": "str"
+     }
+    },
+    "id": "xy-edge__ConditionalRouter-IFoMV{œdataTypeœ:œConditionalRouterœ,œidœ:œConditionalRouter-IFoMVœ,œnameœ:œfalse_resultœ,œoutput_typesœ:[œMessageœ]}-CustomComponent-EADQB{œfieldNameœ:œroutedœ,œidœ:œCustomComponent-EADQBœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+   },
+   {
+    "source": "CustomComponent-qreLx",
+    "target": "ChatOllamaComponent-LaGRk",
+    "sourceHandle": "{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-qreLxœ,œnameœ:œtextœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOllamaComponent-LaGRkœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "CustomComponent",
+      "id": "CustomComponent-qreLx",
+      "name": "text",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "input_value",
+      "id": "ChatOllamaComponent-LaGRk",
+      "inputTypes": [
+       "Message"
+      ],
+      "type": "str"
+     }
+    },
+    "id": "xy-edge__CustomComponent-qreLx{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-qreLxœ,œnameœ:œtextœ,œoutput_typesœ:[œMessageœ]}-ChatOllamaComponent-LaGRk{œfieldNameœ:œinput_valueœ,œidœ:œChatOllamaComponent-LaGRkœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+   },
+   {
+    "source": "CustomComponent-EADQB",
+    "target": "OpenAIModelComponent-taIla",
+    "sourceHandle": "{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-EADQBœ,œnameœ:œtextœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œOpenAIModelComponent-taIlaœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "CustomComponent",
+      "id": "CustomComponent-EADQB",
+      "name": "text",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "input_value",
+      "id": "OpenAIModelComponent-taIla",
+      "inputTypes": [
+       "Message"
+      ],
+      "type": "str"
+     }
+    },
+    "id": "xy-edge__CustomComponent-EADQB{œdataTypeœ:œCustomComponentœ,œidœ:œCustomComponent-EADQBœ,œnameœ:œtextœ,œoutput_typesœ:[œMessageœ]}-OpenAIModelComponent-taIla{œfieldNameœ:œinput_valueœ,œidœ:œOpenAIModelComponent-taIlaœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}"
+   },
+   {
+    "source": "ChatOllamaComponent-LaGRk",
+    "target": "ChatOutput-CSXcZ",
+    "sourceHandle": "{œdataTypeœ:œext:ollama:ChatOllamaComponent@officialœ,œidœ:œChatOllamaComponent-LaGRkœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-CSXcZœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "ext:ollama:ChatOllamaComponent@official",
+      "id": "ChatOllamaComponent-LaGRk",
+      "name": "text_output",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "input_value",
+      "id": "ChatOutput-CSXcZ",
+      "inputTypes": [
+       "Data",
+       "JSON",
+       "DataFrame",
+       "Table",
+       "Message"
+      ],
+      "type": "other"
+     }
+    },
+    "id": "xy-edge__ChatOllamaComponent-LaGRk{œdataTypeœ:œext:ollama:ChatOllamaComponent@officialœ,œidœ:œChatOllamaComponent-LaGRkœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-CSXcZ{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-CSXcZœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+   },
+   {
+    "source": "OpenAIModelComponent-taIla",
+    "target": "ChatOutput-HvKLz",
+    "sourceHandle": "{œdataTypeœ:œext:openai:OpenAIModelComponent@officialœ,œidœ:œOpenAIModelComponent-taIlaœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}",
+    "targetHandle": "{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-HvKLzœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}",
+    "data": {
+     "sourceHandle": {
+      "dataType": "ext:openai:OpenAIModelComponent@official",
+      "id": "OpenAIModelComponent-taIla",
+      "name": "text_output",
+      "output_types": [
+       "Message"
+      ]
+     },
+     "targetHandle": {
+      "fieldName": "input_value",
+      "id": "ChatOutput-HvKLz",
+      "inputTypes": [
+       "Data",
+       "JSON",
+       "DataFrame",
+       "Table",
+       "Message"
+      ],
+      "type": "other"
+     }
+    },
+    "id": "xy-edge__OpenAIModelComponent-taIla{œdataTypeœ:œext:openai:OpenAIModelComponent@officialœ,œidœ:œOpenAIModelComponent-taIlaœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}-ChatOutput-HvKLz{œfieldNameœ:œinput_valueœ,œidœ:œChatOutput-HvKLzœ,œinputTypesœ:[œDataœ,œJSONœ,œDataFrameœ,œTableœ,œMessageœ],œtypeœ:œotherœ}"
+   }
+  ],
+  "viewport": {
+   "x": 0,
+   "y": 0,
+   "zoom": 0.8
+  }
+ }
+}

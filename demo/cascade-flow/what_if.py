@@ -1,10 +1,10 @@
-"""選修 E11：IF/ELSE 的比較符號差一個「=」，Dify 版和 Python 版會差幾張？
+"""選修 E11：IF/ELSE 的比較符號差一個「=」，流程版和 Python 版會差幾張？
 
 把 workflow.json 的 gate 節點，LOW 用 < 或 ≤、HIGH 用 ≥ 或 >，
 四種組合各跑一次 5 張圖，和 Python 版（compare.py 的 decide）比對；
 最後再試：兩個條件對調順序，結果會不會變。
 【模擬】資料是 five.csv 的合成值。只用標準函式庫。在 repo 根目錄執行：
-    python demo/cascade-dify/what_if.py
+    python demo/cascade-flow/what_if.py
 """
 
 import copy
