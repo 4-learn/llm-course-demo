@@ -1,10 +1,11 @@
-"""第 14 講：用 MLX-LM 在 Apple Silicon Mac 重現本機 LoRA。"""
+"""第 14 講：用 MLX-LM 在 Apple Silicon Mac 重現本機微調——LoRA 和全量微調各跑一次。"""
 
 import argparse
 import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -59,32 +60,34 @@ def fetch(work):
     print(f"模型已存到 {model}")
 
 
-def train(work):
-    adapter = work / "adapter"
+def train(work, full=False):
+    # full=True：全量微調（改整個模型的權重）；其他設定和 LoRA 完全相同，才比得出差別
+    adapter = work / ("full" if full else "adapter")
     if adapter.exists():
-        raise SystemExit(f"{adapter} 已存在。請保留或移走舊 adapter，再重跑 train；此程式不覆寫。")
+        raise SystemExit(f"{adapter} 已存在。請保留或移走舊結果，再重跑；此程式不覆寫。")
     args = [
         "--model", str(work / "model"), "--data", str(DATA),
-        "--train", "--fine-tune-type", "lora", "--mask-prompt",
-        "--iters", "360", "--num-layers", "8", "--batch-size", "3",
+        "--train", "--fine-tune-type", "full" if full else "lora", "--mask-prompt",
+        "--iters", "360", "--num-layers", "-1" if full else "8", "--batch-size", "3",
         "--learning-rate", "0.0001", "--max-seq-length", "128",
         "--steps-per-report", "60", "--steps-per-eval", "120",
         "--val-batches", "-1", "--save-every", "360", "--seed", "42",
         "--adapter-path", str(adapter),
     ]
     cli = Path(sys.executable).with_name("mlx_lm.lora")
+    start = time.time()
     subprocess.run([str(cli), *args], check=True)
     weights = adapter / "adapters.safetensors"
-    print(f"adapter：{weights.name}（{weights.stat().st_size:,} bytes）")
+    print(f"訓練約 {time.time() - start:.0f} 秒；產物 {weights.name}（{weights.stat().st_size:,} bytes）")
 
 
-def evaluate(work, rows, with_adapter=False):
+def evaluate(work, rows, with_adapter=None):
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_sampler
 
-    adapter = str(work / "adapter") if with_adapter else None
+    adapter = str(work / with_adapter) if with_adapter else None
     model, tokenizer = load(str(work / "model"), adapter_path=adapter)
-    print("載入 adapter" if with_adapter else "原模型（基線）")
+    print({"adapter": "載入 LoRA adapter", "full": "載入全量微調的權重"}.get(with_adapter, "原模型（基線）"))
     correct = 0
     for user, expected in rows:
         # 只傳 user；assistant 的標準答案只在評分時使用。
@@ -98,7 +101,8 @@ def evaluate(work, rows, with_adapter=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["check", "download", "base", "train", "adapter"])
+    parser.add_argument("step", choices=["check", "download", "base", "train", "adapter",
+                                         "train-full", "full"])
     parser.add_argument("--work", type=Path, default=Path(".lora14"))
     args = parser.parse_args()
     work = args.work.resolve()
@@ -113,12 +117,13 @@ def main():
     if not (work / "model" / "config.json").is_file():
         parser.error("找不到本機模型，請先執行 download（同一個 --work）。")
     os.environ["HF_HUB_OFFLINE"] = "1"
-    if args.step == "train":
-        train(work)
-    else:
-        if args.step == "adapter" and not (work / "adapter" / "adapters.safetensors").is_file():
-            parser.error("找不到 adapter，請先執行 train（同一個 --work）。")
-        evaluate(work, rows["test"], with_adapter=args.step == "adapter")
+    if args.step in ("train", "train-full"):
+        train(work, full=args.step == "train-full")
+        return
+    folder = {"adapter": "adapter", "full": "full"}.get(args.step)
+    if folder and not (work / folder / "adapters.safetensors").is_file():
+        parser.error(f"找不到 {folder}/，請先執行 {'train' if folder == 'adapter' else 'train-full'}（同一個 --work）。")
+    evaluate(work, rows["test"], with_adapter=folder)
 
 
 if __name__ == "__main__":
