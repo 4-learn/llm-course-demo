@@ -55,6 +55,18 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 
 第 18 講先開 `python -m uvicorn --app-dir demo/safe-tool order_service:app --port 8018`（需 `fastapi==0.128.0`、`uvicorn==0.40.0`）；第 24 講先開 `python demo/http-get/fake_service.py`（8024）。
 
+## 把流程當 MCP 工具（第 18 講）
+
+Projects → **MCP Server** 分頁 → **Edit Tools** 勾選流程、改工具名稱與說明；**Auth** 選 API Key；**JSON** 分頁複製網址（結尾 `/streamable`）。
+
+```bash
+pip install "mcp==2.4.0"
+export LANGFLOW_API_KEY=sk-...
+python demo/langflow/mcp_client.py http://127.0.0.1:7860/api/v1/mcp/project/<專案ID>/streamable
+```
+
+【實測】2026-12-19，4-learn，Langflow 1.14.1、mcp 2.4.0：`l16_rule_table` 設成工具 `route_customer_question`，`list_tools` 列出 1 個工具，三句呼叫結果和 Playground 相同；沒帶金鑰 HTTP 401、帶金鑰 200。
+
 ## 自動檢查（不呼叫模型的 7 個流程）
 
 ```bash
