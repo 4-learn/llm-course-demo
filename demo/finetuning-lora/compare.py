@@ -1,0 +1,85 @@
+"""第 14 講對照：同一個小模型、同 6 題，用「提示詞」「RAG」「LoRA」各做一次。
+
+① 提示詞：把館內代碼表直接寫進提示詞
+② RAG：從 24 筆訓練資料找最像的 3 筆，當範例放進提示詞（找法用字元重疊，不用 API）
+③ LoRA：用 run.py train 練好的 adapter，提示詞什麼都不給
+需要先跑過 run.py download 和 run.py train（同一個 --work）。在 repo 根目錄執行：
+    python demo/finetuning-lora/compare.py
+對照組：換成第 13 講 Ollama 上較大的模型，只比「不給提示／提示詞／RAG」（不能掛 adapter）：
+    python demo/finetuning-lora/compare.py --ollama qwen3:4b-instruct
+"""
+import argparse
+import json
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RULES = "館內代碼表：要借書、借出 → LIB-A；要還書、歸還 → LIB-B；書被借走、要預約或排隊等書 → LIB-C。"
+
+
+def rows(split):
+    out = []
+    for line in (HERE / "data" / f"{split}.jsonl").read_text(encoding="utf-8").splitlines():
+        user, answer = json.loads(line)["messages"]
+        out.append((user["content"], answer["content"]))
+    return out
+
+
+def overlap(a, b):  # 兩句共有幾個不同的字（照抄就好）
+    return len(set(a) & set(b))
+
+
+def build(method, question, train):
+    if method == "提示詞":
+        return f"{RULES}\n{question}"
+    if method == "RAG":
+        near = sorted(train, key=lambda t: overlap(t[0], question), reverse=True)[:3]
+        shots = "\n".join(f"留言：{q.splitlines()[-1]}\n代碼：{a}" for q, a in near)
+        return f"參考下面幾筆已分類的留言，只回代碼。\n{shots}\n{question}"
+    return question  # LoRA：什麼都不加
+
+
+def ollama(model, test, train):
+    import urllib.request
+    for method in ("不給提示", "提示詞", "RAG"):
+        ok, t0 = 0, time.time()
+        for question, expected in test:
+            content = question if method == "不給提示" else build(method, question, train)
+            body = json.dumps({"model": model, "stream": False, "options": {"temperature": 0},
+                               "messages": [{"role": "user", "content": content}]}).encode()
+            req = urllib.request.Request("http://127.0.0.1:11434/api/chat", body,
+                                         {"Content-Type": "application/json"})
+            got = json.load(urllib.request.urlopen(req, timeout=120))["message"]["content"].strip()
+            ok += got == expected
+        print(f"{model}｜{method:<4}｜{ok}/{len(test)}｜6 題共 {time.time() - t0:.1f} 秒")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--work", type=Path, default=Path(".lora14"))
+    parser.add_argument("--ollama", help="改用 Ollama 上的模型（例如 qwen3:4b-instruct）")
+    args = parser.parse_args()
+    train, test = rows("train"), rows("test")
+    if args.ollama:
+        ollama(args.ollama, test, train)
+        return
+    from mlx_lm import generate, load
+    from mlx_lm.sample_utils import make_sampler
+
+    work = args.work.resolve()
+    base = load(str(work / "model"))
+    tuned = load(str(work / "model"), adapter_path=str(work / "adapter"))
+    for method, (model, tok) in (("提示詞", base), ("RAG", base), ("LoRA", tuned)):
+        ok, chars, t0 = 0, 0, time.time()
+        for question, expected in test:
+            content = build(method, question, train)
+            chars += len(content)
+            prompt = tok.apply_chat_template([{"role": "user", "content": content}],
+                                             tokenize=False, add_generation_prompt=True)
+            got = generate(model, tok, prompt=prompt, max_tokens=16, sampler=make_sampler(temp=0)).strip()
+            ok += got == expected
+        print(f"{method:<4}｜{ok}/{len(test)}｜提示詞平均 {chars // len(test)} 字｜6 題共 {time.time() - t0:.1f} 秒")
+
+
+if __name__ == "__main__":
+    main()

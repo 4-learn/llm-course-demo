@@ -1,4 +1,4 @@
-# 第 14 講：在 Mac 上實作 LoRA 微調
+# 第 14 講：在 Mac 上實作微調——全量微調與 LoRA
 
 將合成的圖書館櫃台留言分到三類：`LIB-A` 借書、`LIB-B` 還書、`LIB-C` 預約。這組代碼是虛構的館內規則，不在提示詞中公布。目標是觀察小模型有沒有從範例學到這組規則，不是測試通用分類能力。
 
@@ -22,6 +22,9 @@ python demo/finetuning-lora/run.py download
 python demo/finetuning-lora/run.py base
 python demo/finetuning-lora/run.py train
 python demo/finetuning-lora/run.py adapter
+python demo/finetuning-lora/run.py train-full   # 全量微調：同資料、同步數，改整個模型
+python demo/finetuning-lora/run.py full
+python demo/finetuning-lora/compare.py          # 同一任務：提示詞、RAG、LoRA 各做一次
 ```
 
 - `check`：驗證 JSONL、角色、代碼與筆數，用集合拒絕三份資料之間完全相同的題目。`train` 24 筆用來學習，`valid` 3 筆供訓練過程觀察，`test` 6 筆只用來比較前後，不用來調設定。無需裝 MLX 即可跑 `check`。
@@ -29,9 +32,32 @@ python demo/finetuning-lora/run.py adapter
 - `base`：先用原模型考 6 題。程式只把 `user` 訊息給模型，`assistant` 標準答案只用於評分。
 - `train`：用 MLX-LM 跑 360 步，凍結基礎權重，將 LoRA 產物寫到 `.lora14/adapter/`。`adapters.safetensors` 是權重，`adapter_config.json` 是載入它需要的設定；保留整個目錄。若要重跑，可把原 `adapter/` 改名備份再跑 `train`（不需再次下載模型）。
 - `adapter`：用同一基礎模型加上 adapter，以相同題目、提示詞和生成設定再考一次。
+- `train-full`／`full`：全量微調（`--fine-tune-type full`，所有層）。其他設定和 LoRA 相同，產物寫到 `.lora14/full/`（約 716 MB）。
+- `compare.py`：同 6 題、同一個 0.5B 模型，分別用「代碼表寫進提示詞」「找最像的 3 筆訓練資料當範例（RAG）」「LoRA adapter」回答；加 `--ollama qwen3:4b-instruct` 改用第 13 講較大的模型比提示詞和 RAG。
 
 ## 3. 看結果
 
 2026-12-18 在上述 Mac 用正式 demo 重跑：訓練指令約 38 秒（不含安裝與下載）；可訓練參數約 0.297%；adapter 權重 5,877,296 bytes。比較以去除頭尾空白後的代碼完全相符計分：原模型 **0/6**，載入 adapter **6/6**。
+
+### 全量微調 vs. LoRA（2026-12-19，同一台 Mac、同資料、同 360 步、同學習率 1e-4）
+
+| | LoRA | 全量微調 |
+| --- | --- | --- |
+| 可訓練參數 | 1.466M（0.297%） | 357.9M（72.4%；MLX-LM 的 full 不含詞嵌入表） |
+| 訓練時間 | 約 36 秒 | 約 66 秒 |
+| 峰值記憶體（`/usr/bin/time -l`） | 約 0.71 GB | 約 1.13～1.28 GB |
+| 產物 | 5,877,296 bytes | 715,826,432 bytes |
+| 6 題重考 | **6/6** | **2/6**（6 題全回 LIB-C） |
+
+全量微調另試學習率 1e-5、2e-5（以 `valid` 選設定）：`valid` 都只有 1/3、`test` 3/6。24 筆資料要改 3.6 億個參數，太容易把模型練歪；LoRA 只動一小塊，在少量資料時反而穩。這是本資料、本設定的結果，不代表全量微調一定比較差。
+
+### 同一任務三種做法（`compare.py`，2026-12-19）
+
+| 模型 | 不給提示 | 代碼表寫進提示詞 | RAG（3 筆範例） | LoRA |
+| --- | --- | --- | --- | --- |
+| Qwen2.5-0.5B（MLX） | 0/6 | 3/6 | 2/6 | **6/6** |
+| qwen3:4b-instruct（Ollama） | 0/6 | **6/6** | 5/6 | 無法掛 adapter |
+
+小模型記不住寫在提示詞裡的規則，微調才補得起來；換成大一點的模型，直接把規則寫進提示詞就 6/6，不必訓練。先試提示詞和 RAG，不夠才微調。
 
 這是少量合成資料、特定模型及設定的結果，不代表微調一定有效、能提升通用能力，或比在提示詞中直接列出代碼表更合適。若改過訓練設定，請在 `valid` 上觀察；不要反覆用 `test` 選設定。注意：這組資料檢查只能找出完全相同的題目，無法找出所有語意近似的題目。

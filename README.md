@@ -27,6 +27,7 @@ cp .env.example .env      # Windows：copy .env.example .env
 | `demo/first-llm-api/hello_llm.py` | 第一次呼叫 LLM API（需要 `.env`） |
 | `demo/rag-retrieval/embedding_api.py` | 用 embedding API 取得向量（需要 `.env`） |
 | [`demo/finetuning-lora/`](demo/finetuning-lora/) | 第 14 講：Apple Silicon Mac 本機 LoRA、載入 adapter 與留出題重測（不需 `.env`） |
+| [`demo/rag-pipeline/`](demo/rag-pipeline/) | 完整 RAG：切段、向量索引、檢索評估（12 題）、附來源回答 |
 | [`demo/langflow/`](demo/langflow/) | 第 16～26 講、選修 E11～E12 的 Langflow 流程匯出檔與自動檢查（Langflow 1.14.1 實測） |
 | `.env.example` | 免費線、付費線設定範本 |
 
