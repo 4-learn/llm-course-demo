@@ -1,5 +1,5 @@
 # 實測：Apple Silicon、macOS 27.0.1、Python 3.13.7。
-# 與課程原本的 requirements.txt 分開安裝。
+# 裝在課程同一個 .venv（先裝 repo 根目錄的 requirements.txt）；只有 Apple Silicon Mac 能裝 MLX。
 mlx==0.33.0
 mlx-lm==0.32.2
 transformers==5.27.1
