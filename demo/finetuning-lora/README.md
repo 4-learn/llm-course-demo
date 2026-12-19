@@ -4,12 +4,11 @@
 
 ## 1. 準備環境
 
-以下指令在 repo 根目錄執行。教師示範環境：Apple M4 Pro／24 GB、macOS 27.0.1、Python 3.13.7。其他 Mac 版本、Windows 與 Linux 未驗證此固定套件組合。不能安裝 MLX 的學員，仍可用一般 Python 跑資料檢查，再跟著教師觀察訓練和重測結果。
+以下指令在 repo 根目錄執行。教師示範環境：Apple M4 Pro／24 GB、macOS 27.0.1、Python 3.13.7。2026-12-19 在同一個 `.venv` 裝好課程 `requirements.txt` 再裝本檔套件，`pip check` 無衝突，`check`→`adapter` 全流程 0/6 → 6/6。其他 Mac 版本、Windows 與 Linux 未驗證此固定套件組合。不能安裝 MLX 的學員，仍可用一般 Python 跑資料檢查，再跟著教師觀察訓練和重測結果。
 
 ```bash
-python3.13 -m venv .venv-lora
-source .venv-lora/bin/activate
-python -m pip install -r demo/finetuning-lora/requirements.txt
+source .venv/bin/activate                              # 沿用課程第一講建立的 .venv
+pip install -r demo/finetuning-lora/requirements.txt   # 只多裝 MLX 這幾個套件
 ```
 
 此範例不用 API key、不需 Ollama。安裝套件及下載公開模型需要網路；訓練與評估使用已下載的本機權重，不呼叫模型 API。模型權重約 988 MB，另需安裝套件和存放訓練產物的空間。
