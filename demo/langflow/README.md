@@ -36,22 +36,22 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 
 ## 流程清單
 
-| 檔案 | 講次 | 主要元件 | 對照的 Python 範例 |
-| --- | --- | --- | --- |
-| `l16_rule_table.json` | 16 | If-Else ×2 | `demo/workflow-graph/route_table.py` |
-| `l17_agent_tool.json` | 17 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
-| `l18_agent_api.json` | 18 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
-| `l19_rag_sources.json` | 19 | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
-| `l20_split_nodes.json` | 20 | 自訂元件 normalize → If-Else ×3 | `demo/split-workflow-steps/nodes.py` |
-| `l21_smart_router.json` | 21 | Smart Router（開 Include Else Output） | `demo/question-routing/llm_route.py` |
-| `l22_loop.json` | 22 | Loop | `demo/iterate-subquestions/iterate_check.py` |
-| `l23_structured_output.json` | 23 | Structured Output → 驗證＋模板 | `demo/template-transform/validate_render.py` |
-| `l24_api_request.json` | 24 | 內建 API Request | `demo/http-get/fetch_event.py` |
-| `l25_aggregate.json` | 25 | 兩條分支 → 聚合 | `demo/aggregate-branches/merge_contract.py` |
-| `l26_chat_entry.json` | 26 | 對話入口＋Playground | `demo/chat-routing/chat_reply.py` |
-| `e11_cascade.json`／`e11_cascade_gt_bug.json` | 選修 E11 | If-Else 級聯（≥ 與故意寫錯的 >） | `demo/cascade-flow/compare.py`、`what_if.py` |
-| `e12_cloud_local.json` | 選修 E12 | If-Else → Ollama／OpenAI 元件 | `demo/cloud-local-split/route.py` |
-| `smoke_nvidia.json` | — | OpenAI 元件接 NVIDIA 冒煙測試 | — |
+| 檔案 | Langflow 裡的名稱 | 講次 | 主要元件 | 對照的 Python 範例 |
+| --- | --- | --- | --- | --- |
+| `l16_rule_table.json` | L16 規則表分流 | 16 | If-Else ×2 | `demo/workflow-graph/route_table.py` |
+| `l17_agent_tool.json` | L17 Agent＋查證工具 | 17 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
+| `l18_agent_api.json` | L18 Agent 呼叫自己的 API | 18 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
+| `l19_rag_sources.json` | L19 知識庫 RAG（附來源） | 19 | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
+| `l20_split_nodes.json` | L20 拆節點：清理→分類 | 20 | 自訂元件 normalize → If-Else ×3 | `demo/split-workflow-steps/nodes.py` |
+| `l21_smart_router.json` | L21 Smart Router：模型分類 | 21 | Smart Router（開 Include Else Output） | `demo/question-routing/llm_route.py` |
+| `l22_loop.json` | L22 Loop：逐項處理子問題 | 22 | Loop | `demo/iterate-subquestions/iterate_check.py` |
+| `l23_structured_output.json` | L23 抽資料物件＋驗證＋模板 | 23 | Structured Output → 驗證＋模板 | `demo/template-transform/validate_render.py` |
+| `l24_api_request.json` | L24 API Request＋檢查 | 24 | 內建 API Request | `demo/http-get/fetch_event.py` |
+| `l25_aggregate.json` | L25 兩條分支聚合 | 25 | 兩條分支 → 聚合 | `demo/aggregate-branches/merge_contract.py` |
+| `l26_chat_entry.json` | L26 對話入口 | 26 | 對話入口＋Playground | `demo/chat-routing/chat_reply.py` |
+| `e11_cascade.json`／`e11_cascade_gt_bug.json` | E11 級聯：HIGH 用 ≥／E11 級聯：HIGH 用 > | 選修 E11 | If-Else 級聯（≥ 與故意寫錯的 >） | `demo/cascade-flow/compare.py`、`what_if.py` |
+| `e12_cloud_local.json` | E12 雲地分流 | 選修 E12 | If-Else → Ollama／OpenAI 元件 | `demo/cloud-local-split/route.py` |
+| `smoke_nvidia.json` | LLM 冒煙測試：NVIDIA Build | — | OpenAI 元件接 NVIDIA 冒煙測試 | — |
 
 第 18 講先開 `python -m uvicorn --app-dir demo/safe-tool order_service:app --port 8018`（需 `fastapi==0.128.0`、`uvicorn==0.40.0`）；第 24 講先開 `python demo/http-get/fake_service.py`（8024）。
 
