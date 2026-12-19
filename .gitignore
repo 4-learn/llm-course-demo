@@ -4,3 +4,4 @@
 .lora14/
 __pycache__/
 *.pyc
+.rag/
