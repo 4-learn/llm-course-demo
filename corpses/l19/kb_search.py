@@ -3,11 +3,14 @@
 只壞一個地方。修好後輸出要和
 demo/source-aware-search/kb_search.py 一模一樣。
 
-原本用途：知識庫檢索，每段內容帶著文件 ID、版本、來源、擷取日期；
-同一份文件有新舊版本時用最新版；查不到就說查無資料。
-資料全是合成的。在 repo 根目錄執行：
+原本用途：知識庫檢索（向量版）。先用向量找最像的文件，
+再拿那份文件的最新版，附來源標籤、標出另有舊版。
+需要 .env 的 LLM_*、EMBED_MODEL。在 repo 根目錄執行：
     python corpses/l19/kb_search.py
 """
+import math
+import os
+
 CHUNKS = [  # 模擬：從核准的 Notion 頁面切好的段落
     {"id": "KB-01", "ver": 1, "source": "退貨政策", "fetched": "10-01",
      "text": "商品到貨七日內可申請退貨。"},
@@ -18,19 +21,46 @@ CHUNKS = [  # 模擬：從核准的 Notion 頁面切好的段落
 ]
 
 
-def search(query):
-    # 關鍵字命中的段落
-    hits = [c for c in CHUNKS if query in c["text"]]
+def embed(texts, kind):
+    """文字 → 向量。kind：文件用 passage、問題用 query（同第 12 講）。"""
+    from dotenv import load_dotenv
+    from openai import OpenAI
+    load_dotenv(".env")
+    client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.environ["LLM_BASE_URL"])
+    extra = {"input_type": kind} if os.environ.get("EMBED_INPUT_TYPE") else {}
+    r = client.embeddings.create(model=os.environ["EMBED_MODEL"], input=texts, extra_body=extra)
+    return [d.embedding for d in r.data]
+
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+
+_VECS = None
+
+
+def search(question, k=1):
+    """回傳最像的 k 份文件；每份都換成最新版，並記下另有幾個舊版。"""
+    global _VECS
+    if _VECS is None:  # 文件向量只算一次
+        _VECS = embed([c["text"] for c in CHUNKS], "passage")
+    q = embed([question], "query")[0]
+    best_score = {}  # 每份文件取它最像的那一段分數
+    for c, v in zip(CHUNKS, _VECS):
+        s = cosine(q, v)
+        best_score[c["id"]] = max(s, best_score.get(c["id"], -1))
+    top = sorted(best_score, key=best_score.get, reverse=True)[:k]
+
     groups = {}
-    for c in hits:  # 同一份文件的各版本收在一起
+    for c in CHUNKS:  # 同一份文件的各版本收在一起（basics/b19_group_latest.py）
         groups.setdefault(c["id"], []).append(c)
-    best = []
-    for versions in groups.values():
-        # 用最新版：拿 ver 來比
-        c = min(versions, key=lambda v: v["ver"])
-        # 複製這筆，多記一個欄位 old＝舊版數
-        best.append(dict(c, old=len(versions) - 1))
-    return best  # 查無 → 空清單
+    result = []
+    for doc_id in top:
+        versions = groups[doc_id]
+        c = min(versions, key=lambda v: v["ver"])  # 用最新版
+        result.append(dict(c, old=len(versions) - 1, score=round(best_score[doc_id], 3)))
+    return result
 
 
 def cite(c):  # 一段內容＋可回查的來源標籤
@@ -40,10 +70,8 @@ def cite(c):  # 一段內容＋可回查的來源標籤
 
 
 if __name__ == "__main__":
-    for q in ["退貨", "配送", "保固"]:
-        print(f"查「{q}」")
-        best = search(q)
-        if not best:
-            print(f"  查無資料：不編答案")
-        for c in best:
-            print("  " + cite(c))
+    for q in ["退貨期限是幾天？", "東西不想要了可以退嗎？", "包裹什麼時候會到？", "保固多久？"]:
+        keyword = [c["id"] for c in CHUNKS if q[:2] in c["text"]]  # 第 11 講的關鍵字比對（取前兩字）
+        print(f"問「{q}」　關鍵字命中：{sorted(set(keyword)) or '無'}")
+        for c in search(q):
+            print(f"  向量第 1 名（相似度 {c['score']}）{cite(c)}")
