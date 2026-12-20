@@ -74,4 +74,4 @@ if __name__ == "__main__":
         keyword = [c["id"] for c in CHUNKS if q[:2] in c["text"]]  # 第 11 講的關鍵字比對（取前兩字）
         print(f"問「{q}」　關鍵字命中：{sorted(set(keyword)) or '無'}")
         for c in search(q):
-            print(f"  向量第 1 名（相似度 {c['score']}）{cite(c)}")
+            print(f"  向量第 1 名：{cite(c)}")
