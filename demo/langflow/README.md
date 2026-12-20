@@ -44,6 +44,7 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 | `l19_rag_sources.json` | L19 知識庫 RAG（附來源） | 19 | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
 | `l20_split_nodes.json` | L20 拆節點：清理→分類 | 20 | 自訂元件 normalize → If-Else ×3 | `demo/split-workflow-steps/nodes.py` |
 | `l21_smart_router.json` | L21 Smart Router：模型分類 | 21 | Smart Router（開 Include Else Output） | `demo/question-routing/llm_route.py` |
+| `l21_exit_answers.json` | L21 加碼：出口後面接回答 | 21 | Smart Router → 退貨庫接檢索＋Prompt＋模型、訂單庫接 Agent＋查訂單 | `demo/source-aware-search/ask_model.py`、`demo/safe-tool/order_service.py` |
 | `l22_loop.json` | L22 Loop：逐項處理子問題 | 22 | Loop | `demo/iterate-subquestions/iterate_check.py` |
 | `l23_structured_output.json` | L23 抽資料物件＋驗證＋模板 | 23 | Structured Output → 驗證＋模板 | `demo/template-transform/validate_render.py` |
 | `l24_api_request.json` | L24 API Request＋檢查 | 24 | 內建 API Request | `demo/http-get/fetch_event.py` |
@@ -66,6 +67,12 @@ python demo/langflow/mcp_client.py http://127.0.0.1:7860/api/v1/mcp/project/<專
 ```
 
 【實測】2026-12-19，4-learn，Langflow 1.14.1、mcp 2.4.0：`l16_rule_table` 設成工具 `route_customer_question`，`list_tools` 列出 1 個工具，三句呼叫結果和 Playground 相同；沒帶金鑰 HTTP 401、帶金鑰 200。
+
+## L21 加碼：分流出口後面接回答
+
+`l21_exit_answers.json`：第 21 講 Smart Router 分流後，退貨庫接第 19 講的知識庫檢索＋Prompt＋模型，訂單庫接第 18 講的 Agent＋查訂單工具。退貨庫、訂單庫的 Route Message 要留空，Smart Router 才會把原問題往下送。
+
+需要 NVIDIA 模型（全域變數）與 `order_service`（8018）。【實測】2026-12-20，老師的 Langflow 1.13.2：「退貨要幾天？」→「退貨須在商品到貨後10天內進行。[KB-01 v2]」；「幫我查訂單 ORD-1001」→ Agent 呼叫查訂單 →「訂單 ORD-1001 目前為配送中。[200]」；「你們週末有開嗎？」→ 未知 →「人工確認：不知道是哪一類」（另跑 5 次都走未知）。
 
 ## 自動檢查（不呼叫模型的 7 個流程）
 
