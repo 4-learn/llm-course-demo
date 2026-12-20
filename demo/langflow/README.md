@@ -41,7 +41,8 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 | `l16_rule_table.json` | L16 規則表分流 | 16 | If-Else ×2 | `demo/workflow-graph/route_table.py` |
 | `l17_agent_tool.json` | L17 Agent＋查證工具 | 17 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
 | `l18_agent_api.json` | L18 Agent 呼叫自己的 API | 18 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
-| `l19_rag_sources.json` | L19 知識庫 RAG（附來源） | 19 | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
+| `l19_rag_vector.json` | L19 知識庫 RAG（向量＋附來源） | 19 | Embedding Model → 自訂向量檢索（取最新版）→ Prompt Template → Language Model | `demo/source-aware-search/kb_search.py`、`ask_model.py` |
+| `l19_rag_sources.json` | L19 知識庫 RAG（附來源） | 19（舊：關鍵字版） | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
 | `l20_split_nodes.json` | L20 拆節點：清理→分類 | 20 | 自訂元件 normalize → If-Else ×3 | `demo/split-workflow-steps/nodes.py` |
 | `l21_smart_router.json` | L21 Smart Router：模型分類 | 21 | Smart Router（開 Include Else Output） | `demo/question-routing/llm_route.py` |
 | `l21_exit_answers.json` | L21 加碼：出口後面接回答 | 21 | Smart Router → 退貨庫接檢索＋Prompt＋模型、訂單庫接 Agent＋查訂單 | `demo/source-aware-search/ask_model.py`、`demo/safe-tool/order_service.py` |
