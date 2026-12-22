@@ -30,16 +30,22 @@ print(f"載入模型：{time.perf_counter() - t0:.1f} 秒")
 
 # Instruct 模型要用「對話格式」問：照抄就好
 messages = [{"role": "user", "content": question}]
-text = tokenizer.apply_chat_template(messages, tokenize=False,
-                                     add_generation_prompt=True)   # 加上「輪到模型回答」的記號
-inputs = tokenizer(text, return_tensors="pt")              # 文字 → token 編號
+text = tokenizer.apply_chat_template(
+    messages,
+    tokenize=False,              # 先回傳文字（False）；下一行才轉成 token 編號
+    add_generation_prompt=True,  # 最後加上「輪到 assistant 說話」，模型才會開始回答
+)
+inputs = tokenizer(text, return_tensors="pt")  # 文字 → token 編號；"pt"＝給 PyTorch 用的格式（照抄）
 
 t0 = time.perf_counter()
-output = model.generate(**inputs, max_new_tokens=60,
-                        do_sample=False)  # 每次結果一樣
+output = model.generate(
+    **inputs,            # 把上一步的 token 編號整包交給模型（** 照抄）
+    max_new_tokens=60,   # 最多再猜 60 個 token，到了就停
+    do_sample=False,     # 每次都挑機率最高的 → 每次結果一樣
+)
 start = inputs["input_ids"].shape[1]      # 問題有幾個 token
 new_tokens = output[0][start:]            # 只拿新生的部分
-answer = tokenizer.decode(new_tokens, skip_special_tokens=True)   # token 編號 → 文字
+answer = tokenizer.decode(new_tokens, skip_special_tokens=True)  # 編號 → 文字；去掉 <|im_end|> 這類記號
 sec = time.perf_counter() - t0
 
 print("問題：", question)
