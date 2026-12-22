@@ -22,6 +22,7 @@ choice = resp.choices[0]             # 第一個候選回答
 print("回答：", choice.message.content)    # 看得到的字
 print("停止原因：", choice.finish_reason)  # stop＝講完
 u = resp.usage                       # token 帳單
-think = u.completion_tokens_details.reasoning_tokens
+detail = u.completion_tokens_details      # 有些家（例如 Gemini）不回這欄
+think = detail.reasoning_tokens if detail else 0  # 沒有就當 0
 print("提問：", u.prompt_tokens, "回答：", u.completion_tokens)
 print("其中思考：", think, "合計：", u.total_tokens)
