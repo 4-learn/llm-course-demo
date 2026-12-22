@@ -1848,15 +1848,14 @@
         "type": "model",
         "value": [
          {
-          "name": "text-embedding-3-small",
-          "icon": "OpenAI",
-          "category": "OpenAI",
-          "provider": "OpenAI",
+          "name": "nvidia/nemotron-3.5-embed-1b",
+          "icon": "Plug",
+          "category": "OpenAI Compatible",
+          "provider": "OpenAI Compatible",
           "metadata": {
            "embedding_class": "OpenAIEmbeddings",
            "param_mapping": {
             "model": "model",
-            "api_key": "api_key",
             "api_base": "base_url",
             "dimensions": "dimensions",
             "chunk_size": "chunk_size",
@@ -1871,7 +1870,7 @@
         ],
         "options": [
          {
-          "name": "text-embedding-3-large",
+          "name": "text-embedding-3-small",
           "icon": "OpenAI",
           "category": "OpenAI",
           "provider": "OpenAI",
@@ -1892,7 +1891,7 @@
           }
          },
          {
-          "name": "text-embedding-3-small",
+          "name": "text-embedding-3-large",
           "icon": "OpenAI",
           "category": "OpenAI",
           "provider": "OpenAI",
@@ -2015,6 +2014,26 @@
          },
          {
           "name": "minimaxai/minimax-m3.1-flash",
+          "icon": "Plug",
+          "category": "OpenAI Compatible",
+          "provider": "OpenAI Compatible",
+          "metadata": {
+           "embedding_class": "OpenAIEmbeddings",
+           "param_mapping": {
+            "model": "model",
+            "api_base": "base_url",
+            "dimensions": "dimensions",
+            "chunk_size": "chunk_size",
+            "request_timeout": "timeout",
+            "max_retries": "max_retries",
+            "show_progress_bar": "show_progress_bar",
+            "model_kwargs": "model_kwargs"
+           },
+           "model_type": "embeddings"
+          }
+         },
+         {
+          "name": "nvidia/nemotron-3.5-embed-1b",
           "icon": "Plug",
           "category": "OpenAI Compatible",
           "provider": "OpenAI Compatible",
