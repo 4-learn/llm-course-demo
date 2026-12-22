@@ -43,8 +43,10 @@ output = model.generate(
     max_new_tokens=60,   # 最多再猜 60 個 token，到了就停
     do_sample=False,     # 每次都挑機率最高的 → 每次結果一樣
 )
-start = inputs["input_ids"].shape[1]      # 問題有幾個 token
-new_tokens = output[0][start:]            # 只拿新生的部分
+# generate 回傳的是「問題＋回答」整串（例：43＋60＝103 個），要把問題切掉
+# input_ids 是 1 列 × 43 欄的表（只問一題，所以只有 1 列）
+start = inputs["input_ids"].shape[1]      # shape 是 (1, 43)，[1] 取欄數 → 問題有 43 個 token
+new_tokens = output[0][start:]            # [0] 取唯一那一列；[start:] 從第 43 個切到最後 → 只剩回答
 answer = tokenizer.decode(new_tokens, skip_special_tokens=True)  # 編號 → 文字；去掉 <|im_end|> 這類記號
 sec = time.perf_counter() - t0
 
