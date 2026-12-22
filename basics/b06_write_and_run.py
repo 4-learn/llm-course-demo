@@ -19,8 +19,12 @@ with tempfile.TemporaryDirectory() as tmp:
     print("1. 資料夾裡：", [f.name for f in lab.iterdir()])
 
     # 2. 執行：在 lab 裡跑 python hello.py
-    r = subprocess.run([sys.executable, "hello.py"],
-                       cwd=lab, capture_output=True,
-                       text=True)  # 把輸出收成文字
-    print("2. 結束碼：", r.returncode)  # 0＝正常結束
-    print("3. 輸出：", r.stdout.strip())
+    r = subprocess.run(
+        [sys.executable, "hello.py"],  # 要執行的指令，一段一個元素
+                                       # sys.executable＝正在跑這支程式的 python
+        cwd=lab,                # 在 lab 資料夾裡執行；少了它會找不到 hello.py
+        capture_output=True,    # 把輸出收進 r.stdout；少了它直接印在畫面，r.stdout 是 None
+        text=True,              # 收成文字；少了它會是 b'Hello, LLM\n' 這種位元組
+    )
+    print("2. 結束碼：", r.returncode)  # 0＝正常結束；不是 0 就是出錯
+    print("3. 輸出：", r.stdout.strip())  # .strip() 去掉最後的換行
