@@ -1,6 +1,6 @@
 """字面比對 vs. 向量相似度：同一個問題，兩種找法各找到什麼。
 
-需要 .env（免費線）。EMBED_MODEL 沒寫時用 nvidia/nemotron-3.5-embed-1b。
+需要 .env 的 LLM_*、EMBED_MODEL（免費線、OpenAI、Gemini 都可以；參考 .env.example）。
 只送合成文字。在 repo 根目錄執行：
     python demo/rag-retrieval/compare_retrieval.py
 """
@@ -15,16 +15,16 @@ client = OpenAI(
     api_key=os.environ["LLM_API_KEY"],
     base_url=os.environ["LLM_BASE_URL"],
 )
-MODEL = os.environ.get("EMBED_MODEL", "nvidia/nemotron-3.5-embed-1b")
+MODEL = os.environ["EMBED_MODEL"]
 
 docs = ["蘋果是水果。", "茶可以熱飲或冷飲。",
         "香蕉通常是黃色。", "蘋果是一種蔬菜。"]  # 最後一句是錯的
 
 
 def embed(texts, kind):
-    # kind：文件用 passage、問題用 query（NVIDIA 要求；照抄就好）
-    r = client.embeddings.create(model=MODEL, input=texts,
-                                 extra_body={"input_type": kind})
+    # kind：文件用 passage、問題用 query。只有 NVIDIA 要；OpenAI、Gemini 送了會回 400（照抄就好）
+    extra = {"input_type": kind} if os.environ.get("EMBED_INPUT_TYPE") else {}
+    r = client.embeddings.create(model=MODEL, input=texts, extra_body=extra)
     return [d.embedding for d in r.data]
 
 
