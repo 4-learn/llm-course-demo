@@ -67,6 +67,8 @@ def embed(texts, kind):
     """kind：文件用 passage、問題用 query。只有 NVIDIA 要；OpenAI、Gemini 送了會回 400。"""
     c = client()
     model = os.environ["EMBED_MODEL"]
+    # extra_body：OpenAI 套件沒有的欄位放這裡，會原封不動加進送出去的 JSON
+    # input_type 只有 NVIDIA 要（.env 有 EMBED_INPUT_TYPE 才送）；Gemini、OpenAI 送了會 400
     extra = {"input_type": kind} if os.environ.get("EMBED_INPUT_TYPE") else {}
     vecs = []
     for start in range(0, len(texts), 32):   # 一次送 32 塊

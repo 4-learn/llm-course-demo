@@ -22,7 +22,9 @@ docs = ["蘋果是水果。", "茶可以熱飲或冷飲。",
 
 
 def embed(texts, kind):
-    # kind：文件用 passage、問題用 query。只有 NVIDIA 要；OpenAI、Gemini 送了會回 400（照抄就好）
+    # kind：文件用 passage、問題用 query
+    # extra_body：OpenAI 套件沒有的欄位放這裡，會原封不動加進送出去的 JSON
+    # input_type 只有 NVIDIA 要（.env 有 EMBED_INPUT_TYPE 才送）；Gemini、OpenAI 送了會 400
     extra = {"input_type": kind} if os.environ.get("EMBED_INPUT_TYPE") else {}
     r = client.embeddings.create(model=MODEL, input=texts, extra_body=extra)
     return [d.embedding for d in r.data]
