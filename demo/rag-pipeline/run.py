@@ -2,7 +2,7 @@
 
 資料：demo/rag-taiwan/taiwan_transport.jsonl（51 段，中文維基百科，CC BY-SA 4.0）
 評估題：demo/rag-pipeline/questions.jsonl（12 題，每題標出答案所在的段落 gold）
-需要 .env（免費線）：LLM_BASE_URL、LLM_API_KEY、LLM_MODEL、EMBED_MODEL。
+需要 .env：LLM_BASE_URL、LLM_API_KEY、LLM_MODEL、EMBED_MODEL（免費線、OpenAI、Gemini 都可以）。
 在 repo 根目錄依序執行：
     python demo/rag-pipeline/run.py chunk         # 不用 API：看切段結果
     python demo/rag-pipeline/run.py index         # 呼叫 embedding API，存成 .rag/index.json
@@ -64,10 +64,10 @@ def client():
 
 
 def embed(texts, kind):
-    """kind：文件用 passage、問題用 query（NVIDIA 要求；OpenAI 線不需要）。"""
+    """kind：文件用 passage、問題用 query。只有 NVIDIA 要；OpenAI、Gemini 送了會回 400。"""
     c = client()
-    model = os.environ.get("EMBED_MODEL", "nvidia/nemotron-3.5-embed-1b")
-    extra = {"input_type": kind} if os.environ.get("EMBED_INPUT_TYPE", "1") else {}
+    model = os.environ["EMBED_MODEL"]
+    extra = {"input_type": kind} if os.environ.get("EMBED_INPUT_TYPE") else {}
     vecs = []
     for start in range(0, len(texts), 32):   # 一次送 32 塊
         r = c.embeddings.create(model=model, input=texts[start:start + 32], extra_body=extra)
