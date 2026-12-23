@@ -27,6 +27,8 @@ def embed(texts, kind):
     from openai import OpenAI
     load_dotenv(".env")
     client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.environ["LLM_BASE_URL"])
+    # extra_body：OpenAI 套件沒有的欄位放這裡，會原封不動加進送出去的 JSON
+    # input_type 只有 NVIDIA 要（.env 有 EMBED_INPUT_TYPE 才送）；Gemini、OpenAI 送了會 400
     extra = {"input_type": kind} if os.environ.get("EMBED_INPUT_TYPE") else {}
     r = client.embeddings.create(model=os.environ["EMBED_MODEL"], input=texts, extra_body=extra)
     return [d.embedding for d in r.data]

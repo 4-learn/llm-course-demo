@@ -13,7 +13,8 @@ from openai import OpenAI
 
 
 def embed(client, texts):
-    # NVIDIA 的 embedding 模型要 input_type；OpenAI 不需要（照抄就好）
+    # extra_body：OpenAI 套件沒有的欄位放這裡，會原封不動加進送出去的 JSON
+    # input_type 只有 NVIDIA 要（.env 有 EMBED_INPUT_TYPE 才送）；Gemini、OpenAI 送了會 400
     t = os.environ.get("EMBED_INPUT_TYPE")
     extra = {"input_type": t} if t else {}
     r = client.embeddings.create(model=os.environ["EMBED_MODEL"],
