@@ -1,0 +1,24 @@
+time,area,event_type,confidence,duration,alert_status
+2026-11-01 13:10,C,no_helmet,0.63,1.9,open
+2026-11-12 11:49,C,no_helmet,0.54,2.5,open
+2026-11-15 14:25,C,no_helmet,0.73,1.9,open
+2026-11-19 15:18,A,no_helmet,0.66,2.8,open
+2026-12-02 11:02,B,no_helmet,0.63,1.0,open
+2026-12-05 09:23,A,no_helmet,0.46,2.6,open
+2026-12-06 17:19,C,no_helmet,0.66,1.4,open
+2026-12-08 14:09,B,no_helmet,0.62,1.2,open
+2026-12-08 15:18,C,no_helmet,0.61,2.7,open
+2026-12-10 16:26,C,no_helmet,0.63,1.1,open
+2026-12-11 11:02,A,no_helmet,0.62,2.8,open
+2026-12-11 15:26,C,no_helmet,0.5,1.6,open
+2026-12-12 16:36,C,no_helmet,0.46,2.3,open
+2026-12-13 11:05,A,no_helmet,0.48,0.3,pending_review
+2026-12-15 13:44,C,no_helmet,0.69,2.6,open
+2026-12-19 15:04,C,no_helmet,0.56,1.9,open
+2026-12-19 16:52,B,no_helmet,0.61,2.1,open
+2026-12-21 17:07,A,no_helmet,0.62,0.0,pending_review
+2026-12-21 17:40,B,no_helmet,0.65,1.1,open
+2026-12-25 09:36,B,no_helmet,0.51,0.1,pending_review
+2026-12-25 15:44,C,no_helmet,0.7,0.6,pending_review
+2026-12-26 12:41,C,no_helmet,0.65,0.0,pending_review
+2026-12-27 16:27,B,no_helmet,0.47,0.1,pending_review
