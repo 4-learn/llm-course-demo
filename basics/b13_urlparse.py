@@ -7,11 +7,11 @@
 
 from urllib.parse import urlparse  # 標準函式庫，不用安裝
 
-parts = urlparse("http://127.0.0.1:11434/api/chat")
+parts = urlparse("http://127.0.0.1:11434/v1")
 print("1.", parts.scheme)    # 協定：http
 print("2.", parts.hostname)  # 主機：127.0.0.1
 print("3.", parts.port)      # 連接埠：11434（是 int）
-print("4.", parts.path)      # 路徑：/api/chat
+print("4.", parts.path)      # 路徑：/v1
 
 # 少了 http:// 就拆不出主機
 print("5.", urlparse("127.0.0.1:11434").hostname)  # None
