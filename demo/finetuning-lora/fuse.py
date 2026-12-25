@@ -5,7 +5,7 @@
 學生用第 05 講的 OpenAI SDK 就能呼叫（見 ask_fused.py）。
 
 需要 Mac（MLX），先跑過 run.py train。三步，在 repo 根目錄執行：
-    python demo/finetuning-lora/fuse.py fuse      # ① 融合：.lora14/fused/
+    python demo/finetuning-lora/fuse.py fuse      # ① 融合：.lora14/fused/（沒有 Mac：改用 run_cpu.py merge）
     python demo/finetuning-lora/fuse.py gguf      # ② 轉 GGUF：lib-lora.gguf（另轉原模型 lib-base.gguf 對照）
     python demo/finetuning-lora/fuse.py ollama    # ③ 匯入 Ollama：lib-lora、lib-base
 ② 會用到 llama.cpp 的轉檔程式（只下載需要的兩個資料夾，約 5 MB，放在 .lora14/llama.cpp/）。
