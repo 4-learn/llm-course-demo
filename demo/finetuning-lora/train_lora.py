@@ -17,7 +17,7 @@ LEARNING_RATE = 1e-4 # 學習率：每次改多少（0.0001，一次只改一點
 SEED = 42            # 洗牌的亂數種子：換一個，結果會有一點不同
 LORA = LoraConfig(
     r=8,                                   # 修正貼的寬度：越寬能學越多，檔案也越大
-    lora_alpha=160,                        # 修正貼的音量：放大 alpha ÷ r ＝ 20 倍，越大模型越聽修正貼的
+    lora_alpha=160,                        # 修正貼的音量：越大，模型越聽修正貼的（alpha ÷ r ＝ 20 倍）
     target_modules=["q_proj", "k_proj", "v_proj", "o_proj",   # 貼在哪幾張表：注意力 4 張
                     "gate_proj", "up_proj", "down_proj"],    #               消化 3 張
     layers_to_transform=[16, 17, 18, 19, 20, 21, 22, 23],     # 貼在哪幾層：24 層裡的最後 8 層
