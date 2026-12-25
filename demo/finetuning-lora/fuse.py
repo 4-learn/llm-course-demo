@@ -1,11 +1,13 @@
 """第 14 講第 7 關：把 LoRA 修正貼「融合」進原模型，交給 Ollama 跑。
 
-外掛修正貼（第 6 關）只能在 MLX 裡用；Ollama 新版已不支援外掛 LoRA。
+外掛修正貼（第 6 關）要用 Python 載入；Ollama 新版已不支援外掛 LoRA。
 融合後變成一個完整的新模型，轉成 GGUF 格式，Ollama 就能像一般模型一樣跑，
 學生用第 05 講的 OpenAI SDK 就能呼叫（見 ask_fused.py）。
 
-需要 Mac（MLX），先跑過 run.py train。三步，在 repo 根目錄執行：
-    python demo/finetuning-lora/fuse.py fuse      # ① 融合：.lora14/fused/（沒有 Mac：改用 run_cpu.py merge）
+① 融合（Windows、Linux、Mac 都能跑）：
+    python demo/finetuning-lora/run_cpu.py merge   # 用 run_cpu.py train 練好的修正貼
+    python demo/finetuning-lora/fuse.py fuse      # 或：Mac 加速版，用 run.py train（MLX）練好的修正貼
+②③ 兩步都跨平台：
     python demo/finetuning-lora/fuse.py gguf      # ② 轉 GGUF：lib-lora.gguf（另轉原模型 lib-base.gguf 對照）
     python demo/finetuning-lora/fuse.py ollama    # ③ 匯入 Ollama：lib-lora、lib-base
 ② 會用到 llama.cpp 的轉檔程式（只下載需要的兩個資料夾，約 5 MB，放在 .lora14/llama.cpp/）。
