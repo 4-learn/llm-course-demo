@@ -2,9 +2,11 @@
 
 ① 提示詞：把館內代碼表直接寫進提示詞
 ② RAG：從 24 筆訓練資料找最像的 3 筆，當範例放進提示詞（找法用字元重疊，不用 API）
+（另有「不給提示」：什麼都不加，就是第 1 關）
 ③ LoRA：用 run.py train 練好的 adapter，提示詞什麼都不給
 需要先跑過 run.py download 和 run.py train（同一個 --work）。在 repo 根目錄執行：
     python demo/finetuning-lora/compare.py
+    python demo/finetuning-lora/compare.py --exam30   # 改考 30 題加考集
 對照組：換成第 13 講 Ollama 上較大的模型，只比「不給提示／提示詞／RAG」（不能掛 adapter）：
     python demo/finetuning-lora/compare.py --ollama qwen3:4b-instruct
 """
@@ -30,6 +32,8 @@ def overlap(a, b):  # 兩句共有幾個不同的字（照抄就好）
 
 
 def build(method, question, train):
+    if method == "不給提示":
+        return question
     if method == "提示詞":
         return f"{RULES}\n{question}"
     if method == "RAG":
@@ -44,22 +48,23 @@ def ollama(model, test, train):
     for method in ("不給提示", "提示詞", "RAG"):
         ok, t0 = 0, time.time()
         for question, expected in test:
-            content = question if method == "不給提示" else build(method, question, train)
+            content = build(method, question, train)
             body = json.dumps({"model": model, "stream": False, "options": {"temperature": 0},
                                "messages": [{"role": "user", "content": content}]}).encode()
             req = urllib.request.Request("http://127.0.0.1:11434/api/chat", body,
                                          {"Content-Type": "application/json"})
             got = json.load(urllib.request.urlopen(req, timeout=120))["message"]["content"].strip()
             ok += got == expected
-        print(f"{model}｜{method:<4}｜{ok}/{len(test)}｜6 題共 {time.time() - t0:.1f} 秒")
+        print(f"{model}｜{method:<4}｜{ok}/{len(test)}｜{len(test)} 題共 {time.time() - t0:.1f} 秒")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, default=Path(".lora14"))
     parser.add_argument("--ollama", help="改用 Ollama 上的模型（例如 qwen3:4b-instruct）")
+    parser.add_argument("--exam30", action="store_true", help="改考 30 題加考集")
     args = parser.parse_args()
-    train, test = rows("train"), rows("test")
+    train, test = rows("train"), rows("exam30" if args.exam30 else "test")
     if args.ollama:
         ollama(args.ollama, test, train)
         return
@@ -69,7 +74,7 @@ def main():
     work = args.work.resolve()
     base = load(str(work / "model"))
     tuned = load(str(work / "model"), adapter_path=str(work / "adapter"))
-    for method, (model, tok) in (("提示詞", base), ("RAG", base), ("LoRA", tuned)):
+    for method, (model, tok) in (("不給提示", base), ("提示詞", base), ("RAG", base), ("LoRA", tuned)):
         ok, chars, t0 = 0, 0, time.time()
         for question, expected in test:
             content = build(method, question, train)
@@ -78,7 +83,7 @@ def main():
                                              tokenize=False, add_generation_prompt=True)
             got = generate(model, tok, prompt=prompt, max_tokens=16, sampler=make_sampler(temp=0)).strip()
             ok += got == expected
-        print(f"{method:<4}｜{ok}/{len(test)}｜提示詞平均 {chars // len(test)} 字｜6 題共 {time.time() - t0:.1f} 秒")
+        print(f"{method:<4}｜{ok}/{len(test)}｜提示詞平均 {chars // len(test)} 字｜{len(test)} 題共 {time.time() - t0:.1f} 秒")
 
 
 if __name__ == "__main__":

@@ -99,11 +99,22 @@ def evaluate(work, rows, with_adapter=None):
     print(f"完全相符：{correct}/{len(rows)}")
 
 
+def exam30():
+    """加考 30 題：每類 10 題，和 train／valid／test 都不重複。"""
+    rows = []
+    for line in (DATA / "exam30.jsonl").read_text(encoding="utf-8").splitlines():
+        user, answer = json.loads(line)["messages"]
+        rows.append((user, answer["content"]))
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step", choices=["check", "download", "base", "train", "adapter",
                                          "train-full", "full"])
     parser.add_argument("--work", type=Path, default=Path(".lora14"))
+    parser.add_argument("--exam30", action="store_true",
+                        help="另外考 30 題加考集（exam30.jsonl，沒參與訓練與挑設定）")
     args = parser.parse_args()
     work = args.work.resolve()
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -123,7 +134,8 @@ def main():
     folder = {"adapter": "adapter", "full": "full"}.get(args.step)
     if folder and not (work / folder / "adapters.safetensors").is_file():
         parser.error(f"找不到 {folder}/，請先執行 {'train' if folder == 'adapter' else 'train-full'}（同一個 --work）。")
-    evaluate(work, rows["test"], with_adapter=folder)
+    test = exam30() if args.exam30 else rows["test"]
+    evaluate(work, test, with_adapter=folder)
 
 
 if __name__ == "__main__":
