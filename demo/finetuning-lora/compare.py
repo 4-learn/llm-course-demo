@@ -7,6 +7,8 @@
 需要先跑過 run.py download 和 run.py train（同一個 --work）。在 repo 根目錄執行：
     python demo/finetuning-lora/compare.py
     python demo/finetuning-lora/compare.py --exam30   # 改考 30 題加考集
+沒有 Mac（Linux／Windows）：第 1～3 關用 transformers 在 CPU 跑，同一個 0.5B 模型：
+    python demo/finetuning-lora/compare.py --cpu --exam30
 對照組：換成第 13 講 Ollama 上較大的模型，只比「不給提示／提示詞／RAG」（不能掛 adapter）：
     python demo/finetuning-lora/compare.py --ollama qwen3:4b-instruct
 """
@@ -58,15 +60,38 @@ def ollama(model, test, train):
         print(f"{model}｜{method:<4}｜{ok}/{len(test)}｜{len(test)} 題共 {time.time() - t0:.1f} 秒")
 
 
+def cpu(test, train):
+    """第 1～3 關不用訓練，沒有 Mac 也能跑：同一個 0.5B 模型，改用 transformers 在 CPU 上算。"""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    model_id = "Qwen/Qwen2.5-0.5B-Instruct"              # 第 03 講下載過的同一個模型
+    tok = AutoTokenizer.from_pretrained(model_id)
+    model = AutoModelForCausalLM.from_pretrained(model_id)
+    for method in ("不給提示", "提示詞", "RAG"):
+        ok, t0 = 0, time.time()
+        for question, expected in test:
+            text = tok.apply_chat_template([{"role": "user", "content": build(method, question, train)}],
+                                           tokenize=False, add_generation_prompt=True)
+            inputs = tok(text, return_tensors="pt")
+            out = model.generate(**inputs, max_new_tokens=16, do_sample=False)  # 每次一樣
+            got = tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+            ok += got == expected
+        print(f"CPU 0.5B｜{method:<4}｜{ok}/{len(test)}｜{len(test)} 題共 {time.time() - t0:.1f} 秒")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, default=Path(".lora14"))
     parser.add_argument("--ollama", help="改用 Ollama 上的模型（例如 qwen3:4b-instruct）")
     parser.add_argument("--exam30", action="store_true", help="改考 30 題加考集")
+    parser.add_argument("--cpu", action="store_true",
+                        help="沒有 Mac：用 transformers 在 CPU 跑第 1～3 關（不含 LoRA）")
     args = parser.parse_args()
     train, test = rows("train"), rows("exam30" if args.exam30 else "test")
     if args.ollama:
         ollama(args.ollama, test, train)
+        return
+    if args.cpu:
+        cpu(test, train)
         return
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_sampler

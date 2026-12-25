@@ -76,3 +76,21 @@ python demo/finetuning-lora/run.py adapter --exam30
 
 qwen3:4b-instruct（Ollama）加考 30 題：不給提示 0/30、提示詞 28/30、RAG 24/30。
 LoRA 換 seed 重訓（7、123）：原 6 題 5/6、6/6；加考 30 題 25/30、27/30。LoRA 約九成，不是每次滿分。
+
+## 5. 沒有 Mac：第 1～3 關用 CPU 跑（2026-12-25 4-learn 實測）
+
+`mlx_lm` 只能在 Apple Silicon Mac 上用，Linux／Windows 會出現 `ModuleNotFoundError: No module named 'mlx_lm'`。
+第 1～3 關不用訓練，可以改用第 03 講裝好的 `transformers`，同一個 0.5B 模型在 CPU 上跑：
+
+```bash
+python demo/finetuning-lora/compare.py --cpu            # 原 6 題
+python demo/finetuning-lora/compare.py --cpu --exam30   # 30 題
+```
+
+| CPU 0.5B（4-learn，Linux x86_64，Python 3.12.3） | 不給提示 | 提示詞 | RAG |
+|---|---|---|---|
+| 原 6 題 | 0/6 | 3/6 | 2/6 |
+| 30 題 | 0/30 | 19/30 | 4/30 |
+
+原 6 題、不給提示、提示詞都和 Mac 一樣；RAG 30 題 Mac 是 13/30、CPU 是 4/30：CPU 和 Apple GPU 算出的數字有細微差別，RAG 提示詞比較長，小模型容易被帶歪（實測會編出 `LIB-1`、`LIB-MAX` 這類代碼）。排序不變：都比 LoRA 差很多。
+30 題在 CPU 約 1.5～2 分鐘一種做法。第 5～6 關（訓練、重考）仍需要 Mac，請看教師實跑。
