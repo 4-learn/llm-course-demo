@@ -12,6 +12,7 @@ import argparse
 import json
 import random
 import resource
+import sys
 import time
 from pathlib import Path
 
@@ -86,7 +87,8 @@ def train(steps, seed):
             print(f"第 {step} 步：train loss {loss.item():.3f}，val loss {val:.3f}，{time.time() - t0:.0f} 秒")
     model.save_pretrained(ADAPTER)
     size = sum(f.stat().st_size for f in ADAPTER.glob("*.safetensors"))
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 / 1024  # Linux 單位 KB
+    unit = 1 if sys.platform == "darwin" else 1024              # macOS 單位是 bytes，Linux 是 KB
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit / 1024 ** 3
     print(f"訓練約 {time.time() - t0:.0f} 秒；記憶體最高約 {peak:.1f} GB；修正貼 {size:,} bytes")
 
 
