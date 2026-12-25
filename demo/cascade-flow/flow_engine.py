@@ -18,8 +18,8 @@ import json
 import os
 import sys
 from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+
+import requests
 
 HERE = Path(__file__).parent
 OPS = {"≥": lambda a, b: a >= b, ">": lambda a, b: a > b,     # 流程 IF/ELSE 的
@@ -42,15 +42,15 @@ def ask_detect(image_id):
     if not img.exists():                                  # 圖還沒放進來
         sys.exit(f"找不到 {img}：請把 5 張圖存成 e01.jpg…e05.jpg")
     data = img.read_bytes()                               # 圖片 → bytes
-    req = Request(url, data=data, headers={"Content-Type": "image/jpeg"})
     try:
-        with urlopen(req, timeout=30) as r:               # 送出 POST
-            body = r.read().decode("utf-8")               # body 是字串
-    except HTTPError as e:                                # 服務有回，但不是 200
-        sys.exit(f"DETECT_URL 回 {e.code}：{e.read().decode('utf-8')}")
-    except URLError as e:                                 # 根本連不上
+        r = requests.post(url, data=data, timeout=30,     # 送出 POST
+                          headers={"Content-Type": "image/jpeg"})
+    except requests.RequestException as e:                # 根本連不上、逾時
         sys.exit(f"連不到 DETECT_URL（{url}）：請確認影像課的偵測服務已啟動\n"
-                 f"  {e.reason}")
+                 f"  {type(e).__name__}")
+    if r.status_code != 200:                              # 服務有回，但不是 200
+        sys.exit(f"DETECT_URL 回 {r.status_code}：{r.text}")
+    body = r.text                                         # body 是字串
     return json.loads(body)["conf"]
 
 

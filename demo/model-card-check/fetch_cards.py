@@ -6,8 +6,8 @@
 """
 
 import json
-import urllib.error
-import urllib.request
+
+import requests
 
 MODELS = ["Qwen/Qwen2.5-0.5B-Instruct", "microsoft/Phi-4-mini-instruct",
           "meta-llama/Llama-3.2-1B-Instruct", "CohereLabs/aya-expanse-8b"]
@@ -16,11 +16,10 @@ HF = "https://huggingface.co"
 
 def get_json(url):
     # 下載網址內容，當成 JSON 讀進來；被擋（401/403/404）就回傳 None
-    try:
-        with urllib.request.urlopen(url, timeout=20) as r:
-            return json.load(r)
-    except urllib.error.HTTPError:
+    r = requests.get(url, timeout=20)
+    if r.status_code != 200:
         return None
+    return r.json()
 
 
 cards = []

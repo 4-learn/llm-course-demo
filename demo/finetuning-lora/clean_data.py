@@ -2,7 +2,7 @@
 
 壞行記下行號和原因，不讓整份停下來；重複的、和考題一樣的都移出。
 留下來的，就是 run.py 拿去訓練的 train.jsonl（程式最後會比對）。
-只檢查資料，不訓練、不需要 MLX。在 repo 根目錄執行：
+只檢查資料，不訓練、不需要下載模型。在 repo 根目錄執行：
     python demo/finetuning-lora/clean_data.py
 """
 import json

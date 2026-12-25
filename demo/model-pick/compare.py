@@ -16,10 +16,10 @@ import json
 import os
 import sys
 import time
-import urllib.request
 from datetime import date
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 from openai import APIConnectionError, APITimeoutError, OpenAI
 
@@ -42,9 +42,8 @@ def ollama_memory_gb(base_url, model):
     """問 Ollama 的 /api/ps：這個模型現在佔多少記憶體（GB）。讀不到回 None。"""
     root = base_url.removesuffix("/").removesuffix("/v1")
     try:
-        with urllib.request.urlopen(root + "/api/ps", timeout=5) as r:
-            running = json.load(r).get("models", [])
-    except OSError:
+        running = requests.get(root + "/api/ps", timeout=5).json().get("models", [])
+    except (requests.RequestException, ValueError):
         return None
     for m in running:
         if m.get("name") == model or m.get("model") == model:

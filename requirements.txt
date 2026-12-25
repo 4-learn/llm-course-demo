@@ -3,6 +3,9 @@
 # 下面這行讓 torch 抓 CPU 版（不需要顯卡；Linux 若不加會抓到好幾 GB 的 CUDA 版）
 --extra-index-url https://download.pytorch.org/whl/cpu
 
+# 向網址要資料（第 04、24 講起，HTTP GET／POST）
+requests==2.34.2
+
 # 呼叫 LLM API（第 05 講起）
 openai==3.52.0
 python-dotenv==1.2.1
@@ -14,7 +17,7 @@ transformers==5.27.1
 # 從 Hugging Face 下載資料集（第 12 講選做 demo/rag-taiwan/peek_hf_dataset.py）
 datasets==5.2.0
 
-# 第 14 講沒有 Mac 也能練 LoRA（demo/finetuning-lora/run_cpu.py）
+# 第 14 講 LoRA 訓練（demo/finetuning-lora/run.py）
 peft==0.22.0
 # 第 14 講第 7 關把融合後的模型轉成 GGUF（llama.cpp 轉檔程式需要）
 sentencepiece==0.2.3

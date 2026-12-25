@@ -10,9 +10,9 @@
 import json
 import os
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+import requests
 
 URL = os.environ.get("LANGFLOW_URL", "http://127.0.0.1:7860").rstrip("/")
 KEY = os.environ.get("LANGFLOW_API_KEY")
@@ -36,10 +36,10 @@ CASES = {
 
 
 def call(method, path, body=None):
-    req = urllib.request.Request(URL + path, json.dumps(body).encode() if body is not None else None,
-                                 {"x-api-key": KEY, "Content-Type": "application/json"}, method=method)
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())
+    r = requests.request(method, URL + path, json=body,       # json=：dict 自動轉 JSON
+                         headers={"x-api-key": KEY}, timeout=120)
+    r.raise_for_status()                                       # 不是 2xx 就停下來報錯
+    return r.json() if r.content else None                     # DELETE 可能沒有內容
 
 
 def run(flow_id, text):

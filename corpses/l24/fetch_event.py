@@ -10,10 +10,9 @@ demo/http-get/fetch_event.py 一模一樣。
     python corpses/l24/fetch_event.py
 """
 
-import json
 import time
-from urllib.error import HTTPError, URLError
-from urllib.request import urlopen
+
+import requests
 
 from fake_service import start
 
@@ -22,14 +21,12 @@ NEED = ("name", "date")  # 下游模板要用的欄位
 
 def fetch(url, timeout=1):
     try:
-        with urlopen(url, timeout=timeout) as r:  # 最多等
-            data = json.loads(r.read())  # 文字 → dict
-    except URLError:           # 根本連不上
-        return {"status": "unreachable"}
-    except HTTPError as e:     # 有回應，但不是 2xx
-        return {"status": "http_error", "code": e.code}
-    except TimeoutError:       # 等太久
+        r = requests.get(url, timeout=timeout)  # 最多等
+    except requests.Timeout:   # 等太久
         return {"status": "timeout"}
+    except requests.ConnectionError:  # 根本連不上
+        return {"status": "unreachable"}
+    data = r.json()            # 文字 → dict
     missing = [k for k in NEED if k not in data]
     if missing:                # 200 但缺欄位
         return {"status": "bad_format", "missing": missing}

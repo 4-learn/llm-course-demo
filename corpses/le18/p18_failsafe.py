@@ -3,16 +3,17 @@
 全部是「模擬」：沒有 ESP32-CAM、沒有真的 VLM。
 - FakeESP32：用 Python 模擬韌體的看門狗（真的韌體用 millis() 計時）
 - 假 VLM：本機 http.server，/slow 故意睡 3 秒、/fast 馬上回 led_on
-講義寫 httpx timeout；這裡用標準函式庫 urllib 的 timeout，概念相同。
-只用標準函式庫。在 repo 根目錄執行（約 5 秒）：
+講義寫 httpx timeout；這裡用 requests 的 timeout，概念相同。
+在 repo 根目錄執行（約 5 秒）：
     python corpses/le18/p18_failsafe.py
 """
 
 import json
 import threading
 import time
-import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import requests
 
 BEAT_S = 0.5          # 電腦多久送一次心跳
 WATCHDOG_S = 2.0      # 韌體：超過幾秒沒心跳就關燈（學生只調這些秒數）
@@ -78,9 +79,9 @@ class FakeVLM(BaseHTTPRequestHandler):
 def ask_vlm(url):
     """問 VLM 要做什麼；逾時或出錯一律回 'unknown'。"""
     try:
-        with urllib.request.urlopen(url, timeout=VLM_TIMEOUT_S) as r:
-            return json.load(r)["action"]
-    except (TimeoutError, OSError, ValueError, KeyError):
+        r = requests.get(url, timeout=VLM_TIMEOUT_S)   # 最多等 VLM_TIMEOUT_S 秒
+        return r.json()["action"]
+    except (requests.RequestException, ValueError, KeyError):  # 逾時、連不上、亂回
         return "unknown"
 
 

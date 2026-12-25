@@ -7,11 +7,9 @@
     python corpses/l04/check_models.py
 """
 
-import json
 import os
-import urllib.error
-import urllib.request
 
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()  # 讀 repo 根目錄的 .env
@@ -33,15 +31,10 @@ def try_chat(model):
     body = {"model": model, "max_completion_tokens": 16,
             "messages": [{"role": "user", "content": "hi"}]}
     # 金鑰前面要加 "Bearer "
-    head = {"Authorization": KEY,
-            "Content-Type": "application/json"}
-    data = json.dumps(body).encode()  # dict → 文字 → 位元組
-    req = urllib.request.Request(URL, data, head)
-    try:
-        with urllib.request.urlopen(req, timeout=90) as r:
-            return r.status   # 成功：200
-    except urllib.error.HTTPError as e:
-        return e.code         # 失敗：401、404…
+    head = {"Authorization": KEY}
+    r = requests.post(URL, json=body, headers=head,  # json=：dict 自動轉成 JSON
+                      timeout=90)                    # 最多等 90 秒
+    return r.status_code  # 200 成功；401、404…也照樣回來，不會丟錯
 
 
 for model in MODELS:            # 清單上挑 4 個
