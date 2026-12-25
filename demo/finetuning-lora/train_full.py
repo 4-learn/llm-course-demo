@@ -30,11 +30,11 @@ start = timer()
 for step in range(1, STEPS + 1):
     batch = picker.next(3)                 # ① 出題
     loss = loss_of(model, batch)           # ② 對答案
-    loss.backward()                        # ③ 算出往哪邊調
-    optimizer.step()                       #    調一點點
-    optimizer.zero_grad()
+    loss.backward()                        # ③ 檢討：每個數字該往大調還是往小調（照抄就好）
+    optimizer.step()                       #    照檢討改一點點
+    optimizer.zero_grad()                  #    擦掉這次的檢討，下一步重算
     if step % 20 == 0 or step == 1:        # ④ 小考
-        with torch.no_grad():
+        with torch.no_grad():              #    小考只看分數，不學習
             val = loss_of(model, valid).item()
         print(f"第 {step} 步：練習 loss {loss.item():.3f}，小考 loss {val:.3f}，{timer() - start:.0f} 秒")
 
