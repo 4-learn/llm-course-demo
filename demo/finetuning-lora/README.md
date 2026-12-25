@@ -143,3 +143,5 @@ python demo/finetuning-lora/fuse.py ollama
 | 360 | 42 | 866 秒 | 6/6 | 28/30 |
 
 60 步不夠；120 步約 5 分鐘就有九成左右，適合上課。時間多可用 `--steps 180`。Mac（MLX）360 步約 36 秒、30 題 27/30。
+
+**老師 Mac 也用 run_cpu.py 走完全程**（只裝 requirements.txt、沒有 MLX 的乾淨 venv，2026-12-25）：base 0/6；train 120 步 28 秒、6/6、26/30；merge 3.2 秒；fuse.py gguf 12.6 秒；fuse.py ollama 匯入；ask_fused.py（OpenAI SDK → Ollama）lib-lora 6/6、26/30，lib-base 0/30。CPU 版練出的模型在 Ollama 上分數和 transformers 重考相同。
