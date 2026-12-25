@@ -16,6 +16,7 @@ pip install -r demo/finetuning-lora/requirements.txt   # 只多裝 MLX 這幾個
 ## 2. 依序操作
 
 ```bash
+python demo/finetuning-lora/clean_data.py      # 第 4 關：原始 31 行體檢，留下的就是 train.jsonl
 python demo/finetuning-lora/run.py check
 python demo/finetuning-lora/run.py download
 python demo/finetuning-lora/run.py base
@@ -23,8 +24,13 @@ python demo/finetuning-lora/run.py train
 python demo/finetuning-lora/run.py adapter
 python demo/finetuning-lora/run.py train-full   # 全量微調：同資料、同步數，改整個模型
 python demo/finetuning-lora/run.py full
-python demo/finetuning-lora/compare.py          # 同一任務：提示詞、RAG、LoRA 各做一次
+python demo/finetuning-lora/compare.py          # 同一任務：不給提示、提示詞、RAG、LoRA 各做一次
+python demo/finetuning-lora/compare.py --exam30 # 改考 30 題加考集（exam30.jsonl）
+python demo/finetuning-lora/run.py adapter --exam30
 ```
+
+- `clean_data.py`：讀 `raw.jsonl`（31 行，混進 7 種錯誤：壞 JSON、不是物件、空 messages、缺答案、非館內代碼、重複、考題混入），留下 24 筆，並比對和 `train.jsonl` 一模一樣。workshop 壞版在 `corpses/l14c/`。
+- `exam30.jsonl`：另外寫的 30 題（每類 10 題），和 train／valid／test 都不重複，只拿來加考，不參與訓練和挑設定。6 題太少，多考 30 題比較看得出差異。
 
 - `check`：驗證 JSONL、角色、代碼與筆數，用集合拒絕三份資料之間完全相同的題目。`train` 24 筆用來學習，`valid` 3 筆供訓練過程觀察，`test` 6 筆只用來比較前後，不用來調設定。無需裝 MLX 即可跑 `check`。
 - `download`：把固定版本的 `Qwen/Qwen2.5-0.5B-Instruct` 存到 `.lora14/model/`。
@@ -60,3 +66,13 @@ python demo/finetuning-lora/compare.py          # 同一任務：提示詞、RAG
 小模型記不住寫在提示詞裡的規則，微調才補得起來；換成大一點的模型，直接把規則寫進提示詞就 6/6，不必訓練。先試提示詞和 RAG，不夠才微調。
 
 這是少量合成資料、特定模型及設定的結果，不代表微調一定有效、能提升通用能力，或比在提示詞中直接列出代碼表更合適。若改過訓練設定，請在 `valid` 上觀察；不要反覆用 `test` 選設定。注意：這組資料檢查只能找出完全相同的題目，無法找出所有語意近似的題目。
+
+## 4. 加考 30 題（2026-12-25 老師 Mac 實測）
+
+| 0.5B | 不給提示 | 提示詞 | RAG | LoRA | 全量微調 |
+|---|---|---|---|---|---|
+| 原 6 題 | 0/6 | 3/6 | 2/6 | 6/6 | 2/6 |
+| 加考 30 題 | 0/30 | 19/30 | 13/30 | 27/30 | 12/30 |
+
+qwen3:4b-instruct（Ollama）加考 30 題：不給提示 0/30、提示詞 28/30、RAG 24/30。
+LoRA 換 seed 重訓（7、123）：原 6 題 5/6、6/6；加考 30 題 25/30、27/30。LoRA 約九成，不是每次滿分。
