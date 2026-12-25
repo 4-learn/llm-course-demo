@@ -116,3 +116,30 @@ python demo/finetuning-lora/ask_fused.py --base    # 對照：原模型
 - ② 第一次會用 git 只下載 llama.cpp 的 `conversion/`、`gguf-py/` 兩個資料夾（約 5 MB），放在 `.lora14/llama.cpp/`，不用另外 pip 安裝。用 `f16` 不壓縮，分數和 MLX 掛修正貼相同。
 - 實測：lib-lora 原 6 題 6/6、30 題 27/30（和 MLX 一樣）；lib-base 0/6、0/30。
 - workshop：`corpses/l14d/fuse.py` 只壞一處，`ollama list` 裡 lib-lora 和 lib-base 的 ID 一樣，lib-lora 考 0/6、0/30。
+
+## 7. 沒有 Mac：用 CPU 練 LoRA（run_cpu.py，2026-12-25 4-learn 實測）
+
+和 run.py 同一份資料、同一個模型、同樣的 LoRA 設定（rank 8、最後 8 層、7 種投影層、scale 20、只對答案算 loss、Adam lr 1e-4、batch 3），改用 Hugging Face `peft` 在 CPU 上訓練。repo 根目錄的 `requirements.txt` 已含 `peft`、`sentencepiece`。
+
+```bash
+python demo/finetuning-lora/run.py check
+python demo/finetuning-lora/run.py download        # 這兩步不用 MLX
+python demo/finetuning-lora/run_cpu.py base         # 原模型 0/6
+python demo/finetuning-lora/run_cpu.py train        # 預設 120 步 → .lora14/adapter-cpu/
+python demo/finetuning-lora/run_cpu.py adapter      # 重考（--exam30 考 30 題）
+python demo/finetuning-lora/run_cpu.py merge        # 第 7 關：融合 → .lora14/fused/
+python demo/finetuning-lora/fuse.py gguf            # 之後和 Mac 相同
+python demo/finetuning-lora/fuse.py ollama
+```
+
+步數取捨（4-learn：Linux x86_64、4 核 CPU、7.8 GB；可訓練 0.296%、修正貼 5,879,992 bytes、記憶體最高約 3.2 GB）：
+
+| 步數 | seed | 訓練時間 | 原 6 題 | 30 題 |
+|---|---|---|---|---|
+| 60 | 42 | 226 秒 | 3/6 | 19/30 |
+| **120（預設）** | 42 | 286 秒 | 6/6 | 26/30 |
+| 120 | 7 | 269 秒 | 6/6 | 25/30 |
+| 180 | 42 | 426 秒 | 6/6 | 28/30 |
+| 360 | 42 | 866 秒 | 6/6 | 28/30 |
+
+60 步不夠；120 步約 5 分鐘就有九成左右，適合上課。時間多可用 `--steps 180`。Mac（MLX）360 步約 36 秒、30 題 27/30。

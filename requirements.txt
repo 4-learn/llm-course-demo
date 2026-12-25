@@ -13,3 +13,8 @@ transformers==5.27.1
 
 # 從 Hugging Face 下載資料集（第 12 講選做 demo/rag-taiwan/peek_hf_dataset.py）
 datasets==5.2.0
+
+# 第 14 講沒有 Mac 也能練 LoRA（demo/finetuning-lora/run_cpu.py）
+peft==0.22.0
+# 第 14 講第 7 關把融合後的模型轉成 GGUF（llama.cpp 轉檔程式需要）
+sentencepiece==0.2.3
