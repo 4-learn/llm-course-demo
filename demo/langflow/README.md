@@ -39,6 +39,7 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 | 檔案 | Langflow 裡的名稱 | 講次 | 主要元件 | 對照的 Python 範例 |
 | --- | --- | --- | --- | --- |
 | `l16_rule_table.json` | L16 規則表分流 | 16 | If-Else ×2 | `demo/workflow-graph/route_table.py` |
+| `l16_exit_answer.json` | L16 分流之後，接上回答 | 16 | If-Else → Prompt Template → Language Model（退貨出口）；**Case True 留空**才會把原問題往下送 | — |
 | `l17_agent_tool.json` | L17 Agent＋查證工具 | 17 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
 | `l18_agent_api.json` | L18 Agent 呼叫自己的 API | 18 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
 | `l19_rag_vector.json` | L19 知識庫 RAG（向量＋附來源） | 19 | Embedding Model → 自訂向量檢索（取最新版）→ Prompt Template → Language Model | `demo/source-aware-search/kb_search.py`、`ask_model.py` |
@@ -91,3 +92,11 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 - Smart Router 沒開 **Include Else Output** 時，模型答不出合法路線就「沒有任何輸出」。
 - 內建 API Request 把逾時、連不上都報成 `status_code: 500`；要看有沒有 `error` 欄位。
 - Structured Output 會自己補值：「費用之後再說」被填成 `amount: 0`，格式驗證照樣通過。
+
+## workshop：corpses/l16b（第 16 講）
+
+`corpses/l16b/l16_exit_answer_broken.json` 匯入後名稱是「L16 分流之後，接上回答（壞掉的）」。只壞一個地方：第一個 If-Else 的 **Case True 還填著「退貨說明」**，所以往下送的不是客人的問題，而是「退貨說明」四個字；模型每次都把整段退貨規定背一遍，問「退貨可以換別的顏色嗎？」也一樣（應該回「這要請專人確認」）。
+
+【實測】2026-12-26 老師的 Langflow 1.13.2、nvidia/nemotron-3.5-lightning，同 4 句各跑 3 輪：
+- 好的：「退貨要幾天？」→ 十日內；「退貨要自己付運費嗎？」→ 客人負擔；「可以退到信用卡嗎？」「可以換別的顏色嗎？」→ 這要請專人確認（3 輪都一樣）
+- 壞的：4 句 3 輪都回整段規定（十日內、保留發票、運費客付）
