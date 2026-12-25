@@ -1,44 +1,39 @@
-"""第 14 講第 7 關：用第 05 講的 OpenAI SDK，問 Ollama 上融合過的模型。
+"""第 14 講第 7 關 ④：用第 05 講的 OpenAI SDK，考 Ollama 上融合過的模型。
 
-和第 13 講 ollama_chat.py 同一套寫法，只換 model=。要先跑完 fuse.py 三步，並開著 Ollama：
-    python demo/finetuning-lora/ask_fused.py             # 原 6 題
-    python demo/finetuning-lora/ask_fused.py --exam30    # 30 題
-    python demo/finetuning-lora/ask_fused.py --base      # 對照：沒融合的原模型
+和第 13 講 ollama_chat.py 同一套寫法，只換 model=。要先開著 Ollama。在 repo 根目錄執行：
+    python demo/finetuning-lora/ask_fused.py
 """
-import argparse
 import json
-from pathlib import Path
 
 from openai import OpenAI
 
-DATA = Path(__file__).resolve().parent / "data"
-MODEL = "lib-lora"                     # fuse.py 匯入 Ollama 時取的名字（--base 改考原模型）
+# ---------- 設定 ----------
+MODEL = "lib-lora"   # 考誰："lib-lora" 融合後的模型；"lib-base" 原模型（對照組）
+EXAM30 = False       # False：原 6 題；True：30 題
+# --------------------------
 
+if EXAM30:
+    path = "demo/finetuning-lora/data/exam30.jsonl"
+else:
+    path = "demo/finetuning-lora/data/test.jsonl"
 
-def rows(name):
-    out = []
-    for line in (DATA / f"{name}.jsonl").read_text(encoding="utf-8").splitlines():
-        user, answer = json.loads(line)["messages"]
-        out.append((user["content"], answer["content"]))
-    return out
-
-
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--exam30", action="store_true")
-parser.add_argument("--base", action="store_true", help="改考原模型 lib-base（對照組）")
-args = parser.parse_args()
-test = rows("exam30" if args.exam30 else "test")
-model = "lib-base" if args.base else MODEL
-
-client = OpenAI(base_url="http://127.0.0.1:11434/v1",  # 本機 Ollama（第 13 講）
+client = OpenAI(base_url="http://127.0.0.1:11434/v1",   # 本機 Ollama（第 13 講）
                 api_key="ollama", max_retries=0)
 ok = 0
-for question, expected in test:
-    reply = client.chat.completions.create(
-        model=model,
-        messages=[{"role": "user", "content": question}],   # 提示詞什麼都不加
-        temperature=0, max_tokens=16)                       # 每次一樣、只要代碼
-    got = reply.choices[0].message.content.strip()
-    ok += got == expected
-    print(f"{question.splitlines()[-1]}｜預期 {expected}｜輸出 {got!r}")
-print(f"{model}｜完全相符：{ok}/{len(test)}")
+total = 0
+with open(path, encoding="utf-8") as f:
+    for line in f:
+        messages = json.loads(line)["messages"]
+        question = messages[0]["content"]
+        expected = messages[1]["content"]
+        reply = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": question}],   # 提示詞什麼都不加
+            temperature=0,                                      # 每次答案一樣
+            max_tokens=16)                                      # 只要代碼，不用長
+        got = reply.choices[0].message.content.strip()
+        if got == expected:
+            ok += 1
+        total += 1
+        print(f"{question.splitlines()[-1]}｜預期 {expected}｜輸出 {got}")
+print(f"{MODEL}｜完全相符：{ok}/{total}")

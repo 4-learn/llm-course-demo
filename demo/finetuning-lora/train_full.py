@@ -1,0 +1,41 @@
+"""第 14 講隱藏關：全量微調——不貼修正貼，直接改整個模型。
+
+和 train_lora.py 只差一個地方：沒有 LoRA，原模型的數字全部都改
+（詞嵌入表除外）。記憶體約 7 GB，8 GB 的筆電可能跑不動。在 repo 根目錄執行：
+    python demo/finetuning-lora/train_full.py
+"""
+import torch
+
+from _tools import (Picker, count_trainable, load_model_for_training, load_rows,
+                    loss_of, save, set_seed, timer)
+
+# ---------- 設定：和 train_lora.py 一樣 ----------
+STEPS = 120
+LEARNING_RATE = 1e-4
+SEED = 42
+# ------------------------------------------------
+
+set_seed(SEED)
+model = load_model_for_training()                      # 載入原模型
+model.get_input_embeddings().weight.requires_grad = False   # 詞嵌入表不動；其他全部要改
+count_trainable(model)
+
+train = load_rows("train")
+valid = load_rows("valid")
+picker = Picker(train)
+trainable = [p for p in model.parameters() if p.requires_grad]
+optimizer = torch.optim.Adam(trainable, lr=LEARNING_RATE)
+
+start = timer()
+for step in range(1, STEPS + 1):
+    batch = picker.next(3)                 # ① 出題
+    loss = loss_of(model, batch)           # ② 對答案
+    loss.backward()                        # ③ 算出往哪邊調
+    optimizer.step()                       #    調一點點
+    optimizer.zero_grad()
+    if step % 20 == 0 or step == 1:        # ④ 小考
+        with torch.no_grad():
+            val = loss_of(model, valid).item()
+        print(f"第 {step} 步：練習 loss {loss.item():.3f}，小考 loss {val:.3f}，{timer() - start:.0f} 秒")
+
+save(model, ".lora14/full")                # 存整個模型（約 2 GB）

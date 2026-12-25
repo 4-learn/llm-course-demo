@@ -1,7 +1,8 @@
 """第 14 講 workshop（壞掉的版本，只壞一個地方）：圖書館櫃台的原始留言（raw.jsonl）一行一行體檢。
 
 壞行記下行號和原因，不讓整份停下來；重複的、和考題一樣的都移出。
-留下來的，就是 run.py 拿去訓練的 train.jsonl（程式最後會比對）。
+留下來的，就是 train_lora.py 拿去訓練的 train.jsonl（程式最後會比對）。
+最後再確認：練習題、小考題、考題三份之間，沒有一模一樣的題目。
 只檢查資料，不訓練、不需要下載模型。在 repo 根目錄執行：
     python corpses/l14c/clean_data.py
 """
@@ -57,3 +58,12 @@ print(f"\n原始 {no} 行 → 可訓練 {len(kept)} 筆")
 with open(DATA + "train.jsonl", encoding="utf-8") as f:
     train = [json.loads(line) for line in f]
 print("和 train.jsonl 一模一樣：", kept == train)
+
+# 最後檢查：練習題（train）、小考題（valid）、考題（test）三份之間不能有重複
+three = {}
+for name in ["train", "valid", "test"]:
+    with open(DATA + name + ".jsonl", encoding="utf-8") as f:
+        three[name] = {question(json.loads(line)) for line in f}
+print("練習題和小考題重複：", len(three["train"] & three["valid"]), "題")
+print("練習題和考題重複：", len(three["train"] & three["test"]), "題")
+print("小考題和考題重複：", len(three["valid"] & three["test"]), "題")
