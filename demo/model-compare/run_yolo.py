@@ -15,8 +15,9 @@ import os
 import platform
 import sys
 import time
-import urllib.request
 from pathlib import Path
+
+import requests
 
 sys.path.append("demo/model-compare")          # 找得到 testset.py（照抄就好）
 from testset import test_images                # noqa: E402
@@ -37,11 +38,10 @@ def by_weights(model, path):
 
 
 def by_service(path):
-    req = urllib.request.Request(URL, data=path.read_bytes(),
-                                 headers={"Content-Type": "image/jpeg"})
     t0 = time.perf_counter()
-    with urllib.request.urlopen(req, timeout=30) as resp:  # 含網路來回
-        found = json.loads(resp.read())                    # {"conf": 0.91, "kind": "Stain", ...}
+    resp = requests.post(URL, data=path.read_bytes(), timeout=30,   # 含網路來回
+                         headers={"Content-Type": "image/jpeg"})
+    found = resp.json()                                    # {"conf": 0.91, "kind": "Stain", ...}
     ms = (time.perf_counter() - t0) * 1000
     top = float(found.get("conf", 0))
     return ("yes" if top >= CONF else "no"), round(ms, 1), round(top, 2)

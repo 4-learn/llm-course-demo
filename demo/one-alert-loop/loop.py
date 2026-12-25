@@ -24,9 +24,10 @@ import csv
 import json
 import os
 import sys
-import urllib.request
 from collections import Counter
 from pathlib import Path
+
+import requests
 
 sys.dont_write_bytecode = True                # 不在別講的資料夾留下 __pycache__
 sys.path.insert(0, "demo/alert-first-step")   # E03 的程式關卡
@@ -103,12 +104,11 @@ def step_yolo(path, name):
     url = os.environ.get("DETECT_URL", "")
     if not url:
         sys.exit("LIVE_YOLO=1 但沒設 DETECT_URL（影像課偵測服務的網址）")
-    req = urllib.request.Request(url, data=path.read_bytes(),
-                                 headers={"Content-Type": "image/jpeg"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            found = json.loads(resp.read())     # {"conf", "kind", ...}
-    except OSError as err:
+        resp = requests.post(url, data=path.read_bytes(), timeout=30,
+                             headers={"Content-Type": "image/jpeg"})
+        found = resp.json()                     # {"conf", "kind", ...}
+    except (requests.RequestException, ValueError) as err:
         sys.exit(f"連不到偵測服務（{url}）：{err}；這一輪停在 ①")
     return found["kind"] or "unknown", float(found["conf"])
 

@@ -2,12 +2,9 @@
 
 外掛修正貼（第 6 關）要用 Python 載入；Ollama 新版已不支援外掛 LoRA。
 融合後變成一個完整的新模型，轉成 GGUF 格式，Ollama 就能像一般模型一樣跑，
-學生用第 05 講的 OpenAI SDK 就能呼叫（見 ask_fused.py）。
+學生用第 05 講的 OpenAI SDK 就能呼叫（見 ask_fused.py）。Windows、Linux、Mac 都能跑。
 
-① 融合（Windows、Linux、Mac 都能跑）：
-    python demo/finetuning-lora/run_cpu.py merge   # 用 run_cpu.py train 練好的修正貼
-    python demo/finetuning-lora/fuse.py fuse      # 或：Mac 加速版，用 run.py train（MLX）練好的修正貼
-②③ 兩步都跨平台：
+先跑 run.py train、run.py merge（① 融合 → .lora14/fused/），再在 repo 根目錄執行：
     python demo/finetuning-lora/fuse.py gguf      # ② 轉 GGUF：lib-lora.gguf（另轉原模型 lib-base.gguf 對照）
     python demo/finetuning-lora/fuse.py ollama    # ③ 匯入 Ollama：lib-lora、lib-base
 ② 會用到 llama.cpp 的轉檔程式（只下載需要的兩個資料夾，約 5 MB，放在 .lora14/llama.cpp/）。
@@ -30,24 +27,15 @@ def run(cmd, **kw):
     subprocess.run([str(c) for c in cmd], check=True, **kw)
 
 
-def fuse():
-    if not (WORK / "adapter" / "adapters.safetensors").is_file():
-        raise SystemExit("找不到修正貼：請先跑 python demo/finetuning-lora/run.py train")
-    cli = Path(sys.executable).with_name("mlx_lm.fuse")      # 和 mlx_lm.lora 同一個套件
-    run([cli, "--model", WORK / "model",                   # 原模型
-         "--adapter-path", WORK / "adapter",               # 修正貼
-         "--save-path", FUSED])                            # 融合結果
-
-
 def gguf():
     if not (FUSED / "config.json").is_file():
-        raise SystemExit("找不到融合後的模型：請先跑 fuse")
+        raise SystemExit("找不到融合後的模型：請先跑 python demo/finetuning-lora/run.py merge")
     if not (TOOLS / "convert_hf_to_gguf.py").is_file():    # 第一次才下載
         run(["git", "clone", "--depth", "1", "--filter=blob:none", "--sparse",
              "https://github.com/ggml-org/llama.cpp", TOOLS])
         run(["git", "sparse-checkout", "set", "conversion", "gguf-py"], cwd=TOOLS)
     run([sys.executable, TOOLS / "convert_hf_to_gguf.py", FUSED,
-         "--outfile", GGUF, "--outtype", "f16"])           # f16：不壓縮，分數和 MLX 一樣
+         "--outfile", GGUF, "--outtype", "f16"])           # f16：不壓縮，分數和第 6 關一樣
     run([sys.executable, TOOLS / "convert_hf_to_gguf.py", WORK / "model",
          "--outfile", BASE, "--outtype", "f16"])           # 原模型也轉一份，當對照組
 
@@ -64,5 +52,5 @@ def ollama():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("step", choices=["fuse", "gguf", "ollama"])
-    {"fuse": fuse, "gguf": gguf, "ollama": ollama}[p.parse_args().step]()
+    p.add_argument("step", choices=["gguf", "ollama"])
+    {"gguf": gguf, "ollama": ollama}[p.parse_args().step]()
