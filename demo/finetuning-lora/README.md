@@ -94,3 +94,25 @@ python demo/finetuning-lora/compare.py --cpu --exam30   # 30 題
 
 原 6 題、不給提示、提示詞都和 Mac 一樣；RAG 30 題 Mac 是 13/30、CPU 是 4/30：CPU 和 Apple GPU 算出的數字有細微差別，RAG 提示詞比較長，小模型容易被帶歪（實測會編出 `LIB-1`、`LIB-MAX` 這類代碼）。排序不變：都比 LoRA 差很多。
 30 題在 CPU 約 1.5～2 分鐘一種做法。第 5～6 關（訓練、重考）仍需要 Mac，請看教師實跑。
+
+## 6. 第 7 關：融合，交給 Ollama 跑（2026-12-25 老師 Mac 實測）
+
+外掛修正貼只能在 MLX 裡用。Ollama 0.40.22 實測三種失敗：
+- `ollama create` 加 `ADAPTER .lora14/adapter` → `Error: LoRA adapters are no longer supported`
+- 融合後的 safetensors 直接匯入 → `Error: unsupported MLX architecture: model "Qwen2ForCausalLM"`
+- `mlx_lm.fuse --export-gguf` → `ValueError: Model type qwen2 not supported for GGUF conversion.`
+
+可行的路：MLX 融合 → llama.cpp 轉 GGUF → Ollama 匯入 → OpenAI SDK 呼叫。
+
+```bash
+python demo/finetuning-lora/fuse.py fuse      # ① 融合（約 2 秒）→ .lora14/fused/（953 MB）
+python demo/finetuning-lora/fuse.py gguf      # ② 轉 GGUF（約 9 秒，兩個）→ lib-lora.gguf、lib-base.gguf（各 994 MB）
+python demo/finetuning-lora/fuse.py ollama    # ③ 匯入 Ollama → lib-lora、lib-base
+python demo/finetuning-lora/ask_fused.py           # OpenAI SDK 考原 6 題
+python demo/finetuning-lora/ask_fused.py --exam30  # 30 題
+python demo/finetuning-lora/ask_fused.py --base    # 對照：原模型
+```
+
+- ② 第一次會用 git 只下載 llama.cpp 的 `conversion/`、`gguf-py/` 兩個資料夾（約 5 MB），放在 `.lora14/llama.cpp/`，不用另外 pip 安裝。用 `f16` 不壓縮，分數和 MLX 掛修正貼相同。
+- 實測：lib-lora 原 6 題 6/6、30 題 27/30（和 MLX 一樣）；lib-base 0/6、0/30。
+- workshop：`corpses/l14d/fuse.py` 只壞一處，`ollama list` 裡 lib-lora 和 lib-base 的 ID 一樣，lib-lora 考 0/6、0/30。
