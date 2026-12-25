@@ -1,4 +1,38 @@
-# 第 14 講：在 Mac 上實作微調——全量微調與 LoRA
+# 第 14 講：教小模型學會館內代碼——LoRA 闖關（Windows、Linux、Mac 都能跑）
+
+## 主線：跨平台（2026-12-25 實測）
+
+只要 repo 根目錄的 `requirements.txt`（含 torch、transformers、peft、sentencepiece），不需要 MLX、不需要顯卡。
+
+```bash
+python demo/finetuning-lora/compare.py --cpu --exam30   # 第 1～3 關：直接問、提示詞、RAG
+python demo/finetuning-lora/clean_data.py               # 第 4 關：體檢資料
+python demo/finetuning-lora/run.py check
+python demo/finetuning-lora/run.py download             # 下載原模型（不用 MLX）
+python demo/finetuning-lora/run_cpu.py base             # 第 5 關：先考原模型
+python demo/finetuning-lora/run_cpu.py train            # 第 5 關：訓練 LoRA，預設 120 步
+python demo/finetuning-lora/run_cpu.py adapter --exam30 # 第 6 關：重考
+python demo/finetuning-lora/run_cpu.py merge            # 第 7 關 ①：融合
+python demo/finetuning-lora/fuse.py gguf                # 第 7 關 ②：轉 GGUF
+python demo/finetuning-lora/fuse.py ollama              # 第 7 關 ③：匯入 Ollama
+python demo/finetuning-lora/ask_fused.py --exam30       # 第 7 關 ④：OpenAI SDK 考試
+python demo/finetuning-lora/run_cpu.py train-full       # 隱藏關：全量微調（記憶體約 7 GB）
+python demo/finetuning-lora/run_cpu.py full --exam30
+```
+
+| 0.5B，CPU | 不給提示 | 提示詞 | RAG | LoRA 120 步 | 融合→Ollama | 全量微調 120 步 |
+|---|---|---|---|---|---|---|
+| 原 6 題 | 0/6 | 3/6 | 2/6 | 6/6 | 6/6 | 3/6 |
+| 30 題 | 0/30 | 19/30 | 4/30 | 26/30 | 26/30 | 17/30 |
+
+- 第 1～3 關、LoRA 步數表：4-learn（Linux x86_64、4 核、7.8 GB）。LoRA 120 步約 5 分鐘、記憶體約 3.2 GB；換 seed 7：6/6、25/30。
+- 融合→Ollama、全量微調：老師 Mac 的 CPU（M4 Pro）。LoRA 120 步 28 秒；全量 120 步 86 秒、記憶體最高約 7.0 GB、存檔 1.98 GB——8 GB 筆電不建議跑隱藏關，看老師示範。
+- CPU 和 Apple GPU 數值有細微差別：RAG 在 MLX 是 13/30、CPU 是 4/30，排序不變。
+
+## 選看：Mac 加速（MLX，只有 Apple Silicon）
+
+下面原本的 MLX 流程仍可用，360 步約 36 秒、30 題 27/30。
+
 
 將合成的圖書館櫃台留言分到三類：`LIB-A` 借書、`LIB-B` 還書、`LIB-C` 預約。這組代碼是虛構的館內規則，不在提示詞中公布。目標是觀察小模型有沒有從範例學到這組規則，不是測試通用分類能力。
 
