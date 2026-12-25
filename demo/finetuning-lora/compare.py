@@ -3,7 +3,8 @@
 ① 不給提示：什麼都不加（第 1 關）
 ② 提示詞：把館內代碼表直接寫進提示詞（第 2 關）
 ③ RAG：用第 12 講的 embedding，從 24 筆練習題找最像的 3 筆當範例，再問（第 3 關）
-第 1～2 關所有電腦都能跑；第 3 關要 .env 的 embedding 設定（EMBED_MODEL，第 12 講）。
+第 1～2 關所有電腦都能跑，不用連網。
+第 3 關要連網：每則留言都會送到 .env 設定的 embedding 服務（EMBED_MODEL，第 12 講）。
 先跑過 download.py。在 repo 根目錄執行（30 題每種做法約 1.5 分鐘）：
     python demo/finetuning-lora/compare.py
 """
@@ -21,6 +22,7 @@ OLLAMA = ""        # 對照組：填 "qwen3:4b-instruct" 改問第 13 講 Ollama
 # --------------------------
 
 RULES = "館內代碼表：要借書、借出 → LIB-A；要還書、歸還 → LIB-B；書被借走、要預約或排隊等書 → LIB-C。"
+INSTRUCTION = "將以下圖書館櫃台留言轉成館內分流代碼。只輸出代碼，不要解釋。"
 
 
 def message_of(question):
@@ -59,10 +61,13 @@ def build(method, question, near):
         return question
     if method == "提示詞":             # 第 2 關：規則寫進提示詞
         return RULES + "\n" + question
-    shots = ""                         # 第 3 關 ④：3 筆當參考資料，再接上題目
+    # 第 3 關 ④：指示放最前面，3 筆範例和題目都用同樣的「留言／代碼」格式，
+    #           最後停在「代碼：」，模型只要接著寫代碼
+    prompt = INSTRUCTION + "\n\n"
     for score, q, a in near:
-        shots += "留言：" + message_of(q) + "\n代碼：" + a + "\n"
-    return "參考下面幾筆已分類的留言，只回代碼。\n" + shots + question
+        prompt += "留言：" + message_of(q) + "\n代碼：" + a + "\n"
+    prompt += "留言：" + message_of(question) + "\n代碼："
+    return prompt
 
 
 load_dotenv()
@@ -87,6 +92,7 @@ else:
     model = load_model()                               # 0.5B 小模型
 
 who = OLLAMA if OLLAMA else "0.5B"
+names = {"不給提示": "第 1 關 直接問", "提示詞": "第 2 關 提示詞", "RAG": "第 3 關 RAG"}
 for method in methods:
     ok = 0
     found = 0
@@ -109,5 +115,8 @@ for method in methods:
         if got == expected:
             ok += 1
     if method == "RAG":
-        print(f"{who}｜RAG 找資料｜{found}/{len(test)} 題找對（3 筆裡多數是正確代碼）")
-    print(f"{who}｜{method}｜{ok}/{len(test)}")
+        print(f"{who}｜第 3 關 RAG｜要連網：{len(test)} 則留言都送到 embedding 服務")
+        print(f"{who}｜第 3 關 RAG｜找到的範例：{found}/{len(test)} 題是對的代碼")
+        print(f"{who}｜第 3 關 RAG｜模型答對：{ok}/{len(test)}")
+    else:
+        print(f"{who}｜{names[method]}｜模型答對：{ok}/{len(test)}")
