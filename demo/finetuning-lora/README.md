@@ -33,7 +33,8 @@
 - RAG 和 LoRA（4-learn，4 核 CPU，30 題）：RAG 23/30、每題約 3.2 秒（embedding 0.3＋回答 2.9）、提示詞 125 token、要連網；LoRA 26/30、每題約 1.7 秒、67 token、不用連網。
 - 4B（qwen3:4b-instruct，Ollama）30 題：不給提示 0、提示詞 28、RAG 28（6 題全對）。
 - train_lora.py 120 步：老師 Mac（M4 Pro）CPU 29 秒；4-learn（Linux 4 核）約 5 分鐘；記憶體約 3 GB。修正貼 1,466,368 個數字（0.296%）、5,879,992 bytes。
-- train_full.py 120 步：Mac CPU 101 秒、記憶體約 7 GB、存檔 1,976,163,472 bytes。
+- train_full.py 120 步：Mac CPU 約 95～101 秒、記憶體約 7 GB、存檔 1,976,163,472 bytes。
+- 第 7 關在 4-learn（Linux、Ollama 0.40.22）也實測過：lib-lora 6/6、26/30，lib-base 0/30；ask_fused.py 30 題約 7 秒。lib-lora 的 ID 每台電腦不同（各自訓練的修正貼），lib-base 都是 eef92930675b。
 
 ### 修正貼 146.6 萬個數字怎麼來的
 
@@ -55,4 +56,5 @@ Ollama 0.40.22 實測：`ADAPTER` 外掛修正貼 → `Error: LoRA adapters are 
 ## workshop
 
 - `corpses/l14c/clean_data.py`：考題那關少了 `continue` → 25 筆、和 train.jsonl 對不上。
+- `corpses/l14e/train_lora.py`（第 6 關）：訓練迴圈少了 `optimizer.step()` → 跑完不報錯、照樣存出 5.9 MB 修正貼，但小考 loss 從頭到尾 10.034，0/6、0/30。修好後 6/6、26/30。
 - `corpses/l14d/to_ollama.py`：lib-lora 的 Modelfile 指到原模型 → `ollama list` 兩個 ID 一樣、考 0/6。
