@@ -5,7 +5,7 @@
 """
 import json
 
-from openai import OpenAI
+from openai import APIConnectionError, NotFoundError, OpenAI
 
 # ---------- 設定 ----------
 MODEL = "lib-lora"   # 考誰："lib-lora" 融合後的模型；"lib-base" 原模型（對照組）
@@ -26,11 +26,18 @@ with open(path, encoding="utf-8") as f:
         messages = json.loads(line)["messages"]
         question = messages[0]["content"]
         expected = messages[1]["content"]
-        reply = client.chat.completions.create(
-            model=MODEL,
-            messages=[{"role": "user", "content": question}],   # 提示詞什麼都不加
-            temperature=0,                                      # 每次答案一樣
-            max_tokens=16)                                      # 只要代碼，不用長
+        try:
+            reply = client.chat.completions.create(
+                model=MODEL,
+                messages=[{"role": "user", "content": question}],   # 提示詞什麼都不加
+                temperature=0,                                      # 每次答案一樣
+                max_tokens=16)                                      # 只要代碼，不用長
+        except APIConnectionError:
+            print("連不到 Ollama（127.0.0.1:11434）：請先開啟 Ollama，並照順序跑 to_gguf.py、to_ollama.py")
+            raise SystemExit(1)
+        except NotFoundError:
+            print(f"Ollama 裡找不到模型 {MODEL}：請先跑 to_ollama.py（用 ollama list 看有哪些模型）")
+            raise SystemExit(1)
         got = reply.choices[0].message.content.strip()
         if got == expected:
             ok += 1

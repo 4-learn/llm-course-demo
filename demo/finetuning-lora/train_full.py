@@ -16,9 +16,16 @@ SEED = 42
 # ------------------------------------------------
 
 set_seed(SEED)
-model = load_model_for_training()                      # 載入原模型
-model.get_input_embeddings().weight.requires_grad = False   # 詞嵌入表不動；其他全部要改
-count_trainable(model)
+model = load_model_for_training()           # 載入原模型
+
+# ↓↓↓ 和 train_lora.py 唯一不同的地方 ↓↓↓
+# train_lora.py：get_peft_model(model, LORA) → 原模型凍結，只練修正貼
+# train_full.py：不貼修正貼，原模型的數字「全部」拿來練 ← 這就是全量微調
+for p in model.parameters():
+    p.requires_grad = True                  # requires_grad = True：這個數字要練
+model.get_input_embeddings().weight.requires_grad = False   # 只有詞嵌入表不動
+# ↑↑↑
+count_trainable(model)                      # 會印出 72.444%（LoRA 是 0.296%）
 
 train = load_rows("train")
 valid = load_rows("valid")
