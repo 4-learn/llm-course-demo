@@ -21,6 +21,3 @@ datasets==5.2.0
 peft==0.22.0
 # 第 14 講第 7 關把融合後的模型轉成 GGUF（llama.cpp 轉檔程式需要）
 sentencepiece==0.2.3
-
-# 第 19 講 MCP：用 Python 當 MCP 用戶端呼叫 Langflow 流程（demo/langflow/mcp_client.py）
-mcp==2.4.0
