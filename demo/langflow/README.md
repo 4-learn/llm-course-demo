@@ -114,3 +114,12 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 - 錯誤：退貨的 Route Message 填了「退貨說明」→ 模型看不到原問題，「換顏色」也回整段規定（2 輪）。
 - 錯誤：Else 後面也接 Language Model → 罐頭訊息被當成指令，「你好阿」回「我是 Nemotron……不會收集個人資料」（2 輪）。
 - 退貨 Template 若寫「只根據規定回答」，模型會把「我要退款」當成規定沒寫（3/3 回這要請專人確認）；改成「客人想退貨或退款時，告訴他退貨規定」後 3/3 正常。
+
+## 自訂元件原始碼（講義超連結用）
+
+`components/` 裡是講義要學生貼進 New Custom Component 的完整程式，和對應流程檔內嵌的程式相同：
+
+- `event_time.py`：第 18 講「查活動時間」
+- `order_lookup.py`：第 19 講「查訂單」（requests 呼叫 8018 的 order_service；網址、使用者 U01 寫死在程式裡）
+
+【實測】2026-12-26 老師 Langflow 1.13.2：兩個元件都通過驗證。L19 流程 3 句 × 2 輪：ORD-1001 → 配送中 (HTTP 200)、ORD-1002 → 查無此訂單 (HTTP 404)、「ord 1001 到哪了」→ 配送中 (HTTP 200)；order_service 紀錄每句都有一次 GET。
