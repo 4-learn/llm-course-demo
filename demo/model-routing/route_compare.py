@@ -12,8 +12,10 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-RULES = [("退貨", "退貨說明"), ("訂單", "訂單查詢")]   # 第 16 講的規則表
-EXITS = ["退貨說明", "訂單查詢"]                       # 模型只能從這兩個挑
+# 第 16 講的規則表
+RULES = [("退貨", "退貨說明"), ("訂單", "訂單查詢")]
+# 模型只能從這兩個挑
+EXITS = ["退貨說明", "訂單查詢"]
 FALLBACK = "人工確認"
 QUESTIONS = ["我要退款", "商品不想要了", "東西寄到哪了？",
              "我的訂單到哪了？", "你們週末有開嗎？", "嗨"]
@@ -28,13 +30,17 @@ def by_rule(question):
 
 def by_model(client, question):
     prompt = ("把客服問題分到其中一類：退貨說明、訂單查詢。"
-              "都不像就回「無」。只回類別名稱，不要解釋。\n問題：" + question)
+              "都不像就回「無」。"
+              "只回類別名稱，不要解釋。\n"
+              "問題：" + question)
+    # nemotron 會先想再答，tokens 給夠才不會空白
     reply = client.chat.completions.create(
         model=os.environ["LLM_MODEL"],
         messages=[{"role": "user", "content": prompt}],
-        max_completion_tokens=2048)         # nemotron 會先想再答，給夠才不會空白
+        max_completion_tokens=2048)
     answer = (reply.choices[0].message.content or "").strip()
-    if answer in EXITS:                     # 只接受合法出口
+    # 只接受合法出口；「無」、亂回、空白都交給人
+    if answer in EXITS:
         return answer
     return FALLBACK
 
