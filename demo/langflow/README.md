@@ -64,7 +64,6 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 Projects → **MCP Server** 分頁 → **Edit Tools** 勾選流程、改工具名稱與說明；**Auth** 選 API Key；**JSON** 分頁複製網址（結尾 `/streamable`）。
 
 ```bash
-pip install -r requirements.txt          # 已含 mcp==2.4.0
 # .env 加兩行（見 .env.example 的 Langflow 段）：
 #   LANGFLOW_API_KEY=sk-...
 #   LANGFLOW_MCP_URL=https://langflow.jiabali.cc/api/v1/mcp/project/<專案ID>/streamable
@@ -121,10 +120,11 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 `components/` 裡是講義要學生貼進 New Custom Component 的完整程式，和對應流程檔內嵌的程式相同：
 
 - `event_time.py`：第 18 講「查活動時間」
+- `kb_search_vector.py`：第 20 講「知識庫檢索（向量）」（與 flows/l20_rag_vector.json 內嵌程式相同）
 - `order_lookup.py`：第 19 講「查訂單」（requests 呼叫 8018 的 order_service；網址、使用者 U01 寫死在程式裡）
 
 【實測】2026-12-26 老師 Langflow 1.13.2：兩個元件都通過驗證。L19 流程 3 句 × 2 輪：ORD-1001 → 配送中 (HTTP 200)、ORD-1002 → 查無此訂單 (HTTP 404)、「ord 1001 到哪了」→ 配送中 (HTTP 200)；order_service 紀錄每句都有一次 GET。
 
 ### 第 19 講 MCP（2026-12-26 實測，老師 Langflow 1.13.2）
 
-課程專案 MCP Server 分頁只開放「L16 規則表分流」，Tool name `route_customer_question`。`pip install "mcp==2.4.0"` 後跑 `mcp_client.py`：三句結果為退貨說明／訂單查詢／人工確認；沒帶金鑰 HTTP 401、帶金鑰 HTTP 200。
+課程專案 MCP Server 分頁只開放「L16 規則表分流」，Tool name `route_customer_question`。`mcp_client.py`（requests 版：POST JSON 到 /streamable，不用另裝 MCP 套件）：三句結果為退貨說明／訂單查詢／人工確認；沒帶金鑰 HTTP 401、帶金鑰 HTTP 200。
