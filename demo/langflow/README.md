@@ -1,4 +1,4 @@
-# Langflow 版流程（核心第 16～26 講、選修 E11～E12）
+# Langflow 版流程（核心第 16～27 講、選修 E11～E12）
 
 每個流程都和同一講的 Python 範例做同一件事，用同一組案例對照。講義的截圖就是這些流程。
 
@@ -18,7 +18,7 @@ DO_NOT_TRACK=true
 LANGFLOW_AUTO_LOGIN=false
 LANGFLOW_SUPERUSER=teacher
 LANGFLOW_SUPERUSER_PASSWORD=（自己設）
-# 第 24 講要連本機假服務才需要；只放行 127.0.0.1，不要關掉 SSRF 防護
+# 第 25 講要連本機假服務才需要；只放行 127.0.0.1，不要關掉 SSRF 防護
 LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 ```
 
@@ -40,25 +40,26 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 | --- | --- | --- | --- | --- |
 | `l16_rule_table.json` | L16 規則表分流 | 16 | If-Else ×2 | `demo/workflow-graph/route_table.py` |
 | `l16_exit_answer.json` | L16 分流之後，接上回答 | 16 | If-Else → Prompt Template → Language Model（退貨出口）；**Case True 留空**才會把原問題往下送 | — |
-| `l17_agent_tool.json` | L17 Agent＋查證工具 | 17 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
-| `l18_agent_api.json` | L18 Agent 呼叫自己的 API | 18 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
-| `l19_rag_vector.json` | L19 知識庫 RAG（向量＋附來源） | 19 | Embedding Model → 自訂向量檢索（取最新版）→ Prompt Template → Language Model | `demo/source-aware-search/kb_search.py`、`ask_model.py` |
-| `l19_rag_sources.json` | L19 知識庫 RAG（附來源） | 19（舊：關鍵字版） | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
-| `l20_split_nodes.json` | L20 拆節點：清理→分類 | 20 | 自訂元件 normalize → If-Else ×3 | `demo/split-workflow-steps/nodes.py` |
-| `l21_smart_router.json` | L21 Smart Router：模型分類 | 21 | Smart Router（開 Include Else Output） | `demo/question-routing/llm_route.py` |
-| `l21_exit_answers.json` | L21 加碼：出口後面接回答 | 21 | Smart Router → 退貨庫接檢索＋Prompt＋模型、訂單庫接 Agent＋查訂單 | `demo/source-aware-search/ask_model.py`、`demo/safe-tool/order_service.py` |
-| `l22_loop.json` | L22 Loop：逐項處理子問題 | 22 | Loop | `demo/iterate-subquestions/iterate_check.py` |
-| `l23_structured_output.json` | L23 抽資料物件＋驗證＋模板 | 23 | Structured Output → 驗證＋模板 | `demo/template-transform/validate_render.py` |
-| `l24_api_request.json` | L24 API Request＋檢查 | 24 | 內建 API Request | `demo/http-get/fetch_event.py` |
-| `l25_aggregate.json` | L25 兩條分支聚合 | 25 | 兩條分支 → 聚合 | `demo/aggregate-branches/merge_contract.py` |
-| `l26_chat_entry.json` | L26 對話入口 | 26 | 對話入口＋Playground | `demo/chat-routing/chat_reply.py` |
+| `l17_smart_router.json` | L17 Smart Router：讓模型分類 | 17 | Smart Router（兩條路線＋Include Else Output） | `demo/model-routing/route_compare.py` |
+| `l18_agent_tool.json` | L18 Agent＋查證工具 | 18 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
+| `l19_agent_api.json` | L19 Agent 呼叫自己的 API | 19 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
+| `l20_rag_vector.json` | L20 知識庫 RAG（向量＋附來源） | 20 | Embedding Model → 自訂向量檢索（取最新版）→ Prompt Template → Language Model | `demo/source-aware-search/kb_search.py`、`ask_model.py` |
+| `l20_rag_sources.json` | L20 知識庫 RAG（附來源） | 20（舊：關鍵字版） | 自訂檢索 → Prompt Template → Language Model | `demo/source-aware-search/ask_model.py` |
+| `l21_split_nodes.json` | L21 拆節點：清理→分類 | 21 | 自訂元件 normalize → If-Else ×3 | `demo/split-workflow-steps/nodes.py` |
+| `l22_smart_router.json` | L22 Smart Router：模型分類 | 22 | Smart Router（開 Include Else Output） | `demo/question-routing/llm_route.py` |
+| `l22_exit_answers.json` | L22 加碼：出口後面接回答 | 22 | Smart Router → 退貨庫接檢索＋Prompt＋模型、訂單庫接 Agent＋查訂單 | `demo/source-aware-search/ask_model.py`、`demo/safe-tool/order_service.py` |
+| `l23_loop.json` | L23 Loop：逐項處理子問題 | 23 | Loop | `demo/iterate-subquestions/iterate_check.py` |
+| `l24_structured_output.json` | L24 抽資料物件＋驗證＋模板 | 24 | Structured Output → 驗證＋模板 | `demo/template-transform/validate_render.py` |
+| `l25_api_request.json` | L25 API Request＋檢查 | 25 | 內建 API Request | `demo/http-get/fetch_event.py` |
+| `l26_aggregate.json` | L26 兩條分支聚合 | 26 | 兩條分支 → 聚合 | `demo/aggregate-branches/merge_contract.py` |
+| `l27_chat_entry.json` | L27 對話入口 | 27 | 對話入口＋Playground | `demo/chat-routing/chat_reply.py` |
 | `e11_cascade.json`／`e11_cascade_gt_bug.json` | E11 級聯：HIGH 用 ≥／E11 級聯：HIGH 用 > | 選修 E11 | If-Else 級聯（≥ 與故意寫錯的 >） | `demo/cascade-flow/compare.py`、`what_if.py` |
 | `e12_cloud_local.json` | E12 雲地分流 | 選修 E12 | If-Else → Ollama／OpenAI 元件 | `demo/cloud-local-split/route.py` |
 | `smoke_nvidia.json` | LLM 冒煙測試：NVIDIA Build | — | OpenAI 元件接 NVIDIA 冒煙測試 | — |
 
-第 18 講先開 `python -m uvicorn --app-dir demo/safe-tool order_service:app --port 8018`（需 `fastapi==0.128.0`、`uvicorn==0.40.0`）；第 24 講先開 `python demo/http-get/fake_service.py`（8024）。
+第 19 講先開 `python -m uvicorn --app-dir demo/safe-tool order_service:app --port 8018`（需 `fastapi==0.128.0`、`uvicorn==0.40.0`）；第 25 講先開 `python demo/http-get/fake_service.py`（8024）。
 
-## 把流程當 MCP 工具（第 18 講）
+## 把流程當 MCP 工具（第 19 講）
 
 Projects → **MCP Server** 分頁 → **Edit Tools** 勾選流程、改工具名稱與說明；**Auth** 選 API Key；**JSON** 分頁複製網址（結尾 `/streamable`）。
 
@@ -70,9 +71,9 @@ python demo/langflow/mcp_client.py http://127.0.0.1:7860/api/v1/mcp/project/<專
 
 【實測】2026-12-19，4-learn，Langflow 1.14.1、mcp 2.4.0：`l16_rule_table` 設成工具 `route_customer_question`，`list_tools` 列出 1 個工具，三句呼叫結果和 Playground 相同；沒帶金鑰 HTTP 401、帶金鑰 200。
 
-## L21 加碼：分流出口後面接回答
+## L22 加碼：分流出口後面接回答
 
-`l21_exit_answers.json`：第 21 講 Smart Router 分流後，退貨庫接第 19 講的知識庫檢索＋Prompt＋模型，訂單庫接第 18 講的 Agent＋查訂單工具。退貨庫、訂單庫的 Route Message 要留空，Smart Router 才會把原問題往下送。
+`l22_exit_answers.json`：第 22 講 Smart Router 分流後，退貨庫接第 20 講的知識庫檢索＋Prompt＋模型，訂單庫接第 19 講的 Agent＋查訂單工具。退貨庫、訂單庫的 Route Message 要留空，Smart Router 才會把原問題往下送。
 
 需要 NVIDIA 模型（全域變數）與 `order_service`（8018）。【實測】2026-12-20，老師的 Langflow 1.13.2：「退貨要幾天？」→「退貨須在商品到貨後10天內進行。[KB-01 v2]」；「幫我查訂單 ORD-1001」→ Agent 呼叫查訂單 →「訂單 ORD-1001 目前為配送中。[200]」；「你們週末有開嗎？」→ 未知 →「人工確認：不知道是哪一類」（另跑 5 次都走未知）。
 
@@ -88,7 +89,7 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 
 ## 實作時踩到的坑（都寫進講義）
 
-- nemotron 會先思考：`max_tokens` 太小（2048）時第 19 講回覆是空的，改 4096 才正常。
+- nemotron 會先思考：`max_tokens` 太小（2048）時第 20 講回覆是空的，改 4096 才正常。
 - Smart Router 沒開 **Include Else Output** 時，模型答不出合法路線就「沒有任何輸出」。
 - 內建 API Request 把逾時、連不上都報成 `status_code: 500`；要看有沒有 `error` 欄位。
 - Structured Output 會自己補值：「費用之後再說」被填成 `amount: 0`，格式驗證照樣通過。
@@ -100,3 +101,9 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 【實測】2026-12-26 老師的 Langflow 1.13.2、nvidia/nemotron-3.5-lightning，同 4 句各跑 3 輪：
 - 好的：「退貨要幾天？」→ 十日內；「退貨要自己付運費嗎？」→ 客人負擔；「可以退到信用卡嗎？」「可以換別的顏色嗎？」→ 這要請專人確認（3 輪都一樣）
 - 壞的：4 句 3 輪都回整段規定（十日內、保留發票、運費客付）
+
+## workshop：corpses/l17（第 17 講）
+
+`corpses/l17/l17_smart_router_broken.json`：Smart Router 的 **Include Else Output 沒打開**。模型回不出兩條路線時，流程**沒有任何輸出**（「嗨」「你們週末有開嗎？」實測 3 輪都空白）。打開後多一個 Else 出口，接到 Sender Name 為「人工確認」的 Chat Output。
+
+【實測】2026-12-26，修好的版本 6 句 × 3 輪：我要退款、商品不想要了 → 退貨說明；東西寄到哪了？、我的訂單到哪了？ → 訂單查詢；你們週末有開嗎？、嗨 → Else（人工確認）。3 輪結果相同。

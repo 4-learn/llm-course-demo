@@ -54,7 +54,7 @@ def search(question, k=1):
     top = sorted(best_score, key=best_score.get, reverse=True)[:k]
 
     groups = {}
-    for c in CHUNKS:  # 同一份文件的各版本收在一起（basics/b19_group_latest.py）
+    for c in CHUNKS:  # 同一份文件的各版本收在一起（basics/b20_group_latest.py）
         groups.setdefault(c["id"], []).append(c)
     result = []
     for doc_id in top:

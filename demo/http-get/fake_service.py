@@ -1,7 +1,7 @@
 """假的外部服務：在自己電腦上開一個小網站，回固定的假回應。
 
 不需要網路、每次結果都一樣（可重播），教室斷網也能練習。
-給 fetch_event.py 和 corpses/l24 用 import 叫起來，不用單獨執行。
+給 fetch_event.py 和 corpses/l25 用 import 叫起來，不用單獨執行。
 回應全是合成資料。
 """
 
@@ -45,6 +45,6 @@ def start(port=0):
     return f"http://127.0.0.1:{server.server_port}"
 
 
-if __name__ == "__main__":  # 第 24 講 Langflow 版：固定開在 8024，給 API Request 節點呼叫
+if __name__ == "__main__":  # 第 25 講 Langflow 版：固定開在 8024，給 API Request 節點呼叫
     print("假服務：", start(8024), "（Ctrl+C 結束）")
     threading.Event().wait()
