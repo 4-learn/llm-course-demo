@@ -40,7 +40,7 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 | --- | --- | --- | --- | --- |
 | `l16_rule_table.json` | L16 規則表分流 | 16 | If-Else ×2 | `demo/workflow-graph/route_table.py` |
 | `l16_exit_answer.json` | L16 分流之後，接上回答 | 16 | If-Else → Prompt Template → Language Model（退貨出口）；**Case True 留空**才會把原問題往下送 | — |
-| `l17_smart_router.json` | L17 Smart Router：讓模型分類 | 17 | Smart Router（兩條路線＋Include Else Output） | `demo/model-routing/route_compare.py` |
+| `l17_smart_router.json` | L17 Smart Router：讓模型分類 | 17 | Smart Router（兩條路線＋Include Else Output）→ Else 接 Prompt Template 罐頭訊息 | `demo/model-routing/route_compare.py` |
 | `l18_agent_tool.json` | L18 Agent＋查證工具 | 18 | Agent＋自訂元件工具 | `demo/verified-answer/answer.py` |
 | `l19_agent_api.json` | L19 Agent 呼叫自己的 API | 19 | Agent＋呼叫 FastAPI 的自訂工具 | `demo/safe-tool/order_service.py` |
 | `l20_rag_vector.json` | L20 知識庫 RAG（向量＋附來源） | 20 | Embedding Model → 自訂向量檢索（取最新版）→ Prompt Template → Language Model | `demo/source-aware-search/kb_search.py`、`ask_model.py` |
@@ -104,6 +104,6 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 
 ## workshop：corpses/l17（第 17 講）
 
-`corpses/l17/l17_smart_router_broken.json`：Smart Router 的 **Include Else Output 沒打開**。模型回不出兩條路線時，流程**沒有任何輸出**（「嗨」「你們週末有開嗎？」實測 3 輪都空白）。打開後多一個 Else 出口，接到 Sender Name 為「人工確認」的 Chat Output。
+`corpses/l17/l17_smart_router_broken.json`：Smart Router 的 **Include Else Output 沒打開**。模型回不出兩條路線時，流程**沒有任何輸出**（「嗨」「你們週末有開嗎？」實測 3 輪都空白）。打開後多一個 Else 出口，接 Prompt Template（Template：您的問題「{question}」需要專人回答。請留下您的姓名和電話（或 Email），我們會在一個工作天內回覆您。）再接 Chat Output。注意：Smart Router 的 Override Output 會取代「所有」路線的輸出，不能拿來只改 Else（2026-12-26 實測）。
 
-【實測】2026-12-26，修好的版本 6 句 × 3 輪：我要退款、商品不想要了 → 退貨說明；東西寄到哪了？、我的訂單到哪了？ → 訂單查詢；你們週末有開嗎？、嗨 → Else（人工確認）。3 輪結果相同。
+【實測】2026-12-26，修好的版本 6 句 × 3 輪：我要退款、商品不想要了 → 退貨說明；東西寄到哪了？、我的訂單到哪了？ → 訂單查詢；你們週末有開嗎？、嗨 → 罐頭訊息（請留下聯絡資訊）。3 輪結果相同。
