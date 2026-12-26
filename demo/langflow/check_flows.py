@@ -2,8 +2,7 @@
 
 只檢查「不呼叫模型」的流程（結果每次相同）；有模型的流程請在 Playground 手動試。
 需要：Langflow 已啟動，以及一把 Langflow API 金鑰（Settings → Langflow API Keys 建立）。
-    export LANGFLOW_URL=http://127.0.0.1:7860
-    export LANGFLOW_API_KEY=sk-...
+    .env 填 LANGFLOW_URL、LANGFLOW_API_KEY（見 .env.example 的 Langflow 段）
     python demo/langflow/check_flows.py
 第 19、25 講要先開服務：order_service.py（8018）、fake_service.py（8024）。
 """
@@ -13,7 +12,9 @@ import sys
 from pathlib import Path
 
 import requests
+from dotenv import load_dotenv
 
+load_dotenv(".env")                       # 讀 repo 根目錄的 .env
 URL = os.environ.get("LANGFLOW_URL", "http://127.0.0.1:7860").rstrip("/")
 KEY = os.environ.get("LANGFLOW_API_KEY")
 FLOWS = Path(__file__).with_name("flows")
@@ -51,7 +52,7 @@ def run(flow_id, text):
 
 if __name__ == "__main__":
     if not KEY:
-        sys.exit("請先設定 LANGFLOW_API_KEY（Langflow 的 Settings → Langflow API Keys）")
+        sys.exit("請在 .env 填 LANGFLOW_API_KEY（Langflow 的 Settings → Langflow API Keys）")
     total = ok = 0
     for stem, cases in CASES.items():
         flow = json.loads((FLOWS / f"{stem}.json").read_text(encoding="utf-8"))
