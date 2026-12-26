@@ -1,18 +1,18 @@
 """第 19 講：把 Langflow 流程當成 MCP 工具，用 Python 的 MCP 用戶端列出、呼叫。
 
 先在 Langflow：Projects → 課程專案 → MCP Server 分頁 → Edit Tools 勾選流程、點那一列填 Tool name；Auth 選 API Key。
-另裝 MCP 的 Python 套件（和課程套件分開裝也可以）：
-    pip install "mcp==2.4.0"
-在 repo 根目錄執行（網址從 MCP Server 分頁的 JSON 複製，結尾是 /streamable）：
-    export LANGFLOW_API_KEY=sk-...           # Settings → Langflow API Keys 建立
-    python demo/langflow/mcp_client.py https://langflow.jiabali.cc/api/v1/mcp/project/<專案ID>/streamable
-（自己電腦裝的 Langflow 就用 http://127.0.0.1:7860/api/v1/mcp/project/<專案ID>/streamable）
+.env 加兩行（見 .env.example 的 Langflow 段）：
+    LANGFLOW_API_KEY=sk-...           Settings → Langflow API Keys 建立
+    LANGFLOW_MCP_URL=https://...      MCP Server 分頁 JSON 裡結尾是 /streamable 的網址
+在 repo 根目錄執行：
+    python demo/langflow/mcp_client.py
 """
 import asyncio
 import os
 import sys
 
 import httpx2
+from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
@@ -34,6 +34,9 @@ async def main(url, key):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or not os.environ.get("LANGFLOW_API_KEY"):
-        sys.exit(__doc__)
-    asyncio.run(main(sys.argv[1], os.environ["LANGFLOW_API_KEY"]))
+    load_dotenv(".env")                       # 讀 repo 根目錄的 .env
+    url = os.environ.get("LANGFLOW_MCP_URL")
+    key = os.environ.get("LANGFLOW_API_KEY")
+    if not url or not key:
+        sys.exit("請在 .env 填 LANGFLOW_MCP_URL 和 LANGFLOW_API_KEY（見 .env.example 的 Langflow 段）")
+    asyncio.run(main(url, key))

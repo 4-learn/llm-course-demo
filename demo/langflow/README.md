@@ -64,9 +64,11 @@ LANGFLOW_SSRF_ALLOWED_HOSTS=127.0.0.1
 Projects → **MCP Server** 分頁 → **Edit Tools** 勾選流程、改工具名稱與說明；**Auth** 選 API Key；**JSON** 分頁複製網址（結尾 `/streamable`）。
 
 ```bash
-pip install "mcp==2.4.0"
-export LANGFLOW_API_KEY=sk-...
-python demo/langflow/mcp_client.py http://127.0.0.1:7860/api/v1/mcp/project/<專案ID>/streamable
+pip install -r requirements.txt          # 已含 mcp==2.4.0
+# .env 加兩行（見 .env.example 的 Langflow 段）：
+#   LANGFLOW_API_KEY=sk-...
+#   LANGFLOW_MCP_URL=https://langflow.jiabali.cc/api/v1/mcp/project/<專案ID>/streamable
+python demo/langflow/mcp_client.py
 ```
 
 【實測】2026-12-19，4-learn，Langflow 1.14.1、mcp 2.4.0：`l16_rule_table` 設成工具 `route_customer_question`，`list_tools` 列出 1 個工具，三句呼叫結果和 Playground 相同；沒帶金鑰 HTTP 401、帶金鑰 200。
@@ -80,8 +82,7 @@ python demo/langflow/mcp_client.py http://127.0.0.1:7860/api/v1/mcp/project/<專
 ## 自動檢查（不呼叫模型的 7 個流程）
 
 ```bash
-export LANGFLOW_URL=http://127.0.0.1:7860
-export LANGFLOW_API_KEY=sk-...       # Settings → Langflow API Keys 建立
+# .env 填 LANGFLOW_URL、LANGFLOW_API_KEY（見 .env.example 的 Langflow 段）
 python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 ```
 
