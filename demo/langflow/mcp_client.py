@@ -1,4 +1,4 @@
-"""第 18 講：把 Langflow 流程當成 MCP 工具，用 Python 的 MCP 用戶端列出、呼叫。
+"""第 19 講：把 Langflow 流程當成 MCP 工具，用 Python 的 MCP 用戶端列出、呼叫。
 
 先在 Langflow：Projects → MCP Server → Edit Tools 勾選流程、取工具名稱；Auth 選 API Key。
 另裝 MCP 的 Python 套件（和課程套件分開裝也可以）：

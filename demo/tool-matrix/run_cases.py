@@ -1,7 +1,7 @@
 """把同一組固定案例，送給一個候選工具，數通過幾題、量延遲。
 
 評估矩陣的「固定案例」和「延遲」兩欄，就是用這支量出來的。
-三個案例和第 30 講 gate_report.py 相同（成功、未知、未授權）。
+三個案例和第 31 講 gate_report.py 相同（成功、未知、未授權）。
 只送合成文字。在 repo 根目錄執行：
     python demo/tool-matrix/run_cases.py cloud   # 雲端（.env 的 LLM_*）
     python demo/tool-matrix/run_cases.py local   # 地端（LOCAL_BASE_URL、LOCAL_MODEL）

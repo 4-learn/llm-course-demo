@@ -3,7 +3,7 @@
 # 下面這行讓 torch 抓 CPU 版（不需要顯卡；Linux 若不加會抓到好幾 GB 的 CUDA 版）
 --extra-index-url https://download.pytorch.org/whl/cpu
 
-# 向網址要資料（第 04、24 講起，HTTP GET／POST）
+# 向網址要資料（第 04、25 講起，HTTP GET／POST）
 requests==2.34.2
 
 # 呼叫 LLM API（第 05 講起）

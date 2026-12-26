@@ -1,4 +1,4 @@
-"""第 18 講：把 order_api.py 的 get_order() 真的開成 FastAPI 服務。
+"""第 19 講：把 order_api.py 的 get_order() 真的開成 FastAPI 服務。
 
 契約和 order_api.py 一模一樣（422 格式錯、404 查無或無權、200 成功），
 只是這次用網址呼叫。Langflow 的 API Request 節點也呼叫這個網址。
