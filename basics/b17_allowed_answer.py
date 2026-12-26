@@ -7,15 +7,23 @@
 """
 
 EXITS = ["退貨說明", "訂單查詢"]   # 合法出口
-FALLBACK = "人工確認"              # 都不是 → 交給人
+FALLBACK = "人工確認"              # 都不是就交給人
 
 # 假裝這些是模型回來的字（合成資料）
-replies = ["退貨說明", "  訂單查詢  ", "退貨說明。", "我覺得是退貨", ""]
+replies = [
+    "退貨說明",
+    "  訂單查詢  ",
+    "退貨說明。",
+    "我覺得是退貨",
+    "",
+]
 
 for r in replies:
-    clean = r.strip()                    # 1. 去掉頭尾空白、換行
-    if clean in EXITS:                   # 2. 是合法出口嗎？
+    # 1. 去掉頭尾空白
+    clean = r.strip()
+    # 2. 是合法出口嗎？不是就交給人
+    if clean in EXITS:
         exit_name = clean
     else:
-        exit_name = FALLBACK             # 3. 不是 → 交給人
+        exit_name = FALLBACK
     print("模型回：[" + r + "]", "→", exit_name)
