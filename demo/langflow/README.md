@@ -121,6 +121,8 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 
 - `event_time.py`：第 18 講「查活動時間」
 - `kb_search_vector.py`：第 20 講「知識庫檢索（向量）」（與 flows/l20_rag_vector.json 內嵌程式相同）
+- `kb_search.py`：第 22 講「知識庫檢索」（關鍵字版，與 flows/l22_exit_answers.json 內嵌程式相同）
+- `esp32_camera.py`：第 2 份綜合作業「ESP32 拍照」（Agent 工具；流程 flows/hw_esp32_camera.json）
 - `normalize.py`：第 21 講「清理空白」（與 flows/l21_split_nodes.json 內嵌程式相同）
 - `order_lookup.py`：第 19 講「查訂單」（requests 呼叫 8018 的 order_service；網址、使用者 U01 寫死在程式裡）
 
@@ -129,3 +131,9 @@ python demo/langflow/check_flows.py  # 匯入 → 跑固定案例 → 刪掉
 ### 第 19 講 MCP（2026-12-26 實測，老師 Langflow 1.13.2）
 
 課程專案 MCP Server 分頁只開放「L16 規則表分流」，Tool name `route_customer_question`。`mcp_client.py`（requests 版：POST JSON 到 /streamable，不用另裝 MCP 套件）：三句結果為退貨說明／訂單查詢／人工確認；沒帶金鑰 HTTP 401、帶金鑰 HTTP 200。
+
+### L22 加碼與第 2 份綜合作業（2026-12-27 實測，老師 Langflow 1.13.2、nemotron）
+
+- `l22_exit_answers.json`：查訂單元件改 requests 版、Agent Max Tokens 4096。三句 × 2 輪：退貨要幾天？→ 十日內 [KB-01 v2]；幫我查訂單 ORD-1001 → 配送中、HTTP 200；你們週末有開嗎？→ 1 輪原句、1 輪「人工確認：不知道是哪一類」（模型分類每次可能不同）。
+- `hw_esp32_camera.json`（假 ESP32 開在 8032）：4 句 × 3 輪，12 次中 10 次正確；1 次空白回覆、1 次「現在幾點？」也去拍照（模型判斷會錯，所以工具要擋白名單）。假 ESP32 紀錄 size=small／large 與句子相符。
+- MCP 加碼：HW 流程開成工具 esp32_camera，`LANGFLOW_MCP_TOOL=esp32_camera python demo/langflow/mcp_client.py "幫我拍一張"` → 拍好、HTTP 200（測完已關回只開 L16）。

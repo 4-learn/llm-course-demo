@@ -1619,7 +1619,7 @@
         "list": false,
         "show": true,
         "multiline": true,
-        "value": "import json\nimport urllib.error\nimport urllib.parse\nimport urllib.request\n\nfrom lfx.custom.custom_component.component import Component\nfrom lfx.io import MessageTextInput, Output\nfrom lfx.schema.message import Message\n\nBASE = \"http://127.0.0.1:8018/orders/\"   # 網址寫死，不讓模型決定\nUSER = \"U01\"                              # 身分由程式給，不讓模型決定\n\n\nclass OrderLookup(Component):\n    display_name = \"查訂單\"\n    description = \"查目前登入使用者的訂單狀態。參數 order_id 格式為 ORD- 加 4 位數字。\"\n    name = \"OrderLookup\"\n    inputs = [MessageTextInput(name=\"order_id\", display_name=\"訂單編號\", tool_mode=True)]\n    outputs = [Output(display_name=\"結果\", name=\"result\", method=\"lookup\")]\n\n    def lookup(self) -> Message:\n        url = BASE + urllib.parse.quote(self.order_id) + \"?user=\" + USER\n        try:\n            with urllib.request.urlopen(url, timeout=5) as r:\n                code, body = r.status, json.loads(r.read())\n        except urllib.error.HTTPError as e:      # 422、404 也是有回應\n            code, body = e.code, json.loads(e.read())\n        return Message(text=f\"HTTP {code} {json.dumps(body, ensure_ascii=False)}\")\n",
+        "value": "import requests\n\nfrom lfx.custom.custom_component.component import Component\nfrom lfx.io import MessageTextInput, Output\nfrom lfx.schema.message import Message\n\nBASE = \"http://127.0.0.1:8018/orders/\"   # 網址寫死，不讓模型決定\nUSER = \"U01\"                              # 身分由程式給，不讓模型決定\n\n\nclass OrderLookup(Component):\n    display_name = \"查訂單\"\n    description = \"查目前登入使用者的訂單狀態。參數 order_id 格式為 ORD- 加 4 位數字。\"\n    name = \"OrderLookup\"\n    inputs = [MessageTextInput(name=\"order_id\", display_name=\"訂單編號\", tool_mode=True)]\n    outputs = [Output(display_name=\"結果\", name=\"result\", method=\"lookup\")]\n\n    def lookup(self) -> Message:\n        r = requests.get(BASE + self.order_id,      # 模型只給 order_id\n                         params={\"user\": USER},     # 身分由程式加上\n                         timeout=5)\n        # 200、422、404 都是服務照契約的回應，原樣交給 Agent\n        return Message(text=\"HTTP \" + str(r.status_code) + \" \" + r.text)\n",
         "fileTypes": [],
         "file_path": "",
         "password": false,
@@ -2097,7 +2097,7 @@
         "trace_as_metadata": true,
         "track_in_telemetry": true,
         "type": "int",
-        "value": 2048
+        "value": 4096
        },
        "model": {
         "_input_type": "ModelInput",
