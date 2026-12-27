@@ -7,6 +7,8 @@ MCP 走的就是 HTTP：每一步都是 POST 一段 JSON 到同一個網址，�
     LANGFLOW_MCP_URL=https://...      MCP Server 分頁 JSON 裡結尾是 /streamable 的網址
 在 repo 根目錄執行：
     python demo/langflow/mcp_client.py
+選填：.env 的 LANGFLOW_MCP_TOOL 指定要呼叫哪個工具（沒填就用第一個）；
+      問題可以接在後面：python demo/langflow/mcp_client.py "幫我拍一張"
 """
 import json
 import os
@@ -48,8 +50,9 @@ for t in tools:
     print("  說明：", t["description"])
 
 # ③ 呼叫工具：給工具名稱和參數
-name = tools[0]["name"]
-for question in ["退貨要幾天？", "我的訂單到哪了？", "嗨"]:
+name = os.environ.get("LANGFLOW_MCP_TOOL") or tools[0]["name"]
+questions = sys.argv[1:] or ["退貨要幾天？", "我的訂單到哪了？", "嗨"]
+for question in questions:
     reply = send("tools/call", {"name": name, "arguments": {"input_value": question}})
     text = reply["result"]["content"][0]["text"]
     print("呼叫", name, "（" + question + "）→", text)

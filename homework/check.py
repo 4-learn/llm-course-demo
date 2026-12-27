@@ -1,63 +1,72 @@
 """對答案：python homework/check.py
 
-四個任務各自檢查，各給 ✓／✗。任務 1～3 互不影響，可以一項一項做；
-任務 4（整體出口）會用到 1～3，前面沒做完它也過不了。
+先開假 ESP32（另一個終端機或 tmux）：
+    python -m uvicorn --app-dir homework fake_esp32:app --port 8032
+四個任務各給 ✓／✗。任務 1、2 不用連 ESP32；任務 3、4 要連。
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import service as s  # noqa: E402
+import camera as c  # noqa: E402
 
 
 def run(name, cases, hint):
-    got = []
     for f, args, want in cases:
         try:
-            r = f(*args)
-        except Exception as e:  # 學生的程式出錯，也算這項沒過，但不中斷其他項
-            r = type(e).__name__ + ": " + str(e)
-        got.append(r)
-        if r != want:
+            got = f(*args)
+        except Exception as e:  # 程式出錯也算沒過，但不中斷其他項
+            got = type(e).__name__ + ": " + str(e)
+        ok = want(got) if callable(want) else got == want
+        if not ok:
             print("✗", name)
-            print("    輸入", args, "→ 得到", repr(r))
-            print("    應該是", repr(want))
+            print("    輸入", args, "→ 得到", repr(got))
+            if not callable(want):
+                print("    應該是", repr(want))
             print("    提示：", hint)
             return False
     print("✓", name)
     return True
 
 
-T1 = [(s.classify, ("退款後訂單還會配送嗎？",), ["退貨", "訂單"]),
-      (s.classify, ("我想退掉",), ["退貨"]),
-      (s.classify, ("包裹寄到哪",), ["訂單"]),
-      (s.classify, ("你好",), [])]
-T2 = [(s.get_order, ("U01", "ORD-1001"), (200, {"ok": True, "status": "配送中"})),
-      (s.get_order, ("U01", "1234"), (422, {"ok": False, "error": "invalid_order_id"})),
-      (s.get_order, ("U01", "ORD-10011"), (422, {"ok": False, "error": "invalid_order_id"})),
-      (s.get_order, ("U01", 1001), (422, {"ok": False, "error": "invalid_order_id"})),
-      (s.get_order, ("U01", "ORD-9999"), (404, {"ok": False, "error": "not_found"})),
-      (s.get_order, ("U01", "ORD-1002"), (404, {"ok": False, "error": "not_found"}))]
-def kb_ids(q):  # 只比對 id 和版本
-    return [(c["id"], c["ver"]) for c in s.search_kb(q)]
+def is_saved(msg):  # 回「拍好了：photos/…jpg（… bytes）」且檔案真的存在、是 JPEG
+    if not isinstance(msg, str) or not msg.startswith("拍好了："):
+        return False
+    path = msg[len("拍好了："):].split("（")[0]
+    return os.path.exists(path) and open(path, "rb").read(2) == b"\xff\xd8"
 
 
-T3 = [(kb_ids, ("退貨期限是幾天？",), [("KB-01", 2)]),
-      (kb_ids, ("退貨運費誰付？",), [("KB-03", 1)]),
-      (kb_ids, ("我想退貨",), [])]
-T4 = [(s.handle, ("  退貨期限是幾天？  ",), ("回答", "退貨期限：商品到貨十日內可申請，需保留發票。 [KB-01 v2]")),
-      (s.handle, ("我想退貨",), ("檢索", "證據不足：知識庫查無資料")),
-      (s.handle, ("我的訂單 ORD-1001 到哪了？",), ("訂單", "訂單狀態：配送中")),
-      (s.handle, ("訂單 ORD-1002 呢？",), ("訂單", "查無此訂單（HTTP 404）")),
-      (s.handle, ("訂單 ORD-10011 到哪",), ("訂單", "查無此訂單（HTTP 422）")),
-      (s.handle, ("訂單 1001 配送到哪",), ("訂單", "請提供訂單編號")),
-      (s.handle, ("退款後訂單還會配送嗎？",), ("分類", "請問您是想問退貨還是訂單？")),
-      (s.handle, ("你們週末有開嗎？",), ("分類", s.ASK_HUMAN)),
-      (s.handle, ("　\t",), ("清理", "請輸入問題"))]
+def is_fail(msg):
+    return isinstance(msg, str) and msg.startswith("拍照失敗：")
 
-ok = [run("任務 1 找出所有類別（第 22 講）", T1, "每一類都檢查，命中的全收；用 GROUPS.items() 和 any()"),
-      run("任務 2 查訂單契約（第 19 講）", T2, "先檢查型別和格式（422），再查有沒有、是不是你的（404）"),
-      run("任務 3 知識庫取最新版（第 20 講）", T3, "同一個 id 只留 ver 最大的；沒有關鍵詞就回 []"),
-      run("任務 4 整體出口（第 16、17、22 講）", T4, "照 handle 註解的順序；分類停下的不去檢索")]
+
+try:
+    import requests
+    alive = requests.get(c.URL + "/capture", timeout=3).status_code in (200, 401, 422)
+except Exception:
+    alive = False
+
+ok = [run("任務 1 聽懂要不要拍照（第 16、22 講）",
+          [(c.want_photo, ("幫我拍一張",), True), (c.want_photo, ("看一下門口",), True),
+           (c.want_photo, ("現在幾點？",), False), (c.pick_size, ("拍一張清楚的",), "large"),
+           (c.pick_size, ("幫我拍一張",), "small")],
+          "any(w in text for w in [...])；pick_size 找「大」「清楚」「高畫質」"),
+      run("任務 2 只收白名單參數（第 19 講）",
+          [(c.check_size, ("small",), (200, "small")), (c.check_size, ("large",), (200, "large")),
+           (c.check_size, ("huge",), (422, "size 只能是 small 或 large")),
+           (c.check_size, (1080,), (422, "size 只能是 small 或 large"))],
+          "先 isinstance 檢查是字串，再看在不在 SIZES 裡")]
+if not alive:
+    print("✗ 任務 3、4：連不上 ESP32（" + c.URL + "）")
+    print("    先開假 ESP32：python -m uvicorn --app-dir homework fake_esp32:app --port 8032")
+    ok += [False, False]
+else:
+    ok.append(run("任務 3 呼叫 ESP32 拍照、存檔（第 4、19 講）",
+                  [(c.take_photo, ("small",), is_saved), (c.take_photo, ("huge",), is_fail)],
+                  "requests.get 帶 params 和 headers；r.content 寫成 .jpg；不合法的 size 不要送出去"))
+    ok.append(run("任務 4 一句話 → 回覆（第 16、17、22 講）",
+                  [(c.handle, ("幫我拍一張",), is_saved), (c.handle, ("現在幾點？",), "這個我還不會，請說「幫我拍一張」"),
+                   (c.handle, ("　\t",), "請輸入指令")],
+                  "先清理（split＋join），再判斷要不要拍，最後才呼叫 take_photo"))
 print()
 print("✓ 作業完成：四項都過了" if all(ok) else "✗ 還沒完成：照上面 ✗ 那一行修（" + str(sum(ok)) + "／4）")
