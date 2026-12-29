@@ -1,7 +1,7 @@
 """第 05 講（先猜）：拿掉前面的對話、換掉 system，回答會怎麼變？
 
 模型不會記得上一次呼叫：每次都只看「這一次送出去的 messages」。
-雲端用 .env 的 LLM_*，本機用 LOCAL_*；沒設定的那家會跳過。
+第一家用 .env 的 LLM_*，第二家用 LLM2_*（例如 NVIDIA 和 Gemini）；沒設定的那家會跳過。
 在 repo 根目錄執行：
     python demo/chat-roles/drop_history.py
 """
@@ -22,15 +22,14 @@ tests = [("A 帶著前面的對話", [zh] + history + [question]),
          ("B 只送最後一句", [zh, question]),
          ("C system 改成只回英文", [en] + history + [question])]
 
-services = [("雲端", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"),
-            ("本機", "LOCAL_BASE_URL", "LOCAL_API_KEY", "LOCAL_MODEL")]
+services = [("第一家", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"),
+            ("第二家", "LLM2_BASE_URL", "LLM2_API_KEY", "LLM2_MODEL")]
 
 for name, url, key, model in services:
     if not os.environ.get(url) or not os.environ.get(model):
         print(f"== {name}：.env 沒有 {url}／{model}，跳過")
         continue
-    client = OpenAI(base_url=os.environ[url],
-                    api_key=os.environ.get(key) or "ollama")
+    client = OpenAI(base_url=os.environ[url], api_key=os.environ[key])
     print(f"== {name}：{os.environ[model]}")
     for label, messages in tests:
         resp = client.chat.completions.create(model=os.environ[model],

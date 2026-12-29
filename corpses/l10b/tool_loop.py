@@ -2,7 +2,7 @@
 
 五步：① 送工具清單 → ② 模型回請求單 → ③ 程式檢查 → ④ 執行
       → ⑤ 用 "tool" 角色把結果放回 messages，再問模型；直到它直接回答。
-雲端用 .env 的 LLM_*，本機用 LOCAL_*；沒設定的那家會跳過。
+用 .env 的 LLM_* 那一家。
 在 repo 根目錄執行：
     python corpses/l10b/tool_loop.py
 """
@@ -31,30 +31,24 @@ TOOLS = [{
     },
 }]
 
-services = [("雲端", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"),
-            ("本機", "LOCAL_BASE_URL", "LOCAL_API_KEY", "LOCAL_MODEL")]
-
 if __name__ == "__main__":  # 被 import 時不跑（照抄就好）
-    for name, url, key, model in services:
-        if not os.environ.get(url) or not os.environ.get(model):
-            print(f"== {name}：.env 沒有 {url}／{model}，跳過")
-            continue
-        client = OpenAI(base_url=os.environ[url],
-                        api_key=os.environ.get(key) or "ollama")
-        print(f"== {name}：{os.environ[model]}")
-        messages = [{"role": "user",
-                     "content": "strawberry 裡有幾個 r？請用工具數，再用一句話回答。"}]
-        for step in range(1, 4):                       # 最多三圈，避免停不下來
-            resp = client.chat.completions.create(model=os.environ[model],
-                                                  messages=messages, tools=TOOLS,
-                                                  max_completion_tokens=2048)
-            msg = resp.choices[0].message
-            if not msg.tool_calls:                     # 不再要工具：這就是最終回答
-                print(f"  第 {step} 圈：模型直接回答 →", (msg.content or "").strip())
-                break
-            call = msg.tool_calls[0]
-            print(f"  第 {step} 圈：模型要求 {call.function.name} {call.function.arguments}")
-            result = run_request(call.function.name, call.function.arguments)
-            print("          程式檢查、執行後：", result)
-            messages.append(msg.model_dump(exclude_none=True))   # 模型那張請求單
-        print("  這次送出的角色：", [m["role"] for m in messages])
+    model = os.environ["LLM_MODEL"]
+    client = OpenAI(base_url=os.environ["LLM_BASE_URL"],
+                    api_key=os.environ["LLM_API_KEY"])
+    print("模型：", model)
+    messages = [{"role": "user",
+                 "content": "strawberry 裡有幾個 r？請用工具數，再用一句話回答。"}]
+    for step in range(1, 4):                       # 最多三圈，避免停不下來
+        resp = client.chat.completions.create(model=model,
+                                              messages=messages, tools=TOOLS,
+                                              max_completion_tokens=2048)
+        msg = resp.choices[0].message
+        if not msg.tool_calls:                     # 不再要工具：這就是最終回答
+            print(f"  第 {step} 圈：模型直接回答 →", (msg.content or "").strip())
+            break
+        call = msg.tool_calls[0]
+        print(f"  第 {step} 圈：模型要求 {call.function.name} {call.function.arguments}")
+        result = run_request(call.function.name, call.function.arguments)
+        print("          程式檢查、執行後：", result)
+        messages.append(msg.model_dump(exclude_none=True))   # 模型那張請求單
+    print("  這次送出的角色：", [m["role"] for m in messages])
