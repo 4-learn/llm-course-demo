@@ -1,10 +1,10 @@
-"""這具壞了：corpses/l06/mini_harness.py
+"""這具壞了：corpses/l10c/mini_harness.py
 
 只壞一個地方。修好後，輸出要和 demo/harness-loop/mini_harness.py 一樣。
 
 模擬：PROPOSALS 是寫死的清單，代表模型可能提出的操作，沒有呼叫模型。
 只用標準函式庫、不用上網。在 repo 根目錄執行：
-    python corpses/l06/mini_harness.py
+    python corpses/l10c/mini_harness.py
 """
 
 import subprocess
