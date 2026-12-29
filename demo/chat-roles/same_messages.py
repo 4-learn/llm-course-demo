@@ -1,7 +1,7 @@
 """第 05 講：同一份 messages，送給兩家服務，回應長得一樣。
 
 角色只有三種：system（規則）、user（使用者）、assistant（模型說過的話）。
-雲端用 .env 的 LLM_*（NVIDIA Build），本機用 LOCAL_*（Ollama）；沒設定的那家會跳過。
+第一家用 .env 的 LLM_*，第二家用 LLM2_*（例如 NVIDIA 和 Gemini）；沒設定的那家會跳過。
 在 repo 根目錄執行：
     python demo/chat-roles/same_messages.py
 """
@@ -20,16 +20,15 @@ messages = [
 ]
 
 services = [
-    ("雲端", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"),
-    ("本機", "LOCAL_BASE_URL", "LOCAL_API_KEY", "LOCAL_MODEL"),
+    ("第一家", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"),
+    ("第二家", "LLM2_BASE_URL", "LLM2_API_KEY", "LLM2_MODEL"),
 ]
 
 for name, url, key, model in services:
     if not os.environ.get(url) or not os.environ.get(model):
         print(f"== {name}：.env 沒有 {url}／{model}，跳過")
         continue
-    client = OpenAI(base_url=os.environ[url],
-                    api_key=os.environ.get(key) or "ollama")   # 本機不檢查金鑰
+    client = OpenAI(base_url=os.environ[url], api_key=os.environ[key])
     resp = client.chat.completions.create(model=os.environ[model],
                                           messages=messages,
                                           max_completion_tokens=2048)
