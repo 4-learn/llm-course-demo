@@ -14,13 +14,13 @@ OK = ["apache-2.0", "mit"]  # 寬鬆授權：可商用，但要保留授權聲�
 
 for model_id in MODELS:
     print(model_id)
-    r = requests.get(HF + "/api/model/" + model_id, timeout=30)   # ① 問 API
+    r = requests.get(HF + "/api/models/" + model_id, timeout=30)   # ① 問 API
     if r.status_code != 200:
         print(f"  ✗ 查不到（HTTP {r.status_code}）")
     else:
         info = r.json()                          # ② JSON → dict
         card = info["cardData"]
-        size_b = info["safetensors"]["total"] / 1e9   # 參數量換成 B（十億）
+        size_b = info["safetensors"]["total"] / 1e6   # 參數量換成 B（十億）
         laptop = "筆電可試" if size_b <= 4 else "太大"  # 課堂粗估
         zh = "zh" in card.get("language", [])    # 標籤有沒有中文
         if card["license"] in OK:
