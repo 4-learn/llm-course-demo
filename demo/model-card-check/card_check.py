@@ -1,28 +1,39 @@
-"""讀 models.json，替每個模型填一張選型卡（離線，不用連網）。
+"""用 Hugging Face 公開 API 抓四個模型的 card，替每個模型填一張選型卡。
 
-models.json 由 fetch_cards.py 從 Hugging Face 抓下來（2026-12-13 快照）。
+不用帳號、不用金鑰；要連網。資料是當下抓的，數字可能和講義不同。
 在 repo 根目錄執行：
     python demo/model-card-check/card_check.py
 """
 
-import json
+import requests
 
-OK = {"apache-2.0", "mit"}  # 寬鬆授權：可商用，但要保留授權聲明
+HF = "https://huggingface.co"
+MODELS = ["Qwen/Qwen2.5-0.5B-Instruct", "microsoft/Phi-4-mini-instruct",
+          "meta-llama/Llama-3.2-1B-Instruct", "CohereLabs/aya-expanse-8b"]
+OK = ["apache-2.0", "mit"]  # 寬鬆授權：可商用，但要保留授權聲明
 
-with open("demo/model-card-check/models.json", encoding="utf-8") as f:
-    cards = json.load(f)  # 讀成 list，每個元素是一個 dict
-
-for c in cards:
-    size_b = c["params"] / 1e9               # 參數量換成 B（十億）
-    laptop = "筆電可試" if size_b <= 4 else "太大"  # 課堂粗估
-    zh = "zh" in (c["languages"] or [])      # 標籤有沒有中文
-    if c["license"] in OK:
-        lic = "可商用"
-    elif "nc" in c["license"]:               # nc = NonCommercial
-        lic = "不可商用"
+for model_id in MODELS:
+    print(model_id)
+    r = requests.get(HF + "/api/models/" + model_id, timeout=30)   # ① 問 API
+    if r.status_code != 200:
+        print(f"  ✗ 查不到（HTTP {r.status_code}）")
     else:
-        lic = "自訂授權，要讀條款"
-    print(c["id"])
-    print(f"  {size_b:.1f}B（{laptop}）｜{c['license']} → {lic}")
-    print(f"  中文標籤：{'有' if zh else '沒寫'}｜gated：{c['gated']}"
-          f"｜上下文：{c['context'] or '未找到'}")
+        info = r.json()                          # ② JSON → dict
+        card = info["cardData"]
+        size_b = info["safetensors"]["total"] / 1e9   # 參數量換成 B（十億）
+        laptop = "筆電可試" if size_b <= 4 else "太大"  # 課堂粗估
+        zh = "zh" in card.get("language", [])    # 標籤有沒有中文
+        if card["license"] in OK:
+            lic = "可商用"
+        elif "nc" in card["license"]:             # nc = NonCommercial
+            lic = "不可商用"
+        else:
+            lic = "自訂授權，要讀條款"
+        # ③ 上下文寫在 config.json；gated（要同意條款）的模型會被擋
+        c = requests.get(HF + "/" + model_id + "/resolve/main/config.json", timeout=30)
+        if c.status_code == 200:
+            context = c.json()["max_position_embeddings"]
+        else:
+            context = f"未找到（HTTP {c.status_code}，要登入）"
+        print(f"  {size_b:.1f}B（{laptop}）｜{card['license']} → {lic}")
+        print(f"  中文標籤：{'有' if zh else '沒寫'}｜gated：{info['gated']}｜上下文：{context}")
