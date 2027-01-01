@@ -38,7 +38,7 @@ def make_chunks():
 
 
 if __name__ == "__main__":
-    doc = [d for d in load_docs() if d["source"] == "悠遊卡#3"][0]
+    doc = [d for d in load_docs() if d["source"] == "台灣高鐵#1"][0]
     print(f"原本一整段，{len(doc['text'])} 字：")
     print(doc["text"])
     print("\n切完：")
